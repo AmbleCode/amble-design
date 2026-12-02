@@ -1,0 +1,40 @@
+/**
+ * Aggregator for every Amble Design RPC contract. Each feature owns one file under
+ * shared/actions/; callers keep importing from "../shared/actions".
+ */
+export * from "./actions/scope";
+export * from "./actions/artifacts";
+export * from "./actions/guide";
+export * from "./actions/presets";
+export * from "./actions/stream-b";
+export * from "./actions/stream-c";
+export * from "./actions/stream-d";
+export * from "./actions/direct-edit";
+export * from "./actions/token-export";
+export * from "./actions/variants";
+export * from "./actions/a11y";
+
+import { directEditOperationNames } from "./actions/direct-edit";
+import { tokenExportOperationNames } from "./actions/token-export";
+import { variantOperationNames } from "./actions/variants";
+import { a11yOperationNames } from "./actions/a11y";
+import { artifactOperationNames } from "./actions/artifacts";
+import { guideOperationNames } from "./actions/guide";
+import { presetOperationNames } from "./actions/presets";
+import { streamBOperationNames } from "./actions/stream-b";
+import { streamCOperationNames } from "./actions/stream-c";
+import { streamDOperationNames } from "./actions/stream-d";
+
+/** Names advertised to agents. Composer-only RPCs such as attachment search stay out. */
+export const designAgentOperationNames = [
+  ...artifactOperationNames,
+  ...guideOperationNames,
+  ...presetOperationNames,
+  ...streamBOperationNames,
+  ...streamCOperationNames,
+  ...streamDOperationNames,
+  ...directEditOperationNames,
+  ...tokenExportOperationNames,
+  ...variantOperationNames,
+  ...a11yOperationNames,
+] as const;

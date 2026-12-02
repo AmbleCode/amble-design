@@ -1,0 +1,55 @@
+Third-party licences for material that OpenDesign bundles and that Amble Design
+carries in its presets/ folder.
+
+OpenDesign (https://github.com/nexu-io/open-design) is licensed under the Apache
+License 2.0; that text is in LICENSE-open-design. Its README says the original
+design-system library mixes systems derived from other open projects:
+
+  - about 70 systems derive from VoltAgent/awesome-design-md (MIT), and
+  - 57 systems come from bergside/awesome-design-skills (MIT).
+
+OpenDesign does not record, per system, which source a system came from, so the
+notices below apply to the design-system library as a whole and are carried
+here for every system. Two systems name their own third-party origin in their
+manifest and are labelled MIT in the preset index: tom-modern and
+cloudflare-kumo.
+
+The licence text is the same for every holder below. Only the copyright line
+differs. Each line matches the LICENSE file in that project's repository, checked
+November 29, 2026; see NOTICE.md ("Legal questions that remain open") for the
+commits and for what is still open.
+
+--------------------------------------------------------------------------------
+Copyright (c) 2026 VoltAgent
+Source: https://github.com/VoltAgent/awesome-design-md
+
+Copyright (c) 2026 Bergside (https://github.com/bergside)
+Source: https://github.com/bergside/awesome-design-skills
+
+Copyright (c) 2026 Tom-Opencart
+Source: https://github.com/Tom-Opencart/tom-modern-html-style-rule
+Used by: design system tom-modern
+
+Copyright (c) 2026 Cloudflare, Inc.
+Source: https://github.com/cloudflare/kumo (the @cloudflare/kumo package, MIT)
+Used by: design system cloudflare-kumo
+--------------------------------------------------------------------------------
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

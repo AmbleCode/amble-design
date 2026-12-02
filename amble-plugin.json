@@ -1,0 +1,31 @@
+{
+  "id": "amble-design",
+  "name": "Amble Design",
+  "requirements": {
+    "paseo": ">=0.11.2 <1.0.0",
+    "lyre": ">=0.1.9 <1.0.0"
+  },
+  "description": "Turn a brief into an editable HTML design in the workspace panel while Amble agents edit the same artifacts.",
+  "icon": "assets/icon.png",
+  "category": "addon",
+  "demo": {
+    "title": "Create and revise HTML designs",
+    "summary": "The current Amble Design gallery with sample HTML artifacts, captured from the real panel in a browser fixture.",
+    "recordedVersion": "0.1.0",
+    "steps": [
+      "Open Design and choose a workspace.",
+      "Create from a template or open a saved design.",
+      "Switch between Preview and Code, then save a revision or export."
+    ],
+    "images": [
+      {
+        "src": "assets/demo/panel.png",
+        "alt": "Amble Design gallery with sample landing page, deck and UI-kit designs",
+        "caption": "Real Design panel; sample artifacts in a browser fixture."
+      }
+    ],
+    "agentUses": [
+      "Read the design guide, create or update an HTML artifact, and undo or redo changes in the shared history."
+    ]
+  }
+}

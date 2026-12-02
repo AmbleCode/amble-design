@@ -1,0 +1,69 @@
+import {
+  exportDesign,
+  exportDesignPptx,
+  extractDesignTokensRpc,
+  getExportCapabilities,
+  getWorkspaceDesignSystem,
+  setWorkspaceDesignSystem,
+  validateDesignMdRpc,
+} from "../../shared/actions/stream-d";
+import { validateDesignMd } from "../../shared/design-md";
+import { extractDesignTokens } from "../../shared/design-tokens";
+import { createExportService, type ExportService } from "../export/service";
+import {
+  createWorkspaceDesignSystemStore,
+  type WorkspaceDesignSystemStore,
+} from "../system/workspace-design-system";
+import type { DesignActionContext, DesignActionServer } from "./context";
+
+/**
+ * Stream D: workspace DESIGN.md baton, DESIGN.md validation, token extraction, and (when a local
+ * Chromium-family browser exists) PNG and PDF export. Stores are created on first use so the
+ * handlers register even when the host gave no data directory.
+ */
+export function registerStreamDActions(
+  server: DesignActionServer,
+  context: DesignActionContext,
+): void {
+  let baton: WorkspaceDesignSystemStore | null = null;
+  let exports: ExportService | null = null;
+
+  function dataDirectory(): string {
+    if (!context.dataDirectory) throw new Error("LYRE_DESIGN_STORAGE_UNAVAILABLE");
+    return context.dataDirectory;
+  }
+  function batonStore(): WorkspaceDesignSystemStore {
+    baton ??= createWorkspaceDesignSystemStore({ dataDirectory: dataDirectory() });
+    return baton;
+  }
+  function exportService(): ExportService {
+    exports ??= createExportService({ dataDirectory: dataDirectory(), service: context.service });
+    return exports;
+  }
+
+  server.handle(getWorkspaceDesignSystem, (input, host) => batonStore().get(input, host));
+  server.handle(setWorkspaceDesignSystem, (input, host) =>
+    batonStore().set(input, host, {
+      content: input.content,
+      expectedRevision: input.expectedRevision,
+      source: input.source,
+    }),
+  );
+  server.handle(validateDesignMdRpc, (input, host) =>
+    input.content === undefined
+      ? batonStore().validate(input, host, undefined)
+      : validateDesignMd(input.content),
+  );
+  server.handle(extractDesignTokensRpc, (input) => extractDesignTokens(input.source, input.format));
+  server.handle(getExportCapabilities, () => exportService().capabilities());
+  server.handle(exportDesign, (input, host) =>
+    exportService().render(input, host, {
+      artifactId: input.artifactId,
+      format: input.format,
+      viewport: input.viewport,
+    }),
+  );
+  server.handle(exportDesignPptx, (input, host) =>
+    exportService().renderPptx(input, host, { artifactId: input.artifactId }),
+  );
+}

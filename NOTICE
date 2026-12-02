@@ -1,0 +1,48 @@
+Amble Design
+Copyright (c) 2026 Jonathan Bakhit
+Amble's code in this repository is licensed under the MIT License (LICENSE).
+
+This product includes material from the following projects. Each keeps its own
+licence; the full texts are in this repository. NOTICE.md lists every adapted
+file, bundled preset and change.
+
+Open CoDesign
+  https://github.com/OpenCoworkAI/open-codesign
+  Copyright (c) 2026 OpenCoworkAI Contributors
+  MIT License, full text in LICENSE-open-codesign
+  Reviewed at e3235d46ca1b8c4766dcf717de3ae4a39d7d27de
+  Presets imported at 5daa34e6c07103f45a40201a4ffefb5c3855562b
+  Used for: shared/artifact-markup.ts, shared/guide.ts, interface geometry
+  (see NOTICE.md), scaffolds and device frames in presets/scaffold
+
+OpenDesign
+  https://github.com/nexu-io/open-design
+  Copyright the OpenDesign contributors
+  Apache License 2.0, full text in LICENSE-open-design
+  Reviewed at 5fdcc3db1e31bd4fa70f673041b78e87977507c3
+  Presets imported at 12d970eacc8971150e3c76470d2a9afe16dc2ed1
+  Used for: design systems, craft rulebooks, templates and skills in presets/
+  OpenDesign ships no NOTICE file, so no upstream notice text is reproduced.
+
+Design-system sources carried through OpenDesign (MIT, texts and copyright
+lines in LICENSE-open-design-sources; not pinned by Amble)
+  https://github.com/VoltAgent/awesome-design-md       Copyright (c) 2026 VoltAgent
+  https://github.com/bergside/awesome-design-skills   Copyright (c) 2026 Bergside
+  https://github.com/Tom-Opencart/tom-modern-html-style-rule  Copyright (c) 2026 Tom-Opencart
+  https://github.com/cloudflare/kumo                   Copyright (c) 2026 Cloudflare, Inc.
+
+Bundled skills and templates that ship their own LICENSE file (MIT or
+Apache-2.0) keep that file inside their preset.
+
+Marketplace starter templates (MIT; commits in presets/provenance.json,
+notice at the top of each document and in each preset's notice field)
+  Start Bootstrap themes        Copyright (c) 2013-2023 Start Bootstrap LLC
+  sadanandpai/frontend-mini-challenges  Copyright (c) 2023 Sadanand Pai
+  bradtraversy/50projects50days Copyright (c) 2022 Brad Traversy
+  dcode-youtube/kanban-board    Copyright (c) 2021 Domenic
+  uideck/play-bootstrap         Copyright (c) 2023 UIdeck
+  AmbleCode stockroom, project-desk, daybook  Copyright (c) 2026 Jonathan Bakhit
+  Inlined inside some templates: Bootstrap 5.2.3 (MIT, The Bootstrap Authors),
+  SimpleLightbox 2.1.0 (MIT), Bootstrap Icons (MIT, The Bootstrap Authors) and
+  Font Awesome Free 6.3.0 icon artwork (CC BY 4.0, Fonticons, Inc.,
+  https://fontawesome.com/license/free).

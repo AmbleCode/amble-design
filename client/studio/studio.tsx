@@ -1,0 +1,175 @@
+import { useMemo, type ReactNode } from "react";
+import { Text, View } from "react-native";
+import { CreateModal } from "../create/create-modal";
+import { Gallery } from "../gallery/gallery";
+import { MetaFooter } from "../inspector/meta-footer";
+import { t } from "../i18n";
+import { dockMode } from "../panels/dock-layout";
+import { SidePanelHost } from "../panels/side-panel";
+import {
+  StudioContext,
+  uiValue,
+  useStudio,
+  useStudioValue,
+  type DesignStudioProps,
+} from "../state/studio-context";
+import { StudioToolbar } from "../toolbar/toolbar";
+import { Button } from "../ui/controls";
+import {
+  COMPACT_STUDIO_WIDTH,
+  SHORT_DRAWER_MIN_WIDTH,
+  SHORT_STUDIO_HEIGHT,
+  usePanelSize,
+  useTouch,
+} from "../ui/size";
+import { UiContext } from "../ui/ui-context";
+import { StudioHeader, StatusLine } from "./header";
+import { Toast } from "./toast";
+import { DesignStage, KitStage } from "./stage";
+
+export type { DesignStudioProps } from "../state/studio-context";
+
+/**
+ * The studio: gallery home, tabs for open designs, and a stage with a toolbar. The workspace
+ * panel and the sidebar Design screen both render this.
+ */
+export function DesignStudio(props: DesignStudioProps) {
+  // The studio's own size decides the arrangement: a phone held sideways is a wide window
+  // and a desktop split pane is a narrow studio.
+  const [size, onLayout] = usePanelSize();
+  const coarse = useTouch();
+  // A native app is driven by a finger even where there is no media query to ask.
+  const touch = coarse || props.layout.platform !== "web";
+  const compact = props.layout.compact || (size !== null && size.width < COMPACT_STUDIO_WIDTH);
+  const short = size !== null && size.height < SHORT_STUDIO_HEIGHT;
+  const layout = useMemo(() => ({ ...props.layout, compact }), [props.layout, compact]);
+  const value = useStudioValue({ ...props, layout }, { short, touch });
+  return (
+    <StudioContext.Provider value={value}>
+      <UiContext.Provider value={uiValue(value)}>
+        <View onLayout={onLayout} style={{ flex: 1, minHeight: 0, minWidth: 0 }}>
+          <StudioBody />
+        </View>
+      </UiContext.Provider>
+    </StudioContext.Provider>
+  );
+}
+
+function StudioBody() {
+  const { styles, data, session, compact, short, actions } = useStudio();
+  const { snapshotQuery } = data;
+
+  if (snapshotQuery.isPending) {
+    return (
+      <View style={styles.screen}>
+        <StudioHeader />
+        <Text style={[styles.notice, { padding: 16 }]}>{t("status.loading")}</Text>
+      </View>
+    );
+  }
+  if (snapshotQuery.isError && !data.snapshot) {
+    return (
+      <View style={styles.screen}>
+        <StudioHeader />
+        <View style={{ padding: 16, gap: 8 }}>
+          <Text style={styles.danger}>
+            {snapshotQuery.error instanceof Error
+              ? snapshotQuery.error.message
+              : t("status.readFailed")}
+          </Text>
+          <View style={styles.row}>
+            <Button label={t("common.retry")} onPress={() => void snapshotQuery.refetch()} />
+          </View>
+        </View>
+      </View>
+    );
+  }
+
+  const { active, fullscreen } = session.state;
+  const inStage = active.kind !== "gallery";
+  const chrome = !fullscreen;
+  // A low phone studio puts the back bar and the toolbar on one row.
+  const merged = compact && short && inStage;
+  const activeStatus =
+    Boolean(actions.error || actions.busy) || (snapshotQuery.isError && Boolean(data.snapshot));
+  const hasStatus = active.kind === "design" || activeStatus;
+
+  return (
+    <View style={[styles.screen, { position: "relative" }]}>
+      {chrome && !merged ? <StudioHeader /> : null}
+      {/* Above the footer: a toolbar menu that reaches the window bottom must not slip under it. */}
+      <View style={{ flex: 1, minHeight: 0, minWidth: 0, zIndex: 2 }}>
+        {active.kind === "gallery" ? <Gallery /> : null}
+        {inStage ? (
+          <View style={{ flex: 1, minHeight: 0, minWidth: 0 }}>
+            <View style={merged ? { flexDirection: "row", zIndex: 10 } : { zIndex: 10 }}>
+              {merged && chrome ? (
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <StudioHeader />
+                </View>
+              ) : null}
+              <View style={merged ? { flexShrink: 0, minWidth: "55%" } : null}>
+                <StudioToolbar />
+              </View>
+            </View>
+            <StageArea>{active.kind === "design" ? <DesignStage /> : <KitStage />}</StageArea>
+          </View>
+        ) : null}
+      </View>
+      {hasStatus ? (
+        <View
+          style={[
+            styles.statusBar,
+            compact && !short
+              ? {
+                  width: "100%",
+                  minWidth: 0,
+                  flexDirection: "column",
+                  alignItems: "stretch",
+                  paddingHorizontal: 12,
+                  paddingVertical: 4,
+                }
+              : null,
+            !chrome && !activeStatus ? { display: "none" } : null,
+          ]}
+        >
+          <StatusLine />
+          {active.kind === "design" ? <MetaFooter hidden={!chrome} /> : null}
+        </View>
+      ) : null}
+      {session.state.createOpen ? <CreateModal /> : null}
+      <Toast />
+    </View>
+  );
+}
+
+/**
+ * The stage and its side panel. The dock is a column while the stage keeps its minimum width;
+ * on narrower layouts it becomes a drawer over the stage so the preview is never squeezed.
+ */
+function StageArea({ children }: { children: ReactNode }) {
+  const { compact, short } = useStudio();
+  const [size, onLayout] = usePanelSize();
+  const width = size?.width ?? null;
+  // A low, wide stage keeps the side panel beside the design; a bottom sheet would cover it.
+  const sideDrawer = short && width !== null && width >= SHORT_DRAWER_MIN_WIDTH;
+  const sheet = compact && !sideDrawer;
+  const overlay = sideDrawer || (!compact && dockMode(width) === "overlay");
+  return (
+    <View
+      onLayout={onLayout}
+      style={{
+        flex: 1,
+        minHeight: 0,
+        minWidth: 0,
+        flexDirection: sheet ? "column" : "row",
+        // Own stacking context: the drawer stays below the toolbar's open menus.
+        position: "relative",
+        zIndex: 1,
+      }}
+    >
+      <View style={{ flex: 1, minHeight: 0, minWidth: 0 }}>{children}</View>
+      <SidePanelHost overlay={overlay} sheet={sheet} containerWidth={width} />
+    </View>
+  );
+}
