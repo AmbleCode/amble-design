@@ -1,7 +1,7 @@
 # Notice
 
-Amble Design is an optional, separately installed Amble add-on. It is not bundled
-with Amble and Amble works unchanged without it.
+Amble Design is an Amble add-on bundled with the Amble desktop app. It can be
+disabled or removed, and Amble works unchanged without it.
 
 ## Original code
 
