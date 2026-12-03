@@ -1,1 +1,25 @@
-{"schema":"amble-design-preset/1","id":"bento-grid-bg","kind":"scaffold","name":"Bento grid bg","summary":"CSS grid bento layout with rounded cells and span helpers.","license":"MIT","category":"Backgrounds","fileCount":1,"entry":"bento-grid.css","creatable":false,"source":{"repository":"https://github.com/OpenCoworkAI/open-codesign","commit":"5daa34e6c07103f45a40201a4ffefb5c3855562b","path":"apps/desktop/resources/templates/scaffolds/backgrounds/bento-grid.css"},"modification":"None. File contents are the upstream text with CRLF normalised to LF, stored as JSON strings; binary files and oversize files are omitted.","files":[{"path":"bento-grid.css","mediaType":"text/css","content":".bento-grid {\n  display: grid;\n  grid-template-columns: repeat(4, minmax(0, 1fr));\n  grid-auto-rows: 160px;\n  gap: 16px;\n  padding: 24px;\n  background: #0f172a;\n  min-height: 100%;\n}\n\n.bento-grid > * {\n  background: #1e293b;\n  border-radius: 18px;\n  padding: 20px;\n  color: #f1f5f9;\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);\n}\n\n.bento-grid > .bento-wide {\n  grid-column: span 2;\n}\n.bento-grid > .bento-tall {\n  grid-row: span 2;\n}\n.bento-grid > .bento-hero {\n  grid-column: span 2;\n  grid-row: span 2;\n}\n\n@media (max-width: 720px) {\n  .bento-grid {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n  }\n  .bento-grid > .bento-wide,\n  .bento-grid > .bento-hero {\n    grid-column: span 2;\n  }\n}\n"}]}
+{
+  "schema": "amble-design-preset/1",
+  "id": "bento-grid-bg",
+  "kind": "scaffold",
+  "name": "Bento grid bg",
+  "summary": "CSS grid bento layout with rounded cells and span helpers.",
+  "license": "MIT",
+  "category": "Backgrounds",
+  "fileCount": 1,
+  "entry": "bento-grid.css",
+  "creatable": false,
+  "source": {
+    "repository": "https://github.com/OpenCoworkAI/open-codesign",
+    "commit": "5daa34e6c07103f45a40201a4ffefb5c3855562b",
+    "path": "apps/desktop/resources/templates/scaffolds/backgrounds/bento-grid.css"
+  },
+  "modification": "None. File contents are the upstream text with CRLF normalised to LF, stored as JSON strings; binary files and oversize files are omitted.",
+  "files": [
+    {
+      "path": "bento-grid.css",
+      "mediaType": "text/css",
+      "content": ".bento-grid {\n  display: grid;\n  grid-template-columns: repeat(4, minmax(0, 1fr));\n  grid-auto-rows: 160px;\n  gap: 16px;\n  padding: 24px;\n  background: #0f172a;\n  min-height: 100%;\n}\n\n.bento-grid > * {\n  background: #1e293b;\n  border-radius: 18px;\n  padding: 20px;\n  color: #f1f5f9;\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);\n}\n\n.bento-grid > .bento-wide {\n  grid-column: span 2;\n}\n.bento-grid > .bento-tall {\n  grid-row: span 2;\n}\n.bento-grid > .bento-hero {\n  grid-column: span 2;\n  grid-row: span 2;\n}\n\n@media (max-width: 720px) {\n  .bento-grid {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n  }\n  .bento-grid > .bento-wide,\n  .bento-grid > .bento-hero {\n    grid-column: span 2;\n  }\n}\n"
+    }
+  ]
+}

@@ -45,7 +45,7 @@ export function SidePanelHost({
             }
           : overlay
             ? {
-                // A floating frosted card inset from the stage edge, like OpenDesign's floating layers.
+                // A floating frosted card inset from the stage edge.
                 ...styles.glass,
                 position: "absolute",
                 top: short ? 0 : SPACE.sm,

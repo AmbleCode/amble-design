@@ -1,13 +1,11 @@
 /**
  * Streaming parser for `<artifact ...>...</artifact>` markup.
  *
- * Ported from Open CoDesign (MIT), packages/artifacts/src/parser.ts.
- * Copyright (c) 2026 OpenCoworkAI Contributors. Full licence:
- * ../LICENSE-open-codesign. Amble keeps the upstream algorithm and event shapes
- * so upstream fixes can be re-applied; only the file header and comments differ.
+ * Portions Copyright (c) 2026 OpenCoworkAI Contributors. MIT License; full text:
+ * ../LICENSE-open-codesign.
  *
  * Feed text deltas; iterate events. Tier 1 handles one artifact at a time with
- * no nested tags, matching the upstream parser.
+ * no nested tags, as the parser expects.
  */
 
 export interface ArtifactStartEvent {

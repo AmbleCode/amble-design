@@ -15,7 +15,8 @@ vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 const MIT = (holder: string | null) =>
   `MIT License\n\n${holder ? `Copyright (c) 2026 ${holder}\n\n` : ""}Permission is hereby granted, free of charge, to any person obtaining a copy of this software.\n`;
-const APACHE = "                                 Apache License\n                           Version 2.0, January 2004\n";
+const APACHE =
+  "                                 Apache License\n                           Version 2.0, January 2004\n";
 
 let scratch = "";
 let upstream = "";
@@ -43,7 +44,7 @@ beforeAll(async () => {
   codesign = path.join(scratch, "cd");
 
   await put(upstream, "LICENSE", APACHE);
-  // Design systems: one OpenDesign fixture with CRLF text, a binary and an oversize file; one
+  // Design systems: one curated fixture with CRLF text, a binary and an oversize file; one
   // third-party package; the _schema folder is not a system.
   await put(upstream, "design-systems/_schema/manifest.schema.ts", "export {};");
   await put(
@@ -76,8 +77,16 @@ beforeAll(async () => {
   await put(upstream, "design-systems/thirdy/DESIGN.md", "# Thirdy\n");
 
   // Skills.
-  await put(upstream, "skills/design-md/SKILL.md", "---\nname: design-md\ndescription: |\n  Write a DESIGN.md.\n  Second line.\n---\nBody\n");
-  await put(upstream, "skills/good-mit/SKILL.md", "---\nname: good-mit\ndescription: A good skill\n---\n");
+  await put(
+    upstream,
+    "skills/design-md/SKILL.md",
+    "---\nname: design-md\ndescription: |\n  Write a DESIGN.md.\n  Second line.\n---\nBody\n",
+  );
+  await put(
+    upstream,
+    "skills/good-mit/SKILL.md",
+    "---\nname: good-mit\ndescription: A good skill\n---\n",
+  );
   await put(upstream, "skills/good-mit/LICENSE", MIT("Alice Example"));
   await put(upstream, "skills/good-mit/references/more.md", "# More\n");
   await put(upstream, "skills/good-mit/shot.png", Buffer.from([1, 2, 3]));
@@ -101,7 +110,11 @@ beforeAll(async () => {
   await put(upstream, "design-templates/small/LICENSE", MIT("Bob"));
   await put(upstream, "design-templates/small/hero.jpg", Buffer.from([9, 9]));
   await put(upstream, "design-templates/linked/SKILL.md", "---\nname: linked\n---\n");
-  await put(upstream, "design-templates/linked/example.html", '<link rel="stylesheet" href="app.css">');
+  await put(
+    upstream,
+    "design-templates/linked/example.html",
+    '<link rel="stylesheet" href="app.css">',
+  );
   await put(upstream, "design-templates/big/SKILL.md", "---\nname: big\n---\n");
   await put(upstream, "design-templates/big/example.html", "x".repeat(160 * 1024));
 
@@ -109,7 +122,7 @@ beforeAll(async () => {
   await put(upstream, "craft/color.md", "# Color craft rules\r\n\r\nUse tokens.\r\n");
   await put(upstream, "craft/FUTURE_SECTIONS.md", "# Future\n\nPlanned.\n");
 
-  // Open CoDesign scaffolds.
+  // Scaffolds.
   const scaffolds = "apps/desktop/resources/templates/scaffolds";
   await put(
     codesign,
@@ -125,7 +138,11 @@ beforeAll(async () => {
       },
     }),
   );
-  await put(codesign, "apps/desktop/resources/templates/frames/demo.jsx", "export const A = 1;\r\n");
+  await put(
+    codesign,
+    "apps/desktop/resources/templates/frames/demo.jsx",
+    "export const A = 1;\r\n",
+  );
   await put(codesign, `${scaffolds}/ui-primitives/toast.jsx`, "export const T = 1;\n");
 });
 
@@ -175,7 +192,9 @@ describe("importer", () => {
 
     const craft = JSON.parse(await readFile(path.join(out, "craft", "color.json"), "utf8"));
     expect(craft.files[0].content).not.toContain("\r");
-    const future = JSON.parse(await readFile(path.join(out, "craft", "future-sections.json"), "utf8"));
+    const future = JSON.parse(
+      await readFile(path.join(out, "craft", "future-sections.json"), "utf8"),
+    );
     expect(future.id).toBe("future-sections");
   });
 
@@ -204,7 +223,10 @@ describe("importer", () => {
     expect(good.droppedBinary).toEqual(["shot.png"]);
 
     const skipped = Object.fromEntries(
-      provenance.skippedSkills.map((skill: { id: string; reason: string }) => [skill.id, skill.reason]),
+      provenance.skippedSkills.map((skill: { id: string; reason: string }) => [
+        skill.id,
+        skill.reason,
+      ]),
     );
     expect(Object.keys(skipped).sort()).toEqual(["no-holder", "no-license", "web-clone", "weird"]);
     expect(skipped["no-license"]).toContain("no LICENSE file");

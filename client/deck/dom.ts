@@ -48,7 +48,9 @@ export function isTypingTarget(target: unknown): boolean {
   if (!target || typeof target !== "object") return false;
   const element = target as { tagName?: string; isContentEditable?: boolean };
   const tag = element.tagName?.toLowerCase();
-  return tag === "input" || tag === "textarea" || tag === "select" || element.isContentEditable === true;
+  return (
+    tag === "input" || tag === "textarea" || tag === "select" || element.isContentEditable === true
+  );
 }
 
 /** Ask the browser to go fullscreen. Resolves false when it is unavailable or refused. */

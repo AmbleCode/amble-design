@@ -7,7 +7,7 @@
  *   const TWEAK_SCHEMA   = /*TWEAK-SCHEMA-BEGIN*\/{ "radius": { "kind": "number", "min": 0, "max": 32 } }/*TWEAK-SCHEMA-END*\/;
  *
  * The marker names, the flat JSON object of string, number or boolean values and the optional
- * schema kinds are the Open CoDesign EDITMODE concept (MIT, Copyright (c) 2026 OpenCoworkAI
+ * schema kinds are the EDITMODE concept (MIT, Copyright (c) 2026 OpenCoworkAI
  * Contributors; see ../LICENSE-open-codesign and ../NOTICE.md). This module is a re-derivation
  * for stored HTML: it never throws on bad markup (the panel shows the reason), validates every
  * patch against the declared keys and ranges, and escapes what it writes so a value can never
@@ -35,7 +35,8 @@ export const TWEAK_KEY = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/u;
 export const TWEAK_ERROR_CODE = "LYRE_DESIGN_TWEAK_INVALID";
 
 const COLOR_HEX = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/iu;
-const COLOR_FUNCTION = /^(?:rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch)\([0-9a-z.,%\s/+-]{1,80}\)$/iu;
+const COLOR_FUNCTION =
+  /^(?:rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch)\([0-9a-z.,%\s/+-]{1,80}\)$/iu;
 const COLOR_NAME = /^[a-z]{3,24}$/iu;
 
 export function isTweakColor(value: string): boolean {
@@ -257,7 +258,11 @@ function inferControl(key: string, value: TweakValue): TweakControl {
   return { key, kind: "string", label, value, placeholder: "" };
 }
 
-function controlFor(key: string, value: TweakValue, entry: TweakSchemaEntry | undefined): TweakControl {
+function controlFor(
+  key: string,
+  value: TweakValue,
+  entry: TweakSchemaEntry | undefined,
+): TweakControl {
   const label = entry?.label ?? tweakLabel(key);
   if (entry?.kind === "color" && typeof value === "string") {
     return { key, kind: "color", label, value };
@@ -343,7 +348,8 @@ export function mergeTweakValues(
   const values: TweakValues = { ...parse.values };
   for (const key of keys) {
     const control = parse.controls.find((candidate) => candidate.key === key);
-    if (!control) return { ok: false, error: `"${key.slice(0, 40)}" is not declared by this design.` };
+    if (!control)
+      return { ok: false, error: `"${key.slice(0, 40)}" is not declared by this design.` };
     const error = tweakValueError(control, patch[key]);
     if (error) return { ok: false, error };
     values[key] = patch[key] as TweakValue;

@@ -1,4 +1,4 @@
-/** Open CoDesign UI port strings (hub tabs, toasts). Keys are prefixed `hub.` and `toast.`. */
+/** Studio UI strings (hub tabs, toasts). Keys are prefixed `hub.` and `toast.`. */
 export const EN_UI: Readonly<Record<string, string>> = {
   "hub.tabs": "Design hub",
   "hub.tab.recent": "Recent",

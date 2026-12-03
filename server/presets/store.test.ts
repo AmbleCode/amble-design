@@ -26,7 +26,17 @@ describe("file preset store", () => {
     for (const preset of page.systems) {
       expect(typeof preset.category).toBe("string");
       expect(Object.keys(preset).sort()).toEqual(
-        ["category", "creatable", "entry", "fileCount", "id", "kind", "license", "name", "summary"].sort(),
+        [
+          "category",
+          "creatable",
+          "entry",
+          "fileCount",
+          "id",
+          "kind",
+          "license",
+          "name",
+          "summary",
+        ].sort(),
       );
     }
   });

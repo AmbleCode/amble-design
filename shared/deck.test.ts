@@ -22,17 +22,27 @@ describe("slide detection", () => {
   });
 
   test("prefers slide classes, then sections, then screen labels", () => {
-    expect(parseDeck(doc('<div class="deck-slide">a</div><div class="deck-slide">b</div>')).source).toBe("class");
-    const sections = parseDeck(doc("<main><section><h2>One</h2></section><section><h2>Two</h2></section></main>"));
+    expect(
+      parseDeck(doc('<div class="deck-slide">a</div><div class="deck-slide">b</div>')).source,
+    ).toBe("class");
+    const sections = parseDeck(
+      doc("<main><section><h2>One</h2></section><section><h2>Two</h2></section></main>"),
+    );
     expect(sections.source).toBe("section");
     expect(sections.slides.map((slide) => slide.title)).toEqual(["One", "Two"]);
-    const labels = parseDeck(doc('<div data-screen-label="01 Cover">x</div><div data-screen-label="02 Agenda">y</div>'));
+    const labels = parseDeck(
+      doc('<div data-screen-label="01 Cover">x</div><div data-screen-label="02 Agenda">y</div>'),
+    );
     expect(labels.source).toBe("screen-label");
     expect(labels.slides[1]!.title).toBe("02 Agenda");
   });
 
   test("keeps only the outermost slide element", () => {
-    const info = parseDeck(doc('<section class="slide"><div class="slide-frame">inner</div></section><section class="slide">b</section>'));
+    const info = parseDeck(
+      doc(
+        '<section class="slide"><div class="slide-frame">inner</div></section><section class="slide">b</section>',
+      ),
+    );
     expect(info.slides).toHaveLength(2);
   });
 
@@ -60,7 +70,9 @@ describe("slide detection", () => {
   });
 
   test("reads the canvas from a deck-stage element and caps the slide count", () => {
-    const stage = parseDeck(doc('<deck-stage width="1920" height="1080"><section class="slide">a</section></deck-stage>'));
+    const stage = parseDeck(
+      doc('<deck-stage width="1920" height="1080"><section class="slide">a</section></deck-stage>'),
+    );
     expect(stage.canvas).toEqual({ width: 1920, height: 1080 });
     const many = parseDeck(doc("<section>x</section>".repeat(250)));
     expect(many.slides).toHaveLength(200);
@@ -69,7 +81,7 @@ describe("slide detection", () => {
 });
 
 describe("speaker notes", () => {
-  test("reads data-notes, aside.notes and the OpenDesign JSON block", () => {
+  test("reads data-notes, aside.notes and the speaker-notes JSON block", () => {
     const html = doc(
       [
         '<section class="slide" data-notes="Say hello &amp; smile"><h1>A</h1></section>',
@@ -109,8 +121,12 @@ describe("rendering one slide", () => {
     const output = deckSlideDocument(html, info, 1, "hide");
     expect(output).toContain('data-amble-slide="0"');
     expect(output).toContain('data-amble-slide="1"');
-    expect(output).toContain('[data-amble-slide]:not([data-amble-slide="1"]){display:none!important}');
-    expect(output).toMatch(/data-amble-slide="1"[^>]*class="slide active is-active current present"|class="slide active is-active current present"[^>]*data-amble-slide="1"/u);
+    expect(output).toContain(
+      '[data-amble-slide]:not([data-amble-slide="1"]){display:none!important}',
+    );
+    expect(output).toMatch(
+      /data-amble-slide="1"[^>]*class="slide active is-active current present"|class="slide active is-active current present"[^>]*data-amble-slide="1"/u,
+    );
     expect(output).toContain("<h1>One</h1>");
     expect(output).toContain("aside.notes");
   });
@@ -127,9 +143,15 @@ describe("rendering one slide", () => {
   });
 
   test("setTagAttribute adds, replaces and removes", () => {
-    expect(setTagAttribute('<section class="a">', "data-x", 'q"1')).toBe('<section data-x="q&quot;1" class="a">');
-    expect(setTagAttribute('<section data-x="old">', "data-x", "new")).toBe('<section data-x="new">');
-    expect(setTagAttribute('<section data-x="old" id="s">', "data-x", null)).toBe('<section id="s">');
+    expect(setTagAttribute('<section class="a">', "data-x", 'q"1')).toBe(
+      '<section data-x="q&quot;1" class="a">',
+    );
+    expect(setTagAttribute('<section data-x="old">', "data-x", "new")).toBe(
+      '<section data-x="new">',
+    );
+    expect(setTagAttribute('<section data-x="old" id="s">', "data-x", null)).toBe(
+      '<section id="s">',
+    );
   });
 });
 
@@ -150,7 +172,9 @@ describe("setSlideNotes", () => {
   });
 
   test("updates the JSON block without breaking out of the script", () => {
-    const html = doc('<section>a</section><section>b</section><script type="application/json" id="speaker-notes">["one"]</script>');
+    const html = doc(
+      '<section>a</section><section>b</section><script type="application/json" id="speaker-notes">["one"]</script>',
+    );
     const output = setSlideNotes(html, 1, "</script><script>alert(1)</script>");
     expect(parseDeck(output).slides[1]!.notes).toBe("</script><script>alert(1)</script>");
     expect(output.match(/<script/giu)).toHaveLength(1);

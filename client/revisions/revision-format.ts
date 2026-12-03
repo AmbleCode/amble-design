@@ -50,7 +50,10 @@ export function diffBases(
   ];
   for (const info of revisions) {
     if (info.current || info.revision === selected) continue;
-    options.push({ revision: info.revision, label: t("revisions.diff.revision", { revision: info.revision }) });
+    options.push({
+      revision: info.revision,
+      label: t("revisions.diff.revision", { revision: info.revision }),
+    });
   }
   return options;
 }

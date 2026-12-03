@@ -65,6 +65,7 @@ describe("string coverage", () => {
     for (const kind of ["page", "deck", "one-pager", "ui-kit"]) {
       expect(known.has(`create.type.${kind}`)).toBe(true);
     }
-    for (const id of ["desktop", "tablet", "mobile"]) expect(known.has(`viewport.${id}`)).toBe(true);
+    for (const id of ["desktop", "tablet", "mobile"])
+      expect(known.has(`viewport.${id}`)).toBe(true);
   });
 });

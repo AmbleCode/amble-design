@@ -59,17 +59,14 @@ export function useDraft(
     });
   }, [activeId, activeKey, document]);
 
-  const edit = useCallback(
-    (value: string) => {
-      setState((previous) => {
-        if (!previous.key) return previous;
-        const draft = editDraft(previous.draft, value);
-        draftStore.set(previous.key, draft);
-        return { key: previous.key, draft };
-      });
-    },
-    [],
-  );
+  const edit = useCallback((value: string) => {
+    setState((previous) => {
+      if (!previous.key) return previous;
+      const draft = editDraft(previous.draft, value);
+      draftStore.set(previous.key, draft);
+      return { key: previous.key, draft };
+    });
+  }, []);
   const reload = useCallback(() => {
     setState((previous) => {
       if (!previous.key) return previous;
@@ -90,9 +87,7 @@ export function useDraft(
     (artifactId: string, html: string) => {
       const key = keyFor(artifactId);
       draftStore.delete(key);
-      setState((previous) =>
-        previous.key === key ? { key, draft: cleanDraft(html) } : previous,
-      );
+      setState((previous) => (previous.key === key ? { key, draft: cleanDraft(html) } : previous));
     },
     [keyFor],
   );

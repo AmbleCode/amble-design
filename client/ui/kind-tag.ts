@@ -2,8 +2,8 @@ import type { DesignKind } from "../../shared/design";
 import { mix } from "./tint";
 import { FONT, RADIUS, SPACE } from "./tokens";
 
-// OpenDesign tags each project kind with its own hue (`.design-card-tag.tag-*`). These are the
-// ink colours it uses; the fill and border are mixed from the host surface so both themes work.
+// Each project kind has its own hue. These are the ink colours; the fill and border are mixed
+// from the host surface so both themes work.
 const KIND_INK: Record<DesignKind, string> = {
   page: "#2348b8",
   deck: "#b15e00",

@@ -91,7 +91,10 @@ describe("system tokens", () => {
   test("reads tokens.css and falls back to design-tokens.json", () => {
     const tokens = systemTokens(CSS, null)!;
     expect(tokens.colors.length).toBeGreaterThan(3);
-    const fromJson = systemTokens("", JSON.stringify({ tokens: [{ name: "--bg", value: "#fff", type: "color" }] }))!;
+    const fromJson = systemTokens(
+      "",
+      JSON.stringify({ tokens: [{ name: "--bg", value: "#fff", type: "color" }] }),
+    )!;
     expect(fromJson.colors[0].hex).toBe("#ffffff");
     expect(systemTokens("body{}", "not json")).toBeNull();
     expect(systemTokens(undefined, undefined)).toBeNull();
@@ -121,7 +124,9 @@ describe("system tokens", () => {
 
 describe("small helpers", () => {
   test("finds the system a design was built with", () => {
-    expect(systemUsedByHtml('<head><style data-amble-design-system="claude">:root{}</style>')).toBe("claude");
+    expect(systemUsedByHtml('<head><style data-amble-design-system="claude">:root{}</style>')).toBe(
+      "claude",
+    );
     expect(systemUsedByHtml("<p>none</p>")).toBeNull();
     expect(systemUsedByHtml(undefined)).toBeNull();
   });

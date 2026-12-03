@@ -1,6 +1,13 @@
 import { parseDeck, type DeckInfo } from "../../shared/deck";
 
-export type DeckKeyAction = "next" | "previous" | "first" | "last" | "exit" | "notes" | "fullscreen";
+export type DeckKeyAction =
+  | "next"
+  | "previous"
+  | "first"
+  | "last"
+  | "exit"
+  | "notes"
+  | "fullscreen";
 
 /** Keep a slide index inside the deck. */
 export function clampSlide(index: number, count: number): number {

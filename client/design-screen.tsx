@@ -189,7 +189,7 @@ function WorkspaceScreen(props: PluginScreenProps) {
       ) : (
         <View
           style={[
-            // OpenDesign's nav rail is a solid panel one step off the canvas, not a raised bar.
+            // The nav rail is a solid panel one step off the canvas, not a raised bar.
             styles.desk,
             {
               width: LAYOUT.railWidth,

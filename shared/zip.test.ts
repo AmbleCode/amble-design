@@ -41,7 +41,9 @@ function readZip(bytes: Uint8Array): ReadEntry[] {
     expect(view.getUint32(localOffset, true)).toBe(0x04034b50);
     const localNameLength = view.getUint16(localOffset + 26, true);
     const localExtraLength = view.getUint16(localOffset + 28, true);
-    expect(decoder.decode(bytes.subarray(localOffset + 30, localOffset + 30 + localNameLength))).toBe(name);
+    expect(
+      decoder.decode(bytes.subarray(localOffset + 30, localOffset + 30 + localNameLength)),
+    ).toBe(name);
     const dataStart = localOffset + 30 + localNameLength + localExtraLength;
     expect(compressed).toBe(size);
     const data = bytes.slice(dataStart, dataStart + size);

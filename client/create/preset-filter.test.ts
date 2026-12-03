@@ -50,7 +50,11 @@ describe("filterPresets", () => {
     ];
     expect(presetCategory(presets[0])).toBe("deck");
     expect(filterPresets(presets, "", "deck").map((preset) => preset.id)).toEqual(["a"]);
-    expect(categoryOptions(presets).map((option) => option.label).sort()).toEqual(["Deck", "Page"]);
+    expect(
+      categoryOptions(presets)
+        .map((option) => option.label)
+        .sort(),
+    ).toEqual(["Deck", "Page"]);
   });
 
   test("a query nothing matches is empty", async () => {

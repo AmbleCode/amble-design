@@ -32,7 +32,9 @@ describe("guide: small edits, tokens and critique", () => {
       counts: Record<string, number>;
     };
     expect(index.counts.skill).toBeGreaterThan(0);
-    const skill = JSON.parse(readFileSync(path.join(root, "presets/skill/design-review.json"), "utf8")) as {
+    const skill = JSON.parse(
+      readFileSync(path.join(root, "presets/skill/design-review.json"), "utf8"),
+    ) as {
       id: string;
       kind: string;
     };

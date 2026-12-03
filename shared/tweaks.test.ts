@@ -54,7 +54,9 @@ describe("parseTweaks", () => {
   });
 
   test("infers a colour only from hex or colour functions, never from words", () => {
-    const parsed = ok('/*EDITMODE-BEGIN*/{"a":"#fff","b":"left","c":"rgb(1, 2, 3)"}/*EDITMODE-END*/');
+    const parsed = ok(
+      '/*EDITMODE-BEGIN*/{"a":"#fff","b":"left","c":"rgb(1, 2, 3)"}/*EDITMODE-END*/',
+    );
     expect(parsed.controls.map((control) => control.kind)).toEqual(["color", "string", "color"]);
   });
 

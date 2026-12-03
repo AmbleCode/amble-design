@@ -16,7 +16,11 @@ const selection = {
   attrs: { title: "Greeting" },
   rect: { left: 1, top: 2, width: 3, height: 4 },
 };
-const inbound = (message: Record<string, unknown>, nonce = NONCE) => ({ ambleDesign: 1, nonce, ...message });
+const inbound = (message: Record<string, unknown>, nonce = NONCE) => ({
+  ambleDesign: 1,
+  nonce,
+  ...message,
+});
 
 describe("edit-select validation", () => {
   test("accepts a well-formed report", () => {
@@ -122,8 +126,16 @@ describe("hub in Edit mode", () => {
     const other = fakeFrame();
     const reports: string[] = [];
     target.on("edit-select", (value) => reports.push(value.selector));
-    expect(target.handleMessage({ source: other.window, origin: "null", data: inbound(selection) })).toBe(false);
-    expect(target.handleMessage({ source: window, origin: "https://evil.example", data: inbound(selection) })).toBe(false);
+    expect(
+      target.handleMessage({ source: other.window, origin: "null", data: inbound(selection) }),
+    ).toBe(false);
+    expect(
+      target.handleMessage({
+        source: window,
+        origin: "https://evil.example",
+        data: inbound(selection),
+      }),
+    ).toBe(false);
     expect(reports).toEqual([]);
   });
 });
@@ -186,14 +198,30 @@ function bootRuntime() {
   };
   vm.runInContext(
     overlayRuntimeSource(),
-    vm.createContext({ window, document, Array, Object, Math, String, Number, isFinite, CustomEvent: class {} }),
+    vm.createContext({
+      window,
+      document,
+      Array,
+      Object,
+      Math,
+      String,
+      Number,
+      isFinite,
+      CustomEvent: class {},
+    }),
   );
   const send = (data: unknown) => {
     for (const listener of listeners.get("message") ?? []) listener({ source: owner, data });
   };
   const fire = (type: string, event: Record<string, unknown>) => {
     const record = { prevented: 0 };
-    const full = { type, composedPath: () => [], preventDefault: () => record.prevented++, stopImmediatePropagation: () => undefined, ...event };
+    const full = {
+      type,
+      composedPath: () => [],
+      preventDefault: () => record.prevented++,
+      stopImmediatePropagation: () => undefined,
+      ...event,
+    };
     for (const listener of listeners.get(type) ?? []) listener(full);
     return record;
   };
@@ -204,7 +232,9 @@ describe("injected runtime in Edit mode", () => {
   test("a click reports the element for editing and blocks the design's own handlers", () => {
     const env = bootRuntime();
     const msg = (message: Record<string, unknown>) => envelope(NONCE, message as never);
-    expect(env.fire("click", { target: env.heading, clientX: 1, clientY: 1, detail: 1 }).prevented).toBe(0);
+    expect(
+      env.fire("click", { target: env.heading, clientX: 1, clientY: 1, detail: 1 }).prevented,
+    ).toBe(0);
     env.send(msg({ type: "mode", mode: "edit" }));
     const blocked = env.fire("click", { target: env.heading, clientX: 1, clientY: 1, detail: 1 });
     expect(blocked.prevented).toBe(1);
@@ -233,7 +263,9 @@ describe("injected runtime in Edit mode", () => {
     env.send(envelope(NONCE, { type: "inspect", selector: "body > h1" } as never));
     expect(env.posted.at(-1)).toMatchObject({ type: "edit-select", tag: "h1" });
     env.send(envelope(NONCE, { type: "inspect", selector: "body > nope" } as never));
-    expect(env.posted.at(-1)).toEqual(expect.objectContaining({ type: "edit-gone", selector: "body > nope" }));
+    expect(env.posted.at(-1)).toEqual(
+      expect.objectContaining({ type: "edit-gone", selector: "body > nope" }),
+    );
     const count = env.posted.length;
     env.send(envelope(NONCE, { type: "inspect", selector: "x".repeat(2100) } as never));
     env.send(envelope("f".repeat(32), { type: "inspect", selector: "body > h1" } as never));

@@ -2,7 +2,7 @@
  * Guide sections for review comments and tweaks, appended to `get_design_guide`.
  *
  * The tweak declaration (the EDITMODE marker block, the optional TWEAK-SCHEMA block and the idea of
- * binding values to CSS custom properties) follows Open CoDesign's EDITMODE protocol (MIT,
+ * binding values to CSS custom properties) follows the EDITMODE protocol (MIT,
  * Copyright (c) 2026 OpenCoworkAI Contributors; see ../LICENSE-open-codesign and ../NOTICE.md).
  * The wording is Amble's: designs are stored HTML, the preview sets `--tweak-*` variables and fires
  * a `amble-tweaks` event instead of re-rendering a JSX root.

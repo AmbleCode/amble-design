@@ -18,7 +18,7 @@ import { ExamplesTab, HubNav, RECENT_COUNT, ResourcesTab, type HubTab } from "./
 const GAP = 16;
 
 /**
- * The home view, laid out like Open CoDesign's hub: a Continue hero over the most recent design,
+ * The home view: a Continue hero over the most recent design,
  * an underlined hub tab row, then a responsive grid (a list on phones) of design thumbnails.
  */
 export function Gallery() {

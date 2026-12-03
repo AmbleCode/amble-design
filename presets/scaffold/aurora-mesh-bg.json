@@ -1,1 +1,25 @@
-{"schema":"amble-design-preset/1","id":"aurora-mesh-bg","kind":"scaffold","name":"Aurora mesh bg","summary":"Multi-layer radial-gradient mesh background (aurora vibes).","license":"MIT","category":"Backgrounds","fileCount":1,"entry":"aurora-mesh.css","creatable":false,"source":{"repository":"https://github.com/OpenCoworkAI/open-codesign","commit":"5daa34e6c07103f45a40201a4ffefb5c3855562b","path":"apps/desktop/resources/templates/scaffolds/backgrounds/aurora-mesh.css"},"modification":"None. File contents are the upstream text with CRLF normalised to LF, stored as JSON strings; binary files and oversize files are omitted.","files":[{"path":"aurora-mesh.css","mediaType":"text/css","content":".aurora-mesh {\n  background-color: #0b0f1a;\n  background-image:\n    radial-gradient(at 20% 20%, rgba(99, 102, 241, 0.55) 0px, transparent 50%),\n    radial-gradient(at 80% 10%, rgba(236, 72, 153, 0.45) 0px, transparent 50%),\n    radial-gradient(at 90% 80%, rgba(34, 211, 238, 0.45) 0px, transparent 50%),\n    radial-gradient(at 10% 90%, rgba(250, 204, 21, 0.35) 0px, transparent 50%),\n    radial-gradient(at 50% 50%, rgba(168, 85, 247, 0.35) 0px, transparent 60%);\n  background-attachment: fixed;\n  min-height: 100%;\n  color: #f8fafc;\n}\n"}]}
+{
+  "schema": "amble-design-preset/1",
+  "id": "aurora-mesh-bg",
+  "kind": "scaffold",
+  "name": "Aurora mesh bg",
+  "summary": "Multi-layer radial-gradient mesh background (aurora vibes).",
+  "license": "MIT",
+  "category": "Backgrounds",
+  "fileCount": 1,
+  "entry": "aurora-mesh.css",
+  "creatable": false,
+  "source": {
+    "repository": "https://github.com/OpenCoworkAI/open-codesign",
+    "commit": "5daa34e6c07103f45a40201a4ffefb5c3855562b",
+    "path": "apps/desktop/resources/templates/scaffolds/backgrounds/aurora-mesh.css"
+  },
+  "modification": "None. File contents are the upstream text with CRLF normalised to LF, stored as JSON strings; binary files and oversize files are omitted.",
+  "files": [
+    {
+      "path": "aurora-mesh.css",
+      "mediaType": "text/css",
+      "content": ".aurora-mesh {\n  background-color: #0b0f1a;\n  background-image:\n    radial-gradient(at 20% 20%, rgba(99, 102, 241, 0.55) 0px, transparent 50%),\n    radial-gradient(at 80% 10%, rgba(236, 72, 153, 0.45) 0px, transparent 50%),\n    radial-gradient(at 90% 80%, rgba(34, 211, 238, 0.45) 0px, transparent 50%),\n    radial-gradient(at 10% 90%, rgba(250, 204, 21, 0.35) 0px, transparent 50%),\n    radial-gradient(at 50% 50%, rgba(168, 85, 247, 0.35) 0px, transparent 60%);\n  background-attachment: fixed;\n  min-height: 100%;\n  color: #f8fafc;\n}\n"
+    }
+  ]
+}

@@ -12,7 +12,7 @@ import { ScaledFrame } from "./thumbnail";
 
 export type HubTab = "recent" | "all" | "examples" | "resources";
 export const HUB_TABS: readonly HubTab[] = ["recent", "all", "examples", "resources"];
-/** Recent shows this many of the latest edited designs, as upstream's Recent tab does. */
+/** Recent shows this many of the latest edited designs, on one tab. */
 export const RECENT_COUNT = 6;
 const PAGE = 24;
 
@@ -43,7 +43,7 @@ function HubTabButton({
 }
 
 /**
- * Upstream TopBar hub navigation: flat tabs, a tint and an accent rule under the active one.
+ * Hub navigation: flat tabs, a tint and an accent rule under the active one.
  * These are selected-state buttons, not ARIA tabs: the design tab strip owns role=tab, and its
  * tests count those to prove a design opened or not.
  */

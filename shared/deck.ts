@@ -4,9 +4,9 @@
  * A deck is one HTML document. Its slides are found, in this order of preference:
  *
  *   1. Outermost elements carrying a slide class: `slide`, `deck-slide`, `ppt-slide` or
- *      `slide-frame` (OpenDesign decks and the Amble starter deck use `<section class="slide">`).
+ *      `slide-frame` (bundled decks and the Amble starter deck use `<section class="slide">`).
  *   2. Outermost `<section>` elements.
- *   3. Outermost elements with `data-screen-label` (OpenDesign's legacy numbered screens).
+ *   3. Outermost elements with `data-screen-label` (legacy numbered screens).
  *
  * Speaker notes for a slide are read from the first of:
  *
@@ -14,7 +14,7 @@
  *   2. an `<aside class="notes">` (or any element with class `notes`, `speaker-notes`,
  *      `speaker-note` or `slide-notes`) inside the slide;
  *   3. entry N of a JSON array in `<script type="application/json" id="speaker-notes">`
- *      (OpenDesign's format).
+ *      (the bundled templates' format).
  *
  * The scanner is tolerant on purpose: it never throws on malformed markup, skips comments and
  * raw-text elements (script, style, textarea, title) and reports no slides when it finds none.
@@ -107,7 +107,8 @@ const ENTITIES: Record<string, string> = {
 export function decodeEntities(value: string): string {
   return value.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/giu, (match, body: string) => {
     if (body[0] === "#") {
-      const code = body[1]?.toLowerCase() === "x" ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10);
+      const code =
+        body[1]?.toLowerCase() === "x" ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10);
       if (!Number.isFinite(code) || code < 0 || code > 0x10ffff) return match;
       try {
         return String.fromCodePoint(code);
@@ -258,7 +259,9 @@ function pickSlides(scanned: Scan): { indexes: number[]; source: DeckSlideSource
   const bySection: number[] = [];
   const byLabel: number[] = [];
   elements.forEach((element, index) => {
-    if (classTokens(element).some((token) => (SLIDE_CLASSES as readonly string[]).includes(token))) {
+    if (
+      classTokens(element).some((token) => (SLIDE_CLASSES as readonly string[]).includes(token))
+    ) {
       byClass.push(index);
     }
     if (element.name === "section") bySection.push(index);
@@ -307,16 +310,14 @@ function jsonNotes(html: string, scanned: Scan): string[] | null {
   return null;
 }
 
-function noteElementIn(
-  scanned: Scan,
-  slideIndex: number,
-  slide: ElementNode,
-): ElementNode | null {
+function noteElementIn(scanned: Scan, slideIndex: number, slide: ElementNode): ElementNode | null {
   for (let index = slideIndex + 1; index < scanned.elements.length; index += 1) {
     const candidate = scanned.elements[index]!;
     if (candidate.openStart >= slide.end) break;
     if (candidate.openStart < slide.openEnd) continue;
-    if (classTokens(candidate).some((token) => (NOTE_CLASSES as readonly string[]).includes(token))) {
+    if (
+      classTokens(candidate).some((token) => (NOTE_CLASSES as readonly string[]).includes(token))
+    ) {
       return candidate;
     }
   }
@@ -405,7 +406,9 @@ export function setTagAttribute(tag: string, name: string, value: string | null)
 
 function withActiveClasses(tag: string): string {
   const existing = /\sclass\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))/iu.exec(tag);
-  const current = (existing?.[2] ?? existing?.[3] ?? existing?.[4] ?? "").split(/\s+/u).filter(Boolean);
+  const current = (existing?.[2] ?? existing?.[3] ?? existing?.[4] ?? "")
+    .split(/\s+/u)
+    .filter(Boolean);
   const merged = [...current, ...ACTIVE_CLASSES.filter((token) => !current.includes(token))];
   return setTagAttribute(tag, "class", merged.join(" "));
 }
@@ -421,9 +424,7 @@ function deckStyle(index: number | null): string {
     ":where(body){display:grid;align-items:center;justify-items:stretch;min-height:100vh}",
   ];
   if (index !== null) {
-    rules.unshift(
-      `[data-amble-slide]:not([data-amble-slide="${index}"]){display:none!important}`,
-    );
+    rules.unshift(`[data-amble-slide]:not([data-amble-slide="${index}"]){display:none!important}`);
   }
   return `<style data-amble-deck>${rules.join("")}</style>`;
 }
@@ -465,7 +466,10 @@ export function deckSlideDocument(
     const first = info.slides[0]!;
     const last = info.slides[info.slides.length - 1]!;
     const shown = `${mark(slide, true)}${html.slice(slide.openEnd, slide.end)}`;
-    return injectStyle(`${html.slice(0, first.start)}${shown}${html.slice(last.end)}`, deckStyle(null));
+    return injectStyle(
+      `${html.slice(0, first.start)}${shown}${html.slice(last.end)}`,
+      deckStyle(null),
+    );
   }
 
   let output = "";
@@ -482,7 +486,10 @@ export function deckSlideDocument(
 
 export class DeckNotesError extends Error {
   constructor(
-    readonly code: "LYRE_DESIGN_SLIDE_NOT_FOUND" | "LYRE_DESIGN_NOTES_UNSAFE" | "LYRE_DESIGN_NOTES_TOO_LONG",
+    readonly code:
+      | "LYRE_DESIGN_SLIDE_NOT_FOUND"
+      | "LYRE_DESIGN_NOTES_UNSAFE"
+      | "LYRE_DESIGN_NOTES_TOO_LONG",
     detail: string,
   ) {
     super(`${code}: ${detail}`);
@@ -514,20 +521,30 @@ function jsonText(notes: readonly string[]): string {
 export function setSlideNotes(html: string, slideIndex: number, notes: string): string {
   const value = normalizeNotes(notes);
   if (value.length > DECK_MAX_NOTES_CHARS) {
-    throw new DeckNotesError("LYRE_DESIGN_NOTES_TOO_LONG", `Notes are limited to ${DECK_MAX_NOTES_CHARS} characters.`);
+    throw new DeckNotesError(
+      "LYRE_DESIGN_NOTES_TOO_LONG",
+      `Notes are limited to ${DECK_MAX_NOTES_CHARS} characters.`,
+    );
   }
   const scanned = scan(html);
   const info = build(html, scanned);
   const slide = info.slides[slideIndex];
   if (!slide) {
-    throw new DeckNotesError("LYRE_DESIGN_SLIDE_NOT_FOUND", "That slide does not exist in this deck.");
+    throw new DeckNotesError(
+      "LYRE_DESIGN_SLIDE_NOT_FOUND",
+      "That slide does not exist in this deck.",
+    );
   }
   const picked = pickSlides(scanned).indexes[slideIndex]!;
   const element = scanned.elements[picked]!;
   const aside = noteElementIn(scanned, picked, element);
-  const asideHasText = aside ? markupToText(html.slice(aside.openEnd, aside.closeStart)) !== "" : false;
+  const asideHasText = aside
+    ? markupToText(html.slice(aside.openEnd, aside.closeStart)) !== ""
+    : false;
   const json = jsonNotes(html, scanned);
-  const jsonScript = scanned.scripts.find((script) => script.attrs.id?.toLowerCase() === "speaker-notes");
+  const jsonScript = scanned.scripts.find(
+    (script) => script.attrs.id?.toLowerCase() === "speaker-notes",
+  );
   const hasAttribute = (element.attrs["data-notes"] ?? "").trim() !== "";
   const edits: TextEdit[] = [];
 
@@ -569,7 +586,10 @@ export function setSlideNotes(html: string, slideIndex: number, notes: string): 
   const ordered = [...edits].sort((left, right) => left.start - right.start);
   for (let index = 1; index < ordered.length; index += 1) {
     if (ordered[index]!.start < ordered[index - 1]!.end) {
-      throw new DeckNotesError("LYRE_DESIGN_NOTES_UNSAFE", "The notes could not be placed safely in this deck.");
+      throw new DeckNotesError(
+        "LYRE_DESIGN_NOTES_UNSAFE",
+        "The notes could not be placed safely in this deck.",
+      );
     }
   }
   let output = html;
@@ -585,7 +605,10 @@ export function setSlideNotes(html: string, slideIndex: number, notes: string): 
       return candidate.notes === expected;
     });
   if (!same) {
-    throw new DeckNotesError("LYRE_DESIGN_NOTES_UNSAFE", "The notes could not be placed safely in this deck.");
+    throw new DeckNotesError(
+      "LYRE_DESIGN_NOTES_UNSAFE",
+      "The notes could not be placed safely in this deck.",
+    );
   }
   return output;
 }

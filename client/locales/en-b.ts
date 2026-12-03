@@ -5,8 +5,10 @@ export const EN_STREAM_B: Readonly<Record<string, string>> = {
   "comments.unavailable":
     "Comments need the live preview, which runs in Amble desktop or a browser. Agents can still read and resolve comments with their tools.",
   "comments.noDesign": "Open a design to leave comments on it.",
-  "comments.needsPreview": "Switch to Preview to point at an element. You can still add a note about the whole design.",
-  "comments.idle": "Turn on comment mode, then click an element in the preview to attach a comment to it.",
+  "comments.needsPreview":
+    "Switch to Preview to point at an element. You can still add a note about the whole design.",
+  "comments.idle":
+    "Turn on comment mode, then click an element in the preview to attach a comment to it.",
   "comments.mode.start": "Comment mode",
   "comments.mode.stop": "Stop commenting",
   "comments.mode.hint": "Click an element in the preview. Press Escape to stop.",

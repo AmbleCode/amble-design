@@ -6,7 +6,7 @@ import { CONTROL, ELEVATION, FONT, LAYOUT, RADIUS, SPACE } from "./tokens";
 export function createStyles(theme: PluginTheme) {
   const c = theme.colors;
   // Theme-derived selection and interaction surfaces for the Atelier studio.
-  // OpenDesign selects with ink, not colour: the host accent stays for the one next action, so
+  // Selection uses ink, not colour: the host accent stays for the one next action, so
   // a selection and a primary button can share a surface without competing.
   const accentTint = mix(c.foreground, c.surface1, 0.07);
   const accentSoft = mix(c.foreground, c.surface1, 0.12);
@@ -21,7 +21,7 @@ export function createStyles(theme: PluginTheme) {
     borderWidth: 1,
     borderRadius: RADIUS.lg,
   };
-  // Frosted floating layer (OpenDesign's liquid-glass material). Browsers blur what is behind it;
+  // Frosted floating layer (a liquid-glass material). Browsers blur what is behind it;
   // elsewhere the 88% fill still reads as a solid surface.
   const glass = {
     backgroundColor: withAlpha(c.surface1, 0.88),
@@ -29,7 +29,7 @@ export function createStyles(theme: PluginTheme) {
     borderWidth: 1,
     backdropFilter: "blur(24px) saturate(1.4)",
   };
-  // Upstream buttons: 32px high, 10px radius, a hairline border on the secondary variant.
+  // Buttons: 32px high, 10px radius, a hairline border on the secondary variant.
   const button = {
     minHeight: CONTROL.sm,
     minWidth: CONTROL.sm,
@@ -280,7 +280,7 @@ export function createStyles(theme: PluginTheme) {
       width: 260,
     },
     presetAction: { flexDirection: "row" as const, alignItems: "center" as const, marginTop: 4 },
-    // OpenDesign's dashed "new" tile: quiet until hovered, with the accent kept for the plus disc.
+    // The dashed "new" tile: quiet until hovered, with the accent kept for the plus disc.
     newTile: {
       height: 150,
       borderRadius: RADIUS.lg,

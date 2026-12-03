@@ -53,7 +53,9 @@ export function safeZipPath(value: string): string {
     segments.some((segment) => segment === "" || segment === "." || segment === "..") ||
     /[\u0000-\u001f]/u.test(path)
   ) {
-    throw new Error(`LYRE_DESIGN_ZIP_PATH_INVALID: ${JSON.stringify(value)} is not a safe archive path.`);
+    throw new Error(
+      `LYRE_DESIGN_ZIP_PATH_INVALID: ${JSON.stringify(value)} is not a safe archive path.`,
+    );
   }
   return path;
 }
@@ -77,7 +79,9 @@ export function createZip(entries: readonly ZipEntry[], options: { now?: Date } 
     const path = safeZipPath(entry.path);
     const key = path.toLowerCase();
     if (seen.has(key)) {
-      throw new Error(`LYRE_DESIGN_ZIP_PATH_INVALID: Duplicate archive path ${JSON.stringify(path)}.`);
+      throw new Error(
+        `LYRE_DESIGN_ZIP_PATH_INVALID: Duplicate archive path ${JSON.stringify(path)}.`,
+      );
     }
     seen.add(key);
     const data = typeof entry.data === "string" ? encoder.encode(entry.data) : entry.data;

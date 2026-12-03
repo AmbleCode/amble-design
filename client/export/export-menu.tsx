@@ -24,7 +24,9 @@ export function exportEntries(studio: StudioApi): MenuEntry[] {
         platform: studio.platform,
         notify: studio.actions.setNotice,
         renderBrowser: capabilities.browser,
-        renderPptxOnServer: renderPptx ? () => renderPptx({ artifactId: document.artifact.id }) : undefined,
+        renderPptxOnServer: renderPptx
+          ? () => renderPptx({ artifactId: document.artifact.id })
+          : undefined,
         renderOnServer: renderDesign
           ? (renderFormat) =>
               renderDesign({
@@ -47,5 +49,7 @@ export function ExportMenu() {
   useExportCapabilities(studio.host.id);
   const entries = exportEntries(studio);
   if (entries.length === 0) return null;
-  return <Menu tone="toolbar" glyph="⤓" label={t("toolbar.export")} entries={entries} align="right" />;
+  return (
+    <Menu tone="toolbar" glyph="⤓" label={t("toolbar.export")} entries={entries} align="right" />
+  );
 }

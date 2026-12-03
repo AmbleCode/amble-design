@@ -25,7 +25,10 @@ function VariantsBody() {
 
   const members = group ? [...(group.base ? [group.base] : []), ...group.variants] : [];
   return (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingVertical: SPACE.sm, gap: SPACE.sm }}>
+    <ScrollView
+      style={{ flex: 1 }}
+      contentContainerStyle={{ paddingVertical: SPACE.sm, gap: SPACE.sm }}
+    >
       <PanelSection title={t("panels.variants.members")}>
         <Text style={styles.notice}>{group ? t("variants.hint") : t("variants.intro")}</Text>
         {draft.dirty ? <Text style={styles.caption}>{t("variants.dirty")}</Text> : null}
@@ -62,7 +65,9 @@ function VariantsBody() {
                 leading={<Text style={styles.caption}>r{member.revision}</Text>}
               />
               {hasOpen || hasUse ? (
-                <View style={[styles.wrap, { paddingHorizontal: SPACE.lg, paddingBottom: SPACE.sm }]}>
+                <View
+                  style={[styles.wrap, { paddingHorizontal: SPACE.lg, paddingBottom: SPACE.sm }]}
+                >
                   {hasOpen ? (
                     <Button
                       variant="ghost"

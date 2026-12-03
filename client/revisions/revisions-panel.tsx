@@ -61,7 +61,9 @@ function RevisionRow({
             <>
               <Button
                 label={t("revisions.restore.confirm")}
-                accessibilityLabel={t("revisions.restore.confirmRevision", { revision: info.revision })}
+                accessibilityLabel={t("revisions.restore.confirmRevision", {
+                  revision: info.revision,
+                })}
                 variant="primary"
                 disabled={busy}
                 onPress={onRestore}
@@ -130,7 +132,9 @@ function RevisionsPanel() {
             : t("revisions.summary", { count: revisions.length, retained: list.data.retained })}
         </Text>
         <Text style={styles.caption}>{t("revisions.restoreNote")}</Text>
-        {platform !== "web" ? <Text style={styles.notice}>{t("revisions.previewWebOnly")}</Text> : null}
+        {platform !== "web" ? (
+          <Text style={styles.notice}>{t("revisions.previewWebOnly")}</Text>
+        ) : null}
         {draft.dirty ? <Text style={styles.notice}>{t("revisions.unsaved")}</Text> : null}
         {restore.error ? <Text style={styles.danger}>{restore.error}</Text> : null}
       </View>
@@ -142,8 +146,12 @@ function RevisionsPanel() {
             viewing={view?.revision === info.revision ? view.mode : null}
             confirming={confirm === info.revision}
             busy={restore.pending}
-            onPreview={() => session.viewRevision({ revision: info.revision, mode: "preview", base: null })}
-            onDiff={() => session.viewRevision({ revision: info.revision, mode: "diff", base: null })}
+            onPreview={() =>
+              session.viewRevision({ revision: info.revision, mode: "preview", base: null })
+            }
+            onDiff={() =>
+              session.viewRevision({ revision: info.revision, mode: "diff", base: null })
+            }
             onRestore={() => doRestore(info)}
             onCancel={() => setConfirm(null)}
           />

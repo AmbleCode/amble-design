@@ -1,177 +1,417 @@
-# Amble Design
+# Amble (formerly Amble) Design
 
-Amble Design turns a brief into an editable HTML design inside Amble. You and your Amble agents
-work on the same designs: you edit in a workspace panel, agents edit through Amble's extension
-tools, and both kinds of change land in one shared revision history, so Undo works for both.
+Amble Design is an optional Amble add-on that turns a brief into an editable HTML
+design inside a workspace panel. Amble agents and the panel work on the same
+artifacts and share one revision history.
 
-Amble Design ships with the Amble desktop app. This repository holds its source, so you can read
-it, build it and contribute to it.
-
-![Amble Design gallery with sample landing page, deck and UI-kit designs](assets/demo/panel.png)
-
-_The real Design panel, showing sample designs in a browser test fixture._
+It is bundled with the Amble desktop app. Enable it under Settings > Plugins and
+review the source first: add-ons run trusted code.
 
 ## What it does
 
-- **Brief to design.** Start from a template or ask an agent. Each design is one self-contained
-  HTML document.
-- **Gallery and studio.** Designs open on a thumbnail gallery. An open design has Preview and
-  Code views, desktop, tablet and phone viewports, zoom, full screen and Save revision.
-- **Shared history.** Panel edits, agent edits, renames, deletions and restores are recorded in
-  order. Earlier revisions can be read and restored.
-- **Review and refine.** Comments pinned to elements, tweak controls declared by the design,
-  variants compared side by side, and a static accessibility check.
-- **Design systems and references.** 152 design systems, 13 craft rulebooks, 145 templates,
-  27 design skills and 34 scaffolds and device frames ship as read-only presets.
-- **Export.** HTML, Markdown, a ZIP with assets and design tokens (CSS, Tailwind v4 or DTCG
-  JSON). PNG and PDF export uses Chrome, Edge, Chromium or Brave when the computer has one.
+- **Navigation panel.** **Design** sits in the sidebar next to Chords and Schedules.
+  It opens a full screen with a workspace picker and the same studio, so the
+  design surface is reachable without opening a workspace first. The workspace
+  panel stays available for editing in place.
+- **Brief to artifact.** You or an agent creates a design artifact: one
+  self-contained HTML document with inline styles.
+- **Gallery.** Designs open on a thumbnail gallery (a list on phones). Each
+  thumbnail is the design's real HTML in a small, script-free frame. Search and
+  filter by kind, then open a design into a tab.
+- **Studio.** An open design gets the full stage. The toolbar has a
+  Preview / Code switch, a viewport menu (Desktop, Tablet 820x1180, Mobile
+  390x844), zoom, full screen, an Export menu and Save revision. On phones the
+  stage is full width with a back button and the extra controls sit in a More
+  menu.
+- **Always current.** The panel re-reads the project when the window regains
+  focus and every few seconds while visible, so an agent's edit shows up
+  without reselecting the design. If you have unsaved source edits when an
+  agent changes the same design, the panel keeps your draft and offers
+  **Reload** or **Keep mine**.
+- **Edit in place.** Edit the source in Code view, or let an agent rewrite the
+  whole document. Either path adds a revision.
+- **Shared history.** Undo and redo step through panel edits, agent edits,
+  renames, deletions and creations in the order they happened.
+- **Export.** The Export menu downloads HTML, Markdown (a text outline) or a ZIP (HTML, extracted
+  images, README), and opens the browser print dialog for PDF. When the computer running Amble has
+  Chrome, Edge, Chromium or Brave it also offers a PNG and a PDF file. See the stream D section below.
+- **System page.** The System panel shows a design system's brand card, tokens, light and dark kit,
+  preview pages, sample artifacts and translations, and can start a design from it. The kit can be
+  saved as an editable UI-kit design, used as this workspace's DESIGN.md, copied as an agent
+  reference or HTML, or downloaded as a ZIP with its tokens, docs and README.
+- **Import markup.** Paste `<artifact identifier type title>` blocks, or one
+  HTML document, from another design tool and keep them as Amble designs.
+- **Design systems.** All 152 bundled systems ship with reference docs, token
+  stylesheets, component and system kits (light and dark), preview pages and
+  localized translations. Search them, narrow by category and preview one
+  before you create a design; its tokens are copied into the starter. Or save the
+  kit as a UI-kit design, use it as the workspace DESIGN.md, copy an agent reference,
+  or download it as a ZIP for another project.
+- **Templates.** 145 templates ship as read-only presets: 108 from the Apache-2.0 collection
+  and 37 converted from the Amble Marketplace app and template listings (ids
+  start with `marketplace-`). Most are self-contained HTML that can seed a new
+  design directly. The marketplace ones are MIT, each one HTML document that
+  runs in the sandboxed preview frame; see the NOTICE for sources and changes.
+- **Skills, craft rules and scaffolds.** Agents can read 27 licence-checked
+  design skills, 13 craft rulebooks (typography, colour, motion,
+  accessibility) and 34 MIT-licensed scaffolds and device frames through
+  `list_design_presets` and `get_design_preset`.
+- **Starting points.** Blank page, landing page, deck and dashboard starters
+  ship with the package. They are ordinary HTML you can replace.
 
-[docs/FEATURES.md](docs/FEATURES.md) describes every feature in detail.
+## Screen sizes and touch
 
-## Upstream projects
+The studio chooses its arrangement from its own measured size (`client/ui/size.ts`), not only the
+window's. Under 640 wide it uses the phone arrangement; under 480 high the back bar shares a row
+with the toolbar, the side panel opens beside the stage instead of under it, and the New design
+buttons scroll with the form. A finger as the primary pointer gets 44px targets at any width.
+Open tabs, view mode and side panel are remembered for the running app, with unsaved source, so
+they return if the host remounts the panel when a phone rotates.
 
-Amble Design builds on these projects. Their licences and notices are kept in this repository;
-see [NOTICE](NOTICE) and [NOTICE.md](NOTICE.md).
+## Requirements
 
-| Project | Licence | What Amble uses | Pinned revision |
-| --- | --- | --- | --- |
-| [Open CoDesign](https://github.com/OpenCoworkAI/open-codesign) | MIT | Streaming artifact parser, design guidance, interface geometry, scaffolds and device frames | [`e3235d46`](https://github.com/OpenCoworkAI/open-codesign/tree/e3235d46ca1b8c4766dcf717de3ae4a39d7d27de) (presets imported at [`5daa34e6`](https://github.com/OpenCoworkAI/open-codesign/tree/5daa34e6c07103f45a40201a4ffefb5c3855562b)) |
-| [OpenDesign](https://github.com/nexu-io/open-design) | Apache-2.0 | Design systems, craft rulebooks, templates and skills | [`5fdcc3db`](https://github.com/nexu-io/open-design/tree/5fdcc3db1e31bd4fa70f673041b78e87977507c3) (presets imported at [`12d970ea`](https://github.com/nexu-io/open-design/tree/12d970eacc8971150e3c76470d2a9afe16dc2ed1)) |
-| [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md), [bergside/awesome-design-skills](https://github.com/bergside/awesome-design-skills) | MIT | Origin of many OpenDesign design systems | carried through OpenDesign |
-| Start Bootstrap, frontend-mini-challenges, 50projects50days, kanban-board, Play Bootstrap | MIT | 37 starter templates converted from Amble Marketplace listings | listed in [presets/provenance.json](presets/provenance.json) |
-
-## How Amble changes it
-
-Amble Design is not a copy of an upstream application. Amble kept the upstream parser, guidance,
-layout geometry and reference material, and built the rest so that the design surface works
-natively inside Amble.
-
-### Tool calls for Amble agents
-
-Every agent in a workspace can discover the design tools with `list_extensions` and run them with
-`call_extension`. No separate AI editor, chat or MCP server entry is needed: your Amble agents
-provide the AI, and the tools run under the same owner permissions as the rest of the workspace.
-Each operation declares its input and output schema, and writes check an expected revision, so an
-agent cannot overwrite a change it has not seen.
-
-| Operation | What it does |
-| --- | --- |
-| `get_design_guide` | Read the Amble Design guide |
-| `list_design_artifacts` | List design artifacts |
-| `read_design_artifact` | Read a design artifact |
-| `create_design_artifact` | Create a design artifact |
-| `update_design_artifact` | Update a design artifact |
-| `patch_design_elements` | Edit elements of a design in place |
-| `rename_design_artifact` | Rename a design artifact |
-| `delete_design_artifact` | Delete a design artifact |
-| `duplicate_design_artifact` | Duplicate a design artifact |
-| `reorder_design_artifacts` | Reorder design artifacts |
-| `undo_design_edit` | Undo the last design change |
-| `redo_design_edit` | Redo the next design change |
-| `list_design_revisions` | List design revisions |
-| `read_design_revision` | Read a design revision |
-| `restore_design_revision` | Restore a design revision |
-| `import_design_markup` | Import artifact markup |
-| `list_design_presets` | List design presets |
-| `get_design_preset` | Read a design preset |
-| `add_design_comment` | Add a design comment |
-| `list_design_comments` | List design comments |
-| `resolve_design_comment` | Resolve a design comment |
-| `read_design_tweaks` | Read a design's tweaks |
-| `get_design_slide_notes` | Read deck slides and speaker notes |
-| `set_design_slide_notes` | Set a slide's speaker notes |
-| `get_workspace_design_system` | Read the workspace DESIGN.md |
-| `set_workspace_design_system` | Set the workspace DESIGN.md |
-| `validate_design_md` | Validate a DESIGN.md |
-| `extract_design_tokens` | Extract design tokens |
-| `export_design_tokens` | Export design tokens |
-| `create_design_variant` | Create a design variant |
-| `adopt_design_variant` | Use a variant as the original |
-| `check_design_accessibility` | Check design accessibility |
-
-The operations are declared in [`shared/actions/`](shared/actions) and handled in
-[`server/actions/`](server/actions).
-
-### Amble design system and theming
-
-The interface is written in React Native primitives and takes its colours from the Amble host
-theme, so it follows light and dark mode and the rest of the app. Open CoDesign's radius,
-control-size and tab-text scales were re-expressed as Amble tokens in `client/ui/tokens.ts`. No
-upstream logo, wordmark, font or brand colour is included.
-
-### Native panel integration
-
-- A **Design** item in the Amble sidebar opens a full-screen studio with a workspace picker.
-- An **Amble Design** workspace panel can be docked beside the conversation or in the Explorer.
-- **Open Amble Design** is available from Command Center.
-- A design can be attached to an agent message from the composer.
-- Designs are stored per project and workspace in the add-on's data directory on the host
-  computer, not in your project files.
-- The live preview runs in a sandboxed frame that cannot read Amble, its storage or your
-  session.
-
-### Files adapted from upstream
-
-Everything not listed here is original Amble code.
-
-| File | Adapted from (Open CoDesign unless noted) |
-| --- | --- |
-| `shared/artifact-markup.ts` | `packages/artifacts/src/parser.ts`, kept unchanged apart from a wrapper and header so upstream fixes can be re-applied |
-| `shared/guide.ts` | `packages/core/src/prompts/sections/`, edited for stored HTML artifacts |
-| `client/ui/tokens.ts`, `client/ui/styles.ts` | `packages/ui/src/tokens.css`, `Button`, `CanvasTabBar` |
-| `client/studio/header.tsx`, `client/studio/tab-strip.tsx` | `TopBar`, `CanvasTabBar` |
-| `client/studio/toast.tsx` | `Toast` placement and dismissal |
-| `client/gallery/hub.tsx`, `client/gallery/gallery.tsx` | `HubView` tab arrangement |
-| `client/gallery/design-card.tsx`, `client/gallery/new-design-tile.tsx` | Hub card and new-design tile |
-| `client/ui/controls.tsx` | `PreviewToolbar` control style |
-| `client/tweaks/tweaks-panel.tsx` | `TweakPanel` rows |
-| `client/comments/comments-panel.tsx` | `InlineCommentComposer` card |
-| `client/source/source-editor.tsx` | `CanvasTabBar` file tabs |
-| `presets/**` | OpenDesign and Open CoDesign material, imported by `scripts/import-open-design-presets.mjs`. Each preset's `modification` field and [presets/provenance.json](presets/provenance.json) record any change |
-
-[docs/open-codesign-ui-port.md](docs/open-codesign-ui-port.md) records the interface port in
-detail.
+- Foundation SDK `>=0.11.2 <0.12.0` and Amble `>=0.1.9 <0.3.0`.
+- Owner access to the selected computer, with the Plugins execution switch on.
+- Agent tools need a host that advertises Amble extension tools.
+- The live preview needs Amble desktop or a browser. Native phone clients show an
+  availability state; source editing and agent tools still work.
 
 ## Install
 
-Amble Design is bundled with the Amble desktop app. It is listed under **Settings > Plugins**;
-enable it there if it is off, then open **Design** from the sidebar. Plugins run trusted code with the host user's access, so
-review the source before you enable one.
-
-To run a build from this repository instead, place the folder on the computer that runs the
-Amble host and install it from **Settings > Plugins** by entering the folder path.
-[INSTALL.md](INSTALL.md) covers older Amble releases and uninstalling.
-
-Requirements are in [`amble-plugin.json`](amble-plugin.json). The live preview needs Amble
-desktop or a browser; phones show an availability state.
-
-## Build and test
-
-The add-on imports the Amble plugin SDK (`@amble/plugin`), which is developed in the Amble
-repository and is not yet published to npm. Check this repository out at
-`app/extensions/amble-design` inside an Amble checkout, install that workspace's dependencies,
-then run:
-
 ```bash
-npx tsc --noEmit -p tsconfig.json   # type check
-npx vitest run                      # unit tests
+npm install
+npm run typecheck
+amble-foundation plugin install /absolute/path/to/amble-design
 ```
 
-The host loads the TypeScript sources directly; there is no separate build step. To refresh the
-presets from upstream, run
-`node scripts/import-open-design-presets.mjs --source <open-design checkout> --codesign <open-codesign checkout>`
-at the pinned commits and review the provenance diff.
+Then enable it on that computer and open **Amble Design** from workspace panels
+or **Open Amble Design** in Command Center.
 
-## Contributing and security
+## Use
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues privately as described in
-[SECURITY.md](SECURITY.md).
+1. Open **Design** from the sidebar, or the Amble Design workspace panel, and
+   choose the workspace that should own the designs.
+2. Press **New design**, pick a type (Page, Deck, One-pager, UI kit), a starter,
+   template or design system, then **Create**, or ask an agent to
+   create a design. Agents in the chosen workspace discover the tools
+   automatically; there is no per-agent setup.
+3. Open the design from the gallery and review the preview. Switch to **Code**
+   to edit the source and press **Save revision**.
+4. **Export > Download HTML** when the design is ready to hand off.
 
-## Licence
+To hand a design to an agent, open the attachment menu in the agent composer and
+choose **Design**. It lists the designs of the composer's workspace; the selected
+design is attached as text with its id, revision and current HTML (designs over
+64 KiB are attached by reference). Each attachment carries a `amble-design://`
+reference, which identifies the artifact and is not a link anyone can open. The
+search runs as an ordinary plugin RPC, so it has the same owner authorization as
+the panel, and the project always comes from the host's workspace record.
 
-Amble's code in this repository is released under the [MIT License](LICENSE). Material from
-upstream projects keeps its own licence: Open CoDesign (MIT, [LICENSE-open-codesign](LICENSE-open-codesign)),
-OpenDesign (Apache-2.0, [LICENSE-open-design](LICENSE-open-design)), the design-system sources
-([LICENSE-open-design-sources](LICENSE-open-design-sources)) and the licence files kept inside
-individual presets. [NOTICE](NOTICE) summarises them and [NOTICE.md](NOTICE.md) gives the full
-detail.
+A design system kit becomes attachable this way after **Save as design**. The System
+panel's **Copy reference** and **Use in this workspace** actions are the kit
+equivalents when you do not want a new gallery item.
+
+**Copy agent brief** remains as a fallback: it puts a ready prompt on the
+clipboard. Paste it into a conversation and add your brief.
+
+**Import markup** accepts work from another design tool. Use it for
+`<artifact>` blocks, or for a bare HTML document, then keep editing in Amble.
+Titles come from the block's `title` or `identifier`; deck, one-pager and UI-kit
+kinds are inferred from those words.
+
+## Agent tools
+
+| Method                                                   | Purpose                                                                                                                                            |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `get_design_guide`                                       | Authoring rules, formats and the revision workflow.                                                                                                |
+| `list_design_artifacts`                                  | Snapshot revision, artifact metadata, undo/redo availability.                                                                                      |
+| `read_design_artifact`                                   | One artifact's stored HTML and metadata.                                                                                                           |
+| `create_design_artifact`                                 | Create one artifact from complete HTML.                                                                                                            |
+| `update_design_artifact`                                 | Replace one artifact's HTML with a complete document.                                                                                              |
+| `rename_design_artifact`                                 | Change the display title.                                                                                                                          |
+| `delete_design_artifact`                                 | Remove an artifact.                                                                                                                                |
+| `undo_design_edit` / `redo_design_edit`                  | Step through the shared history.                                                                                                                   |
+| `import_design_markup`                                   | Import `<artifact>` blocks or one HTML document.                                                                                                   |
+| `list_design_presets`                                    | List bundled systems, skills and templates (or `craft` / `scaffold` with `kind`); optional `query`, `category`, and `limit` with `cursor` to page. |
+| `get_design_preset`                                      | Read one preset, or one named file from it.                                                                                                        |
+| `list_design_revisions` / `read_design_revision`         | Stored revisions of one design (time, size, origin, current) and one revision's HTML.                                                              |
+| `restore_design_revision`                                | Copy an older revision forward as a new one (with expectedRevision).                                                                               |
+| `duplicate_design_artifact` / `reorder_design_artifacts` | Copy a design; set the gallery order.                                                                                                              |
+| `get_design_slide_notes` / `set_design_slide_notes`      | Slides and speaker notes of a deck; set one slide's notes.                                                                                         |
+| `get_workspace_design_system`                            | Read the workspace DESIGN.md baton.                                                                                                                |
+| `set_workspace_design_system`                            | Store it (with expectedRevision).                                                                                                                  |
+| `validate_design_md`                                     | Structured findings for DESIGN.md text or the stored file.                                                                                         |
+| `extract_design_tokens`                                  | Normalise CSS, Tailwind or DTCG token text for DESIGN.md.                                                                                          |
+
+Every mutation takes `expectedRevision` from the last snapshot or state call. A
+conflict means the panel changed the project; read it again before retrying.
+
+## Storage and limits
+
+Artifacts live under the plugin's own host data directory, scoped by project and
+workspace. They are not written into project files and are retained when the
+plugin is disabled or removed.
+
+- 120 artifacts per workspace.
+- 2 MiB per document.
+- 40 retained revisions per artifact.
+- 30 shared history steps.
+
+Removing an artifact keeps its stored revisions so undo can restore it.
+
+The bundled presets are read-only package data, not project files. Each preset
+is one JSON file under `presets/<kind>/`, read only when asked for;
+`presets/index.json` holds the metadata the lists use. The host reports the
+add-on's install directory so the server can find them. On an older host set
+`LYRE_DESIGN_PRESETS_DIRECTORY` to the `presets` folder.
+`scripts/import-open-design-presets.mjs` regenerates them from pinned
+source checkouts.
+
+## Security
+
+The preview frame uses `sandbox="allow-scripts"` with no same-origin grant, so a
+design cannot read the Amble app, its storage or your session. Designs may load
+remote images and fonts; the package makes no network request of its own. The optional PNG and PDF
+export starts a local browser that fetches the remote images and fonts the design links to (never
+scripts; see stream D below).
+
+Panel source editing and agent tools are ordinary plugin RPC under the existing
+host permission boundary. Neither the panel nor the agent gains filesystem or
+project access from this add-on.
+
+## Status
+
+Source only. Public download, installed-build acceptance, preview rendering on
+finished desktop builds and print/PDF output are not verified yet. See the
+catalog entry in `app/packages/app/src/features/plugin-inventory/extensions/built-catalog.json`.
+
+## Attribution
+
+The panel, store, history, templates, preset wrapper and icon are original Amble
+code.
+
+Two parts include MIT-licensed work
+(MIT, Copyright (c) 2026 OpenCoworkAI Contributors):
+
+- `shared/artifact-markup.ts` ports its streaming `<artifact>` parser.
+- `shared/guide.ts` adapts its design prompt sections for Amble's tool workflow.
+
+The MIT text is in `LICENSE-open-codesign`; provenance is in
+`NOTICE.md`. No upstream images, exporters or app shell are included.
+
+The bundled presets are Apache-2.0 material by the OpenDesign contributors,
+plus MIT-licensed scaffolds
+(see `NOTICE.md`). 152 design systems (every text file, including
+previews, kits and translations), 27 skills with verified licences, 108
+templates (text up to 150 KiB each) and 13 craft rulebooks are copied into
+`presets/`. A further 37 templates are retained from the former MIT-licensed
+Amble Marketplace listings; the Marketplace importer has been removed, and
+`import-open-design-presets.mjs` still rebuilds `presets/template`. Skills and templates that ship their own MIT `LICENSE` keep it
+inside the preset. Provenance, skipped items and reasons are in
+`presets/provenance.json`; the licences are in `LICENSE-open-design`,
+`LICENSE-open-design-sources` and `NOTICE.md`, which also lists the open legal
+questions.
+
+## Code layout
+
+The panel is split into modules, each with one job. Streams that add features
+extend registries instead of editing these modules; see `PARALLEL-WORK.md`.
+
+| Path                       | Responsibility                                                          |
+| -------------------------- | ----------------------------------------------------------------------- |
+| `client/panel.tsx`         | Workspace panel entry; resolves the project and hosts the studio.       |
+| `client/design-screen.tsx` | Sidebar screen: workspace picker around the same studio.                |
+| `client/studio/`           | Shell, header, tab strip and stage.                                     |
+| `client/state/`            | Queries, refresh loop, drafts, session (tabs, viewport, zoom), actions. |
+| `client/gallery/`          | Thumbnail cards, search and kind filters.                               |
+| `client/create/`           | New design dialog, preset pickers, markup import, create plan.          |
+| `client/preview/`          | Preview frame, stage sizing, viewport and zoom model.                   |
+| `client/source/`           | Code view.                                                              |
+| `client/inspector/`        | Rename, delete and stored metadata.                                     |
+| `client/toolbar/`          | Toolbar and its action registry.                                        |
+| `client/panels/`           | Side panel host and registry.                                           |
+| `client/export/`           | Export menu, format registry, formats, capability probe, print.         |
+| `client/system/`           | System side panel: brand card, tokens, kits, locales, baton.            |
+| `server/export/`           | Local-browser discovery and PNG/PDF rendering.                          |
+| `server/system/`           | Workspace DESIGN.md store.                                              |
+| `client/i18n.ts`           | `t()` and the English strings; `client/locales/` holds other tables.    |
+| `shared/actions.ts`        | Aggregates `shared/actions/<feature>.ts` RPC contracts.                 |
+| `shared/kit-export.ts`     | Kit file selection, README and ZIP for the System panel and kit tab.    |
+| `server/actions.ts`        | Aggregates `server/actions/<feature>.ts` RPC handlers.                  |
+| `server/presets/`          | Lazy file-backed `DesignPresetStore` over `presets/`.                   |
+
+## Comment mode and tweaks (stream B)
+
+**Bridge spike.** The preview iframe is sandboxed with `allow-scripts` only, so it has an opaque
+origin and the panel cannot read its document; it can only `postMessage` to the frame and receive
+messages from it. The only safe route is a script that runs inside the frame. The preview srcdoc
+now starts with a small runtime (`client/comments/overlay-runtime.ts`) injected at the top of
+`<head>` by `previewDocumentWithBridge` in `client/frames.ts`, and `useDomFrame` registers each
+interactive frame with the hub in `client/comments/bridge.ts`. Findings:
+
+- `DomFrame.contentWindow` is the real iframe window once the frame is attached. It is read lazily,
+  used for `postMessage(message, "*")` (the target origin of a sandboxed frame is the opaque
+  `"null"`, so `"*"` is the only value that delivers) and for identifying senders.
+- The panel accepts a message only when `event.source === frame.contentWindow`, `event.origin ===
+"null"`, the envelope carries the frame's 128-bit nonce and the type is one of five known
+  messages; every field is length-bounded and type-checked (`bridge-protocol.ts`). The frame accepts
+  a message only from `window.parent` with the same nonce. Each frame has its own nonce.
+- The nonce is embedded in the injected script, which removes its own element and captures
+  `postMessage` before any design script runs. The design's own script lives in the same frame, so
+  the panel still treats everything the frame sends as untrusted data and never renders it as HTML.
+- Thumbnails keep an empty sandbox and never receive the runtime. The preview sandbox is unchanged.
+- Pins, the hover outline and the pick are drawn in a shadow root owned by the runtime, so the
+  design's styles and queries do not see them and its own styles are not modified.
+
+**Comments.** Toolbar `Comment` toggles comment mode and opens the `comments` panel. A click picks
+an element (CSS path, tag, text snippet, click position) and the panel saves a comment with
+`add_design_comment`. Files live in `<data>/<project>/<workspace>/comments/<design>.json` (atomic
+writes, 200 comments of 2000 characters at most, strict validation, never project files). Mutations
+take the comments revision from the last list as `expectedRevision`. Agents see
+`list_design_comments`, `resolve_design_comment` and `add_design_comment`; edit and delete are
+panel-only. The host SDK can start an agent, but only with a provider the panel does not know, so
+there is no Send to agent button; `Copy comment brief` copies the open comments and the tool names.
+
+**Tweaks.** A design declares values in `/*EDITMODE-BEGIN*/{...}/*EDITMODE-END*/` (optional
+`TWEAK-SCHEMA` block for ranges, enums and labels; see `shared/tweaks.ts` and the Tweaks section of
+`get_design_guide`). The `tweaks` panel shows controls, applies edits live (sets `--tweak-<kebab>`
+custom properties and fires a `amble-tweaks` event in the frame) and `Save as revision` calls
+`patch_design_tweaks`, which rewrites only the marker JSON through the normal update path, so it is
+a revision in the shared undo history. `read_design_tweaks` is agent-visible.
+
+## Exports, system page and DESIGN.md baton (stream D)
+
+### Export formats
+
+| Menu entry                           | Where it runs | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------------------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Export to Amble                      | client        | Copies an agent prompt (`shared/amble-export-prompt.ts`) naming the design's project, workspace and artifact ids. The agent reads it with `read_design_artifact` and builds it into the project in the project's own framework; the prompt holds no HTML, so it stays short and picks up later edits. Needs only the clipboard, so every client lists it. The host SDK cannot start an agent with the person's provider, so the person pastes it. |
+| Download HTML                        | client        | Unchanged.                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Download Markdown                    | client        | `shared/html-to-markdown.ts`: headings, text, lists, links, tables, code, quotes. A text outline, not a visual copy; data: images become `*[image: alt]*`. Decks put `---` between slides.                                                                                                                                                                                                                                                        |
+| Download ZIP                         | client        | `shared/zip.ts` is a STORE-only writer with CRC-32. Holds `index.html`, base64 and percent-encoded `data:` assets moved to `assets/`, and `README.txt`. Remote images, fonts and scripts stay linked; the archive makes no request.                                                                                                                                                                                                               |
+| Print or save as PDF                 | client        | Loads the design in an off-screen frame (`sandbox="allow-scripts allow-modals"`, no same-origin) and calls `print()`: the browser shows its own print dialog and the person chooses Save as PDF. It is not a silent export.                                                                                                                                                                                                                       |
+| Download PNG / PDF file / PowerPoint | host computer | Only listed when the host has a Chromium-family browser (see the spike below).                                                                                                                                                                                                                                                                                                                                                                    |
+
+Every client format is hidden unless the client has a DOM (native phone clients list nothing). Server
+formats are also hidden until `get_export_capabilities` reports a browser. Download PowerPoint (one picture per slide) follows the same rule.
+
+### Feasibility spike: server-rendered PNG, PDF and PPTX
+
+The two sources disagree only on the surface. `docs/plugins.md` says plugins are "trusted,
+unsandboxed code" that run with the daemon user's access; `docs/implementation/amble-design-addon-20261101.md`
+says the exporters "cannot be installed or launched" by a plugin subprocess. Reading
+`app/packages/server/src/server/plugins/runtime.ts` settles it: the plugin server is a plain
+`child_process.fork` of Node with the daemon's environment, no permission model and a 30 second
+request timeout (`REQUEST_TIMEOUT_MS`). It can spawn processes and write files. What it cannot do is install a dependency tree or bundle a Chrome. The
+earlier verdict is right about those exporters (they depend on `@open-codesign/runtime`,
+a browser driver package and pptxgenjs) and wrong as a statement about what a plugin may spawn.
+
+Measured on this machine (Chrome 156 and Edge 156, Windows): `chrome --headless=new --screenshot=...` and
+`--print-to-pdf=...` each finish in 1 to 3 seconds with a throwaway `--user-data-dir`, with no dependency
+and no DevTools socket. Findings that shaped the code:
+
+- `--blink-settings=scriptEnabled=false` breaks the screenshot flow (no file, mojo errors). Scripts
+  are blocked instead by a Content-Security-Policy meta placed first in a copy of the document
+  (`script-src 'none'`, `frame-src 'none'`, `object-src 'none'`; images, fonts and styles limited to
+  `data:`, `https:` and `http:`, so `file:` loads fail). A `<meta http-equiv=refresh>` is stripped
+  because a refresh could navigate the renderer to a local file. Verified: a script that rewrites the
+  heading and a `file:` image both stayed inert in the PNG.
+- The browser exits 0 even when the page failed to load, so the output file (and its PNG or `%PDF`
+  magic bytes) is the only proof of success.
+- Remote web fonts only appear with `--virtual-time-budget=5000`; without it the fallback font renders.
+- `--screenshot` captures the first viewport at `--window-size`, not the whole page. PNG export
+  therefore renders the stage size (desktop 1280x800, decks 1280x720, tablet 820x1180, mobile
+  390x844). Full-page capture needs DevTools (possible over `--remote-debugging-pipe` without a
+  WebSocket dependency) and is not built.
+- PDF page size and breaks follow the design's own print CSS, not the viewport.
+
+Implemented in `server/export/`: discovery (`LYRE_DESIGN_BROWSER` first, then the standard Chrome, Edge,
+Chromium and Brave locations, or `PATH` on Linux), one render at a time, a 22 second kill (`taskkill /T`
+on Windows), a 6 MiB output cap, scratch folder removed afterwards, the kept copy under
+`<dataDirectory>/exports` (newest 20, none older than two days), never project files. The panel-only RPCs
+`get_export_capabilities` and `export_design { artifactId, format: "png" | "pdf", viewport? }` read the
+saved revision (no `expectedRevision`; unsaved edits are not rendered) and re-check the workspace scope.
+Error codes: `LYRE_DESIGN_EXPORT_NO_BROWSER`, `_BROWSER_FAILED`, `_TIMEOUT`, `_FAILED`, `_TOO_LARGE`.
+Limits: scripts do not run in server exports (a deck that depends on script shows its initial state);
+snap-packaged Chromium may be unable to write the output and fails with `_FAILED`; running as root on
+Linux fails because `--no-sandbox` is deliberately not passed. A real-browser smoke test exists but is off
+by default: `LYRE_DESIGN_BROWSER_TESTS=1 npx vitest run server/export/export.test.ts`.
+
+PPTX is picture-per-slide. `export_design_pptx` (panel only) renders each slide of a saved deck through the
+same headless browser (`deckSlideDocument(..., "isolate")` at the deck's canvas size), or the whole page as one
+slide when no slides are detected, and `shared/pptx.ts` packages the PNGs with the ZIP writer. No dependency is
+added. Slides are not editable shapes, fonts are not embedded and speaker notes are not written; the result is
+capped at 24 MiB.
+
+### Accessibility check
+
+`check_design_accessibility` (agent tool) and the **Accessibility** side panel run `shared/a11y.ts`, a static
+check of the source: image alt text, link, button and field names, `lang`, title, heading order, duplicate ids,
+zoom-blocking viewports and text contrast resolved from `<style>` rules with a single simple selector, inline
+styles, `var()` and inheritance. It cannot see rendered layout, focus order, media queries, scripts or image
+contents, and always returns a `limits` statement. It does not include axe-core, so no MPL-2.0 code ships.
+Colour-blindness previews and turning a finding into a comment are not built.
+
+### System page
+
+The `system` side panel (toolbar button **System**) reads systems only through `list_design_presets`
+and `get_design_preset`. For the selected system it shows the brand card (name, summary, licence and
+source line); colour, type, radius and spacing tokens parsed from `tokens.css` (falling back to
+`design-tokens.json`) with a light and dark switch when the file has dark values; the kit
+(`system/kit.html`, `system/kit.dark.html`); preview pages from the manifest or `preview/*.html`;
+`system/artifacts/*.html` samples; a language picker for `DESIGN-<locale>.md`; and **Use this system for a
+new design** (the normal create flow). Frames use an empty sandbox: no script runs and they take no
+input. A system with only `DESIGN.md` shows empty states for the missing parts. Opening a design built
+with a system selects that system.
+
+### Workspace DESIGN.md baton, validator and token extraction
+
+- `get_workspace_design_system` and `set_workspace_design_system` keep one DESIGN.md per workspace in
+  `<data>/<project>/<workspace>/system/` (plugin data, never project files). `set` takes
+  `expectedRevision` (0 when none), rejects content with validation errors
+  (`LYRE_DESIGN_MD_INVALID`), and an empty string clears it. Up to 200,000 characters.
+- `validate_design_md` returns `{ ok, findings[{severity, code, path, line?, message}], summary }`. It is
+  re-derived from the design-system package guide (at least seven substantive H2 sections, topic coverage,
+  copyable colour values) and the YAML frontmatter layout used by Google's DESIGN.md spec and Open
+  CoDesign (`name`, `colors`, `typography`, `rounded`, `spacing`, `components`). It also rejects
+  script, iframe and `javascript:` content, because agents read the file as instructions. Run against
+  the 151 bundled DESIGN.md files, none produced an error (string font weights are a
+  warning).
+- `extract_design_tokens { source, format? }` turns CSS custom properties (including Tailwind v4
+  `@theme`), a Tailwind config object literal or DTCG JSON into colours, type, spacing, radii and
+  shadows, with ready-to-merge `designMdFrontmatter`. The config is parsed, never evaluated; computed
+  values become warnings. No URL is fetched. Input is capped at 512,000 characters and 2,000 tokens.
+
+Original Amble code throughout; nothing is ported for these features, so
+NOTICE.md is unchanged. The validator's rules follow their public conventions only.
+
+### Revisions, tabs, gallery order and deck mode
+
+- **Revisions.** The store keeps the newest 40 revisions of each design (and the 30-step shared undo).
+  The **Revisions** side panel lists them (time, size, origin: created, edited, restored from rN,
+  imported, duplicated; who made an edit is not recorded because the host does not tell the
+  plugin whether the panel or an agent called). Preview shows an earlier revision in the stage,
+  read-only. Diff is a line diff (own Myers implementation in `shared/line-diff.ts`, bounded: past
+  an edit distance of 1,000 or 40,000 lines it shows one removed and one added block) against the current
+  revision or any other. Restore adds a new revision; nothing is deleted and Undo steps back over it.
+  Origins live in `artifacts/<id>/revisions.json` beside the revision files; a missing or damaged
+  file falls back to the files' own timestamps.
+- **Duplicate and order.** Gallery cards have Duplicate, Earlier and Later; the **Tab** menu has the
+  same plus tab moves (view state only), close others and next/previous (Ctrl+Alt+Right/Left). Four or
+  more open tabs add an **All tabs** menu. Order is an optional `order` number on each artifact:
+  stores without it keep newest-first; a reorder numbers every design, and a design created later
+  appears first until it is placed.
+- **Deck convention** (`shared/deck.ts`). For designs of kind `deck`, slides are the outermost elements
+  with class `slide`, `deck-slide`, `ppt-slide` or `slide-frame`; else top-level `<section>`s; else
+  elements with `data-screen-label`. Speaker notes come from `data-notes` on the slide, an
+  `<aside class="notes">` (or `.notes`, `.speaker-notes`) inside it, or entry N of
+  `<script type="application/json" id="speaker-notes">`. `<deck-stage width height>` sets
+  the canvas (default 1280x720).
+- **No script bridge for slides.** The stage and presenter show the deck's own HTML with every other slide
+  hidden by an injected style (`data-amble-slide` markers and the usual `active` classes on the shown one);
+  moving slides only swaps the frame's `srcdoc`. Rail thumbnails carry just their slide and run in an
+  empty sandbox. The frame ignores pointer input so keyboard focus stays with the studio.
+- **Presenter.** Full-viewport layer (browser fullscreen when allowed), arrows/Space/Page keys, Home/End,
+  `N` notes, `F` fullscreen, `Esc` leaves. `set_design_slide_notes` writes to the notes source the slide
+  already uses, or a new `data-notes` attribute, checks that the result reads back exactly, and otherwise
+  fails with `LYRE_DESIGN_NOTES_UNSAFE`.

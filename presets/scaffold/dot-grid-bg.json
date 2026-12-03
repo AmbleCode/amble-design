@@ -1,1 +1,25 @@
-{"schema":"amble-design-preset/1","id":"dot-grid-bg","kind":"scaffold","name":"Dot grid bg","summary":"Radial-gradient 1px dot pattern (light/dark/dense variants).","license":"MIT","category":"Backgrounds","fileCount":1,"entry":"dot-grid.css","creatable":false,"source":{"repository":"https://github.com/OpenCoworkAI/open-codesign","commit":"5daa34e6c07103f45a40201a4ffefb5c3855562b","path":"apps/desktop/resources/templates/scaffolds/backgrounds/dot-grid.css"},"modification":"None. File contents are the upstream text with CRLF normalised to LF, stored as JSON strings; binary files and oversize files are omitted.","files":[{"path":"dot-grid.css","mediaType":"text/css","content":".dot-grid {\n  background-color: #fafafa;\n  background-image: radial-gradient(circle, #c7c7c7 1px, transparent 1px);\n  background-size: 24px 24px;\n  background-position: 0 0;\n  min-height: 100%;\n}\n\n.dot-grid.dot-grid-dark {\n  background-color: #0a0a0c;\n  background-image: radial-gradient(circle, #2a2a2e 1px, transparent 1px);\n}\n\n.dot-grid.dot-grid-dense {\n  background-size: 12px 12px;\n}\n"}]}
+{
+  "schema": "amble-design-preset/1",
+  "id": "dot-grid-bg",
+  "kind": "scaffold",
+  "name": "Dot grid bg",
+  "summary": "Radial-gradient 1px dot pattern (light/dark/dense variants).",
+  "license": "MIT",
+  "category": "Backgrounds",
+  "fileCount": 1,
+  "entry": "dot-grid.css",
+  "creatable": false,
+  "source": {
+    "repository": "https://github.com/OpenCoworkAI/open-codesign",
+    "commit": "5daa34e6c07103f45a40201a4ffefb5c3855562b",
+    "path": "apps/desktop/resources/templates/scaffolds/backgrounds/dot-grid.css"
+  },
+  "modification": "None. File contents are the upstream text with CRLF normalised to LF, stored as JSON strings; binary files and oversize files are omitted.",
+  "files": [
+    {
+      "path": "dot-grid.css",
+      "mediaType": "text/css",
+      "content": ".dot-grid {\n  background-color: #fafafa;\n  background-image: radial-gradient(circle, #c7c7c7 1px, transparent 1px);\n  background-size: 24px 24px;\n  background-position: 0 0;\n  min-height: 100%;\n}\n\n.dot-grid.dot-grid-dark {\n  background-color: #0a0a0c;\n  background-image: radial-gradient(circle, #2a2a2e 1px, transparent 1px);\n}\n\n.dot-grid.dot-grid-dense {\n  background-size: 12px 12px;\n}\n"
+    }
+  ]
+}

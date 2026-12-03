@@ -76,7 +76,8 @@ class Collector {
   private total = 0;
 
   warn(code: string, message: string, path?: string): void {
-    if (this.warnings.length < MAX_WARNINGS) this.warnings.push(path ? { code, message, path } : { code, message });
+    if (this.warnings.length < MAX_WARNINGS)
+      this.warnings.push(path ? { code, message, path } : { code, message });
   }
 
   add(category: TokenCategory, entry: TokenEntry): void {
@@ -85,7 +86,8 @@ class Collector {
       return;
     }
     this.total += 1;
-    const typed = (property: TypographyEntry["property"]) => this.typography.push({ ...entry, property });
+    const typed = (property: TypographyEntry["property"]) =>
+      this.typography.push({ ...entry, property });
     switch (category) {
       case "color":
         this.colors.push(entry);
@@ -142,7 +144,10 @@ export function looksLikeColor(value: string): boolean {
   );
 }
 
-const hex2 = (value: number): string => Math.round(Math.min(255, Math.max(0, value))).toString(16).padStart(2, "0");
+const hex2 = (value: number): string =>
+  Math.round(Math.min(255, Math.max(0, value)))
+    .toString(16)
+    .padStart(2, "0");
 
 function channel(text: string, scale: number): number | null {
   const value = text.trim();
@@ -209,23 +214,51 @@ export function classifyToken(rawName: string, value: string): TokenCategory {
   const name = rawName.replace(/^--/u, "").toLowerCase();
   const text = value.trim();
   if (/font-weight|(^|-)weight(-|$)/u.test(name)) return "fontWeight";
-  if (/font-family|font-(sans|serif|mono|display|body|heading|text)\b|typeface|font-stack/u.test(name)) return "fontFamily";
-  if (/^font-[a-z0-9-]+$/u.test(name) && /["',]/u.test(text) && !looksLikeColor(text)) return "fontFamily";
+  if (
+    /font-family|font-(sans|serif|mono|display|body|heading|text)\b|typeface|font-stack/u.test(name)
+  )
+    return "fontFamily";
+  if (/^font-[a-z0-9-]+$/u.test(name) && /["',]/u.test(text) && !looksLikeColor(text))
+    return "fontFamily";
   if (/line-height|(^|-)leading(-|$)|(^|-)lh(-|$)/u.test(name)) return "lineHeight";
   if (/letter-spacing|(^|-)tracking(-|$)/u.test(name)) return "letterSpacing";
   if (/font-size|text-size|(^|-)fs(-|$)/u.test(name)) return "fontSize";
-  if (/^text-(?:[a-z0-9]+)$/u.test(name) && !/^text-(?:color|primary|secondary|muted|foreground|inverse|on-|default|link|accent)/u.test(name) && LENGTH.test(text)) return "fontSize";
+  if (
+    /^text-(?:[a-z0-9]+)$/u.test(name) &&
+    !/^text-(?:color|primary|secondary|muted|foreground|inverse|on-|default|link|accent)/u.test(
+      name,
+    ) &&
+    LENGTH.test(text)
+  )
+    return "fontSize";
   if (/radius|rounded|(^|-)corner(s)?(-|$)/u.test(name)) return "radius";
   if (/shadow|elevation|(^|-)elev(-|$)/u.test(name)) return "shadow";
-  if (/(^|-)(spacing|space|gap|gutter|padding|margin|inset|indent)(-|$)/u.test(name)) return "spacing";
-  if (/(^|-)(breakpoint|screen|z|z-index|duration|delay|ease|easing|opacity|aspect|container|blur)(-|$)/u.test(name)) return "other";
+  if (/(^|-)(spacing|space|gap|gutter|padding|margin|inset|indent)(-|$)/u.test(name))
+    return "spacing";
+  if (
+    /(^|-)(breakpoint|screen|z|z-index|duration|delay|ease|easing|opacity|aspect|container|blur)(-|$)/u.test(
+      name,
+    )
+  )
+    return "other";
   if (looksLikeColor(text)) return "color";
   if (/color/u.test(name) && !LENGTH.test(text)) return "color";
-  if (/(^|-)(bg|fg|background|foreground|brand|accent|primary|secondary|surface|border|ring|fill|stroke|muted|danger|success|warning|error|info)(-|$)/u.test(name) && /var\(|gradient/u.test(text)) return "color";
+  if (
+    /(^|-)(bg|fg|background|foreground|brand|accent|primary|secondary|surface|border|ring|fill|stroke|muted|danger|success|warning|error|info)(-|$)/u.test(
+      name,
+    ) &&
+    /var\(|gradient/u.test(text)
+  )
+    return "color";
   return "other";
 }
 
-function entryFor(name: string, value: string, category: TokenCategory, theme?: string): TokenEntry {
+function entryFor(
+  name: string,
+  value: string,
+  category: TokenCategory,
+  theme?: string,
+): TokenEntry {
   const entry: TokenEntry = { name, value };
   if (category === "color") {
     const hex = toHex(value);
@@ -245,7 +278,8 @@ interface Declaration {
 }
 
 const ROOT_SELECTOR = /^(?::root|html|:host|body|@theme(?:\s+\w+)*|\*)$/iu;
-const THEME_SELECTOR = /^(?:\[data-[\w-]+[^\]]*\]|\.(?:dark|light|theme-[\w-]+)|:root\.(?:dark|light)|html\.(?:dark|light)|\[class[^\]]*\])/iu;
+const THEME_SELECTOR =
+  /^(?:\[data-[\w-]+[^\]]*\]|\.(?:dark|light|theme-[\w-]+)|:root\.(?:dark|light)|html\.(?:dark|light)|\[class[^\]]*\])/iu;
 
 function scanCss(css: string): { declarations: Declaration[]; ignored: number } {
   const declarations: Declaration[] = [];
@@ -276,7 +310,15 @@ function scanCss(css: string): { declarations: Declaration[]; ignored: number } 
   }
 
   function themeFor(chain: readonly string[]): string | null {
-    const selector = [...chain].reverse().find((entry) => !entry.startsWith("@media") && !entry.startsWith("@supports") && !entry.startsWith("@layer") && !entry.startsWith("@container"));
+    const selector = [...chain]
+      .reverse()
+      .find(
+        (entry) =>
+          !entry.startsWith("@media") &&
+          !entry.startsWith("@supports") &&
+          !entry.startsWith("@layer") &&
+          !entry.startsWith("@container"),
+      );
     const dark = chain.some((entry) => /prefers-color-scheme\s*:\s*dark/iu.test(entry));
     if (selector === undefined) return dark ? "dark" : "";
     const clean = selector.trim().replace(/\s+/gu, " ");
@@ -313,7 +355,10 @@ function scanCss(css: string): { declarations: Declaration[]; ignored: number } 
           else {
             declarations.push({
               name: trimmed.slice(2, colon).trim(),
-              value: trimmed.slice(colon + 1).replace(/\s*!important\s*$/iu, "").trim(),
+              value: trimmed
+                .slice(colon + 1)
+                .replace(/\s*!important\s*$/iu, "")
+                .trim(),
               theme,
             });
           }
@@ -327,17 +372,24 @@ function scanCss(css: string): { declarations: Declaration[]; ignored: number } 
   return { declarations, ignored };
 }
 
-function resolveVars(value: string, scoped: ReadonlyMap<string, string>, fallback: ReadonlyMap<string, string>): { text: string; unresolved: boolean } {
+function resolveVars(
+  value: string,
+  scoped: ReadonlyMap<string, string>,
+  fallback: ReadonlyMap<string, string>,
+): { text: string; unresolved: boolean } {
   let current = value;
   let unresolved = false;
   for (let round = 0; round < 8 && /var\(/u.test(current); round += 1) {
-    const next = current.replace(/var\(\s*--([\w-]+)\s*(?:,\s*([^()]*(?:\([^()]*\)[^()]*)*))?\)/gu, (_whole, name: string, alt?: string) => {
-      const found = scoped.get(name) ?? fallback.get(name);
-      if (found !== undefined) return found;
-      if (alt !== undefined) return alt.trim();
-      unresolved = true;
-      return `var(--${name})`;
-    });
+    const next = current.replace(
+      /var\(\s*--([\w-]+)\s*(?:,\s*([^()]*(?:\([^()]*\)[^()]*)*))?\)/gu,
+      (_whole, name: string, alt?: string) => {
+        const found = scoped.get(name) ?? fallback.get(name);
+        if (found !== undefined) return found;
+        if (alt !== undefined) return alt.trim();
+        unresolved = true;
+        return `var(--${name})`;
+      },
+    );
     if (next === current) break;
     current = next;
   }
@@ -348,10 +400,16 @@ function resolveVars(value: string, scoped: ReadonlyMap<string, string>, fallbac
 function extractCss(source: string, collector: Collector): void {
   const { declarations, ignored } = scanCss(source);
   if (ignored > 0) {
-    collector.warn("css.scoped-ignored", `${ignored} custom properties inside component selectors were ignored; only :root, html, @theme and theme selectors are read.`);
+    collector.warn(
+      "css.scoped-ignored",
+      `${ignored} custom properties inside component selectors were ignored; only :root, html, @theme and theme selectors are read.`,
+    );
   }
   if (declarations.length === 0) {
-    collector.warn("css.none", "No CSS custom properties (--name: value) found in :root, html, @theme or theme selectors.");
+    collector.warn(
+      "css.none",
+      "No CSS custom properties (--name: value) found in :root, html, @theme or theme selectors.",
+    );
     return;
   }
   const defaults = new Map<string, string>();
@@ -367,16 +425,31 @@ function extractCss(source: string, collector: Collector): void {
   const seen = new Set<string>();
   for (const declaration of declarations) {
     const key = `${declaration.theme}|${declaration.name}`;
-    const scoped = declaration.theme === "" ? defaults : (perTheme.get(declaration.theme) ?? new Map<string, string>());
+    const scoped =
+      declaration.theme === ""
+        ? defaults
+        : (perTheme.get(declaration.theme) ?? new Map<string, string>());
     // The cascade keeps the last declaration; skip earlier duplicates.
     if (scoped.get(declaration.name) !== declaration.value || seen.has(key)) continue;
     seen.add(key);
     const { text, unresolved } = resolveVars(declaration.value, scoped, defaults);
-    if (unresolved) collector.warn("css.unresolved-var", `--${declaration.name} references a variable that is not defined in the text.`, declaration.name);
+    if (unresolved)
+      collector.warn(
+        "css.unresolved-var",
+        `--${declaration.name} references a variable that is not defined in the text.`,
+        declaration.name,
+      );
     const category = classifyToken(declaration.name, text);
-    collector.add(category, entryFor(declaration.name, text, category, declaration.theme || undefined));
+    collector.add(
+      category,
+      entryFor(declaration.name, text, category, declaration.theme || undefined),
+    );
     if (category === "color" && !toHex(text) && !/gradient|var\(/iu.test(text)) {
-      collector.warn("color.unconverted", `${declaration.name}: "${text}" is kept as written; only hex, rgb() and hsl() convert to hex.`, declaration.name);
+      collector.warn(
+        "color.unconverted",
+        `${declaration.name}: "${text}" is kept as written; only hex, rgb() and hsl() convert to hex.`,
+        declaration.name,
+      );
     }
   }
 }
@@ -385,11 +458,22 @@ function extractCss(source: string, collector: Collector): void {
 // Tailwind config (JavaScript object literal, parsed, never evaluated)
 
 const OPAQUE = Symbol("opaque");
-type JsValue = string | number | boolean | null | undefined | typeof OPAQUE | JsValue[] | { [key: string]: JsValue };
+type JsValue =
+  | string
+  | number
+  | boolean
+  | null
+  | undefined
+  | typeof OPAQUE
+  | JsValue[]
+  | { [key: string]: JsValue };
 
 class LiteralReader {
   private position: number;
-  constructor(private readonly source: string, start: number) {
+  constructor(
+    private readonly source: string,
+    start: number,
+  ) {
     this.position = start;
   }
 
@@ -464,7 +548,9 @@ class LiteralReader {
       const { text, dynamic } = this.readString();
       result = dynamic ? OPAQUE : text;
     } else {
-      const number = /^-?(?:\d+(?:\.\d+)?|\.\d+)/u.exec(this.source.slice(this.position, this.position + 32));
+      const number = /^-?(?:\d+(?:\.\d+)?|\.\d+)/u.exec(
+        this.source.slice(this.position, this.position + 32),
+      );
       const word = /^[A-Za-z_$][\w$]*/u.exec(this.source.slice(this.position, this.position + 16));
       if (number) {
         this.position += number[0].length;
@@ -554,7 +640,12 @@ function isObject(value: JsValue): value is { [key: string]: JsValue } {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function flatten(value: JsValue, prefix: string, out: { name: string; value: JsValue }[], depth = 0): void {
+function flatten(
+  value: JsValue,
+  prefix: string,
+  out: { name: string; value: JsValue }[],
+  depth = 0,
+): void {
   if (isObject(value) && depth < 8) {
     for (const [key, child] of Object.entries(value)) {
       if (key === "...") {
@@ -590,13 +681,19 @@ function text(value: JsValue): string | null {
 function extractTailwind(source: string, collector: Collector): void {
   const match = /\btheme\s*:\s*\{/u.exec(source);
   if (!match) {
-    collector.warn("tailwind.no-theme", "No `theme: { ... }` object found in the Tailwind config text.");
+    collector.warn(
+      "tailwind.no-theme",
+      "No `theme: { ... }` object found in the Tailwind config text.",
+    );
     return;
   }
   const reader = new LiteralReader(source, match.index + match[0].length - 1);
   const theme = reader.value(0);
   if (!isObject(theme)) {
-    collector.warn("tailwind.theme-not-literal", "The `theme` value is not an object literal, so it was not read.");
+    collector.warn(
+      "tailwind.theme-not-literal",
+      "The `theme` value is not an object literal, so it was not read.",
+    );
     return;
   }
   const extend = isObject(theme.extend) ? theme.extend : {};
@@ -608,7 +705,11 @@ function extractTailwind(source: string, collector: Collector): void {
     for (const { origin, value } of sources) {
       if (value === undefined) continue;
       if (value === OPAQUE) {
-        collector.warn("tailwind.opaque", `${origin}.${group.key} is computed (function, import or spread) and was not read.`, `${origin}.${group.key}`);
+        collector.warn(
+          "tailwind.opaque",
+          `${origin}.${group.key} is computed (function, import or spread) and was not read.`,
+          `${origin}.${group.key}`,
+        );
         continue;
       }
       const flat: { name: string; value: JsValue }[] = [];
@@ -617,7 +718,11 @@ function extractTailwind(source: string, collector: Collector): void {
         if (!item.name && group.category !== "spacing") continue;
         const path = `${origin}.${group.key}.${item.name}`;
         if (item.value === OPAQUE) {
-          collector.warn("tailwind.opaque", `${path} is computed (function, import or spread) and was not read.`, path);
+          collector.warn(
+            "tailwind.opaque",
+            `${path} is computed (function, import or spread) and was not read.`,
+            path,
+          );
           continue;
         }
         if (group.category === "fontSize" && Array.isArray(item.value)) {
@@ -626,16 +731,21 @@ function extractTailwind(source: string, collector: Collector): void {
           const detail = item.value[1];
           if (isObject(detail)) {
             const lineHeight = text(detail.lineHeight);
-            if (lineHeight) collector.add("lineHeight", entryFor(item.name, lineHeight, "lineHeight"));
+            if (lineHeight)
+              collector.add("lineHeight", entryFor(item.name, lineHeight, "lineHeight"));
             const tracking = text(detail.letterSpacing);
-            if (tracking) collector.add("letterSpacing", entryFor(item.name, tracking, "letterSpacing"));
-          } else if (text(detail)) collector.add("lineHeight", entryFor(item.name, text(detail)!, "lineHeight"));
+            if (tracking)
+              collector.add("letterSpacing", entryFor(item.name, tracking, "letterSpacing"));
+          } else if (text(detail))
+            collector.add("lineHeight", entryFor(item.name, text(detail)!, "lineHeight"));
           continue;
         }
         if (Array.isArray(item.value)) {
           const parts = item.value.map(text).filter((part): part is string => part !== null);
           if (parts.length > 0) {
-            const joined = parts.map((part) => (/\s/u.test(part) && !/^["']/u.test(part) ? `"${part}"` : part)).join(", ");
+            const joined = parts
+              .map((part) => (/\s/u.test(part) && !/^["']/u.test(part) ? `"${part}"` : part))
+              .join(", ");
             collector.add(group.category, entryFor(item.name, joined, group.category));
           }
           continue;
@@ -646,8 +756,18 @@ function extractTailwind(source: string, collector: Collector): void {
       }
     }
   }
-  if (collector.colors.length + collector.typography.length + collector.spacing.length + collector.radii.length + collector.shadows.length === 0) {
-    collector.warn("tailwind.empty", "The theme object had no readable colours, fonts, spacing, radii or shadows.");
+  if (
+    collector.colors.length +
+      collector.typography.length +
+      collector.spacing.length +
+      collector.radii.length +
+      collector.shadows.length ===
+    0
+  ) {
+    collector.warn(
+      "tailwind.empty",
+      "The theme object had no readable colours, fonts, spacing, radii or shadows.",
+    );
   }
 }
 
@@ -660,7 +780,11 @@ function dtcgColor(value: unknown): string | null {
     const record = value as Record<string, unknown>;
     if (typeof record.hex === "string") return record.hex;
     const components = record.components;
-    if (Array.isArray(components) && components.length >= 3 && components.every((part) => typeof part === "number")) {
+    if (
+      Array.isArray(components) &&
+      components.length >= 3 &&
+      components.every((part) => typeof part === "number")
+    ) {
       const space = String(record.colorSpace ?? "srgb");
       const alpha = typeof record.alpha === "number" ? record.alpha : 1;
       if (space === "srgb") {
@@ -678,7 +802,8 @@ function dtcgDimension(value: unknown): string | null {
   if (typeof value === "number") return String(value);
   if (typeof value === "object" && value !== null) {
     const record = value as Record<string, unknown>;
-    if (typeof record.value === "number" && typeof record.unit === "string") return `${record.value}${record.unit}`;
+    if (typeof record.value === "number" && typeof record.unit === "string")
+      return `${record.value}${record.unit}`;
   }
   return null;
 }
@@ -690,7 +815,11 @@ function dtcgScalar(type: string, value: unknown): string | null {
     case "dimension":
       return dtcgDimension(value);
     case "fontFamily":
-      return Array.isArray(value) ? value.filter((part) => typeof part === "string").join(", ") : typeof value === "string" ? value : null;
+      return Array.isArray(value)
+        ? value.filter((part) => typeof part === "string").join(", ")
+        : typeof value === "string"
+          ? value
+          : null;
     case "fontWeight":
     case "number":
     case "duration":
@@ -714,7 +843,9 @@ function dtcgCategory(type: string, name: string, value: string): TokenCategory 
     case "number": {
       const byName = classifyToken(name, value);
       if (byName !== "other" && byName !== "color") return byName;
-      return type === "dimension" && /(size|space|gap|padding|margin)/iu.test(name) ? "spacing" : "other";
+      return type === "dimension" && /(size|space|gap|padding|margin)/iu.test(name)
+        ? "spacing"
+        : "other";
     }
     default:
       return "other";
@@ -726,7 +857,10 @@ function extractDtcg(source: string, collector: Collector): void {
   try {
     json = JSON.parse(source);
   } catch (cause) {
-    collector.warn("dtcg.invalid-json", `The text is not valid JSON: ${cause instanceof Error ? cause.message : String(cause)}`);
+    collector.warn(
+      "dtcg.invalid-json",
+      `The text is not valid JSON: ${cause instanceof Error ? cause.message : String(cause)}`,
+    );
     return;
   }
   if (typeof json !== "object" || json === null) {
@@ -734,7 +868,7 @@ function extractDtcg(source: string, collector: Collector): void {
     return;
   }
   const record = json as Record<string, unknown>;
-  // OpenDesign's compiled design-tokens.json lists tokens as an array of { name, value, type }.
+  // A compiled design-tokens.json lists tokens as an array of { name, value, type }.
   if (Array.isArray(record.tokens)) {
     for (const item of record.tokens.slice(0, TOKEN_MAX_ENTRIES)) {
       if (typeof item !== "object" || item === null) continue;
@@ -769,7 +903,11 @@ function extractDtcg(source: string, collector: Collector): void {
     return;
   }
 
-  const resolve = (value: unknown, type: string, seen: Set<string>): { type: string; value: unknown } | null => {
+  const resolve = (
+    value: unknown,
+    type: string,
+    seen: Set<string>,
+  ): { type: string; value: unknown } | null => {
     if (typeof value === "string" && /^\{[^{}]+\}$/u.test(value)) {
       const target = value.slice(1, -1);
       const found = lookup.get(target);
@@ -783,11 +921,19 @@ function extractDtcg(source: string, collector: Collector): void {
   for (const token of tokens) {
     const resolved = resolve(token.value, token.type, new Set([token.path]));
     if (!resolved) {
-      collector.warn("dtcg.unresolved-alias", `${token.path} points at an alias that does not resolve.`, token.path);
+      collector.warn(
+        "dtcg.unresolved-alias",
+        `${token.path} points at an alias that does not resolve.`,
+        token.path,
+      );
       continue;
     }
     const name = token.path.replace(/\./gu, "-");
-    if (resolved.type === "typography" && typeof resolved.value === "object" && resolved.value !== null) {
+    if (
+      resolved.type === "typography" &&
+      typeof resolved.value === "object" &&
+      resolved.value !== null
+    ) {
       const composite = resolved.value as Record<string, unknown>;
       const parts: [string, TokenCategory, string][] = [
         ["fontFamily", "fontFamily", "fontFamily"],
@@ -817,7 +963,10 @@ function extractDtcg(source: string, collector: Collector): void {
 // DESIGN.md frontmatter
 
 function keyName(name: string): string {
-  const key = name.toLowerCase().replace(/[^a-z0-9.]+/gu, "-").replace(/^-+|-+$/gu, "");
+  const key = name
+    .toLowerCase()
+    .replace(/[^a-z0-9.]+/gu, "-")
+    .replace(/^-+|-+$/gu, "");
   return key || "token";
 }
 
@@ -834,25 +983,46 @@ function buildFrontmatter(collector: Collector): string {
     return key;
   };
 
-  const colors = collector.colors.filter((entry) => !entry.theme && entry.hex && /^#(?:[0-9a-f]{6})$/u.test(entry.hex)).slice(0, SNIPPET_LIMIT);
+  const colors = collector.colors
+    .filter((entry) => !entry.theme && entry.hex && /^#(?:[0-9a-f]{6})$/u.test(entry.hex))
+    .slice(0, SNIPPET_LIMIT);
   if (colors.length > 0) {
     taken.clear();
-    lines.push("colors:", ...colors.map((entry) => `  ${JSON.stringify(unique(entry.name))}: ${JSON.stringify(entry.hex)}`));
+    lines.push(
+      "colors:",
+      ...colors.map(
+        (entry) => `  ${JSON.stringify(unique(entry.name))}: ${JSON.stringify(entry.hex)}`,
+      ),
+    );
   }
-  const families = collector.typography.filter((entry) => entry.property === "fontFamily" && !entry.theme).slice(0, SNIPPET_LIMIT);
+  const families = collector.typography
+    .filter((entry) => entry.property === "fontFamily" && !entry.theme)
+    .slice(0, SNIPPET_LIMIT);
   if (families.length > 0) {
     taken.clear();
     lines.push("typography:");
     for (const entry of families) {
-      lines.push(`  ${JSON.stringify(unique(entry.name))}:`, `    fontFamily: ${JSON.stringify(entry.value)}`);
+      lines.push(
+        `  ${JSON.stringify(unique(entry.name))}:`,
+        `    fontFamily: ${JSON.stringify(entry.value)}`,
+      );
     }
   }
   const dimensions = (entries: readonly TokenEntry[], allowNumbers: boolean): string[] => {
     taken.clear();
     return entries
-      .filter((entry) => !entry.theme && (SNIPPET_DIMENSION.test(entry.value) || entry.value === "0" || (allowNumbers && /^\d+(?:\.\d+)?$/u.test(entry.value))))
+      .filter(
+        (entry) =>
+          !entry.theme &&
+          (SNIPPET_DIMENSION.test(entry.value) ||
+            entry.value === "0" ||
+            (allowNumbers && /^\d+(?:\.\d+)?$/u.test(entry.value))),
+      )
       .slice(0, SNIPPET_LIMIT)
-      .map((entry) => `  ${JSON.stringify(unique(entry.name))}: ${SNIPPET_DIMENSION.test(entry.value) || entry.value === "0" ? JSON.stringify(entry.value) : entry.value}`);
+      .map(
+        (entry) =>
+          `  ${JSON.stringify(unique(entry.name))}: ${SNIPPET_DIMENSION.test(entry.value) || entry.value === "0" ? JSON.stringify(entry.value) : entry.value}`,
+      );
   };
   const rounded = dimensions(collector.radii, false);
   if (rounded.length > 0) lines.push("rounded:", ...rounded);
@@ -874,15 +1044,21 @@ export function detectTokenFormat(source: string): TokenFormat {
       // Not JSON: a JavaScript config such as `{ theme: {...} }` or CSS.
     }
   }
-  if (/--[\w-]+\s*:/u.test(source) && !/module\.exports|export\s+default/u.test(source)) return "css";
+  if (/--[\w-]+\s*:/u.test(source) && !/module\.exports|export\s+default/u.test(source))
+    return "css";
   if (/\btheme\s*:|module\.exports|export\s+default|defineConfig/u.test(source)) return "tailwind";
   return "css";
 }
 
 /** Extract normalized tokens. Throws `LYRE_DESIGN_TOKENS_TOO_LARGE` for oversized text. */
-export function extractDesignTokens(source: string, format?: TokenFormat | "auto"): ExtractedTokens {
+export function extractDesignTokens(
+  source: string,
+  format?: TokenFormat | "auto",
+): ExtractedTokens {
   if (source.length > TOKEN_SOURCE_MAX_CHARS) {
-    throw new Error(`LYRE_DESIGN_TOKENS_TOO_LARGE: Token source is limited to ${TOKEN_SOURCE_MAX_CHARS} characters.`);
+    throw new Error(
+      `LYRE_DESIGN_TOKENS_TOO_LARGE: Token source is limited to ${TOKEN_SOURCE_MAX_CHARS} characters.`,
+    );
   }
   const chosen: TokenFormat = !format || format === "auto" ? detectTokenFormat(source) : format;
   const collector = new Collector();

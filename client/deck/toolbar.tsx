@@ -6,7 +6,14 @@ import { deckStageActive } from "./use-deck";
 
 function PresentControl() {
   const { session } = useStudio();
-  return <Button variant="toolbar" glyph="▶" label={t("deck.present")} onPress={() => session.setPresenting(true)} />;
+  return (
+    <Button
+      variant="toolbar"
+      glyph="▶"
+      label={t("deck.present")}
+      onPress={() => session.setPresenting(true)}
+    />
+  );
 }
 
 function NotesControl() {
@@ -31,7 +38,11 @@ export const deckPresentAction: ToolbarAction = {
   // On a phone the bar has no room for it; the deck stage carries its own Present button there.
   visible: deckStageActive,
   overflow: (studio) => [
-    { id: "deck-present", label: t("deck.present"), onPress: () => studio.session.setPresenting(true) },
+    {
+      id: "deck-present",
+      label: t("deck.present"),
+      onPress: () => studio.session.setPresenting(true),
+    },
   ],
 };
 

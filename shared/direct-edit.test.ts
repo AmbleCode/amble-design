@@ -109,7 +109,15 @@ describe("selector resolution", () => {
 
 describe("text edits", () => {
   test("replaces only the element's text and escapes markup", () => {
-    const out = run([{ op: "text", selector: "#top > h1", tag: "h1", from: "Hello & welcome", text: "Fish & <chips>" }]);
+    const out = run([
+      {
+        op: "text",
+        selector: "#top > h1",
+        tag: "h1",
+        from: "Hello & welcome",
+        text: "Fish & <chips>",
+      },
+    ]);
     expect(out).toContain('<h1 class="title">Fish &amp; &lt;chips&gt;</h1>');
     // Everything else is byte-identical.
     expect(out.replace(/<h1 class="title">.*?<\/h1>/u, "")).toBe(
@@ -125,32 +133,66 @@ describe("text edits", () => {
 
   test("refuses a stale pick whose text changed since", () => {
     const error = refusal([
-      { op: "text", selector: "body > main > section:nth-of-type(1) > p", tag: "p", from: "Old text", text: "x" },
+      {
+        op: "text",
+        selector: "body > main > section:nth-of-type(1) > p",
+        tag: "p",
+        from: "Old text",
+        text: "x",
+      },
     ]);
     expect(error.code).toBe(DIRECT_EDIT_STALE);
   });
 
   test("refuses a tag mismatch and script/style/void elements", () => {
-    expect(refusal([{ op: "text", selector: "#top > h1", tag: "h2", text: "x" }]).code).toBe(DIRECT_EDIT_STALE);
-    expect(refusal([{ op: "text", selector: "head > style", tag: "style", text: "x" }]).code).toBe(DIRECT_EDIT_ERROR);
+    expect(refusal([{ op: "text", selector: "#top > h1", tag: "h2", text: "x" }]).code).toBe(
+      DIRECT_EDIT_STALE,
+    );
+    expect(refusal([{ op: "text", selector: "head > style", tag: "style", text: "x" }]).code).toBe(
+      DIRECT_EDIT_ERROR,
+    );
     expect(
-      refusal([{ op: "text", selector: "body > main > section:nth-of-type(2) > img", tag: "img", text: "x" }]).code,
+      refusal([
+        {
+          op: "text",
+          selector: "body > main > section:nth-of-type(2) > img",
+          tag: "img",
+          text: "x",
+        },
+      ]).code,
     ).toBe(DIRECT_EDIT_ERROR);
   });
 
   test("refuses control characters", () => {
-    expect(refusal([{ op: "text", selector: "#link", tag: "a", text: "a\u0000b" }]).code).toBe(DIRECT_EDIT_ERROR);
+    expect(refusal([{ op: "text", selector: "#link", tag: "a", text: "a\u0000b" }]).code).toBe(
+      DIRECT_EDIT_ERROR,
+    );
   });
 
   test("keeps the replacement correct for list items that close implicitly", () => {
-    const out = run([{ op: "text", selector: "body > main > ul > li:nth-of-type(2)", tag: "li", from: "b", text: "B!" }]);
+    const out = run([
+      {
+        op: "text",
+        selector: "body > main > ul > li:nth-of-type(2)",
+        tag: "li",
+        from: "b",
+        text: "B!",
+      },
+    ]);
     expect(out).toContain("<ul><li>a<li>B!<li>c</ul>");
   });
 });
 
 describe("style edits", () => {
   test("adds a style attribute to an element that has none", () => {
-    const out = run([{ op: "style", selector: "#top > h1", tag: "h1", set: { color: "#ff0000", "font-size": "40px" } }]);
+    const out = run([
+      {
+        op: "style",
+        selector: "#top > h1",
+        tag: "h1",
+        set: { color: "#ff0000", "font-size": "40px" },
+      },
+    ]);
     expect(out).toContain('<h1 class="title" style="color: #ff0000; font-size: 40px">');
   });
 
@@ -180,7 +222,10 @@ describe("style edits", () => {
   });
 
   test("inserts before the slash of a self-closing tag", () => {
-    const out = run([{ op: "style", selector: "body > i", tag: "i", set: { opacity: "0.5" } }], "<body><i /></body>");
+    const out = run(
+      [{ op: "style", selector: "body > i", tag: "i", set: { opacity: "0.5" } }],
+      "<body><i /></body>",
+    );
     expect(out).toBe('<body><i style="opacity: 0.5" /></body>');
   });
 
@@ -226,9 +271,17 @@ describe("style edits", () => {
 
 describe("attribute edits", () => {
   test("sets, replaces and removes allowed attributes", () => {
-    const base = { op: "attribute", selector: "body > main > section:nth-of-type(2) > img", tag: "img" } as const;
-    expect(run([{ ...base, name: "alt", value: 'A "quoted" & new' }])).toContain('alt="A &quot;quoted&quot; &amp; new"');
-    expect(run([{ ...base, name: "title", value: "Tip" }])).toContain('<img src="a.png" alt="old" title="Tip">');
+    const base = {
+      op: "attribute",
+      selector: "body > main > section:nth-of-type(2) > img",
+      tag: "img",
+    } as const;
+    expect(run([{ ...base, name: "alt", value: 'A "quoted" & new' }])).toContain(
+      'alt="A &quot;quoted&quot; &amp; new"',
+    );
+    expect(run([{ ...base, name: "title", value: "Tip" }])).toContain(
+      '<img src="a.png" alt="old" title="Tip">',
+    );
     expect(run([{ ...base, name: "alt", value: null }])).toContain('<img src="a.png">');
   });
 
@@ -236,7 +289,9 @@ describe("attribute edits", () => {
     const link = { op: "attribute", selector: "#link", tag: "a", name: "href" } as const;
     expect(refusal([{ ...link, value: "javascript:alert(1)" }]).code).toBe(DIRECT_EDIT_ERROR);
     expect(refusal([{ ...link, value: "data:text/html,x" }]).code).toBe(DIRECT_EDIT_ERROR);
-    expect(run([{ ...link, value: "https://example.com/a?b=1&c=2" }])).toContain('href="https://example.com/a?b=1&amp;c=2"');
+    expect(run([{ ...link, value: "https://example.com/a?b=1&c=2" }])).toContain(
+      'href="https://example.com/a?b=1&amp;c=2"',
+    );
     expect(refusal([{ ...link, name: "onclick", value: "x()" }]).code).toBe(DIRECT_EDIT_ERROR);
     expect(refusal([{ ...link, name: "style", value: "x" }]).code).toBe(DIRECT_EDIT_ERROR);
     expect(refusal([{ ...link, value: "a\nb" }]).code).toBe(DIRECT_EDIT_ERROR);
@@ -245,7 +300,9 @@ describe("attribute edits", () => {
 
 describe("remove", () => {
   test("removes one element and nothing else", () => {
-    const out = run([{ op: "remove", selector: "body > main > section:nth-of-type(1)", tag: "section" }]);
+    const out = run([
+      { op: "remove", selector: "body > main > section:nth-of-type(1)", tag: "section" },
+    ]);
     expect(out).not.toContain("<h2>One</h2>");
     expect(out).toContain("<h2>Two</h2>");
   });
@@ -261,7 +318,13 @@ describe("batches", () => {
     const out = run([
       { op: "remove", selector: "body > main > section:nth-of-type(1)", tag: "section" },
       // After the removal the second section is now the first.
-      { op: "text", selector: "body > main > section > h2", tag: "h2", from: "Two", text: "Now first" },
+      {
+        op: "text",
+        selector: "body > main > section > h2",
+        tag: "h2",
+        from: "Two",
+        text: "Now first",
+      },
     ]);
     expect(out).toContain("<h2>Now first</h2>");
   });
@@ -278,14 +341,17 @@ describe("batches", () => {
 
   test("rejects empty and oversized batches and malformed ops", () => {
     expect(refusal([]).code).toBe(DIRECT_EDIT_ERROR);
-    const many = Array.from({ length: 21 }, () => ({ op: "remove", selector: "#link", tag: "a" }) as const);
+    const many = Array.from(
+      { length: 21 },
+      () => ({ op: "remove", selector: "#link", tag: "a" }) as const,
+    );
     expect(refusal(many as DirectEdit[]).message).toContain("At most 20");
-    expect(refusal([{ op: "text", selector: "#top > h1", tag: "h1" } as unknown as DirectEdit]).code).toBe(
-      DIRECT_EDIT_ERROR,
-    );
-    expect(refusal([{ op: "explode", selector: "#a", tag: "a" } as unknown as DirectEdit]).code).toBe(
-      DIRECT_EDIT_ERROR,
-    );
+    expect(
+      refusal([{ op: "text", selector: "#top > h1", tag: "h1" } as unknown as DirectEdit]).code,
+    ).toBe(DIRECT_EDIT_ERROR);
+    expect(
+      refusal([{ op: "explode", selector: "#a", tag: "a" } as unknown as DirectEdit]).code,
+    ).toBe(DIRECT_EDIT_ERROR);
   });
 
   test("works on a fragment without html or body tags", () => {

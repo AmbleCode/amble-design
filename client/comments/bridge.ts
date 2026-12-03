@@ -131,7 +131,8 @@ export function createBridgeHub(
   }
 
   function emit<Name extends keyof BridgeEvents>(name: Name, payload: BridgeEvents[Name]): void {
-    for (const listener of handlers[name]) (listener as (value: BridgeEvents[Name]) => void)(payload);
+    for (const listener of handlers[name])
+      (listener as (value: BridgeEvents[Name]) => void)(payload);
   }
 
   function reset(): void {
@@ -213,7 +214,12 @@ export function createBridgeHub(
       pins = next;
       pinLabel = label;
       colors = nextColors;
-      broadcast({ type: "pins", pins: [...next], label, ...(nextColors ? { colors: nextColors } : {}) });
+      broadcast({
+        type: "pins",
+        pins: [...next],
+        label,
+        ...(nextColors ? { colors: nextColors } : {}),
+      });
     },
 
     focus(id) {

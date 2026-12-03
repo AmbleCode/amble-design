@@ -34,7 +34,8 @@ export function browserCandidates(
 ): BrowserInfo[] {
   const list: BrowserInfo[] = [];
   const explicit = env.LYRE_DESIGN_BROWSER?.trim();
-  if (explicit) list.push({ executable: explicit, name: path.basename(explicit).replace(/\.exe$/iu, "") });
+  if (explicit)
+    list.push({ executable: explicit, name: path.basename(explicit).replace(/\.exe$/iu, "") });
 
   if (platform === "win32") {
     const roots = [env.PROGRAMFILES, env["PROGRAMFILES(X86)"], env.LOCALAPPDATA].filter(
@@ -63,13 +64,20 @@ export function browserCandidates(
   } else {
     const directories = (env.PATH ?? "").split(":").filter(Boolean);
     for (const { binary, name } of LINUX_NAMES) {
-      for (const directory of [...directories, "/usr/bin", "/usr/local/bin", "/opt/google/chrome"]) {
+      for (const directory of [
+        ...directories,
+        "/usr/bin",
+        "/usr/local/bin",
+        "/opt/google/chrome",
+      ]) {
         list.push({ executable: path.posix.join(directory, binary), name });
       }
     }
   }
   const seen = new Set<string>();
-  return list.filter((item) => (seen.has(item.executable) ? false : (seen.add(item.executable), true)));
+  return list.filter((item) =>
+    seen.has(item.executable) ? false : (seen.add(item.executable), true),
+  );
 }
 
 const realProbe: BrowserProbe = {

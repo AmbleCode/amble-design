@@ -13,7 +13,10 @@ export const markdownExportFormat: ExportFormat = {
   run({ artifact, html, notify }) {
     const browser = exportBrowser();
     if (!browser) return;
-    const markdown = htmlToMarkdown(html, { title: artifact.title, deck: artifact.kind === "deck" });
+    const markdown = htmlToMarkdown(html, {
+      title: artifact.title,
+      deck: artifact.kind === "deck",
+    });
     if (!markdown.trim()) {
       notify(t("export.markdown.empty"));
       return;

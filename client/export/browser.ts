@@ -29,8 +29,14 @@ export interface ExportBrowser {
   Blob: new (parts: (string | Uint8Array)[], options: { type: string }) => unknown;
   setTimeout(callback: () => void, delay: number): number;
   clearTimeout(handle: number): void;
-  addEventListener(type: "message", listener: (event: { source: unknown; data: unknown }) => void): void;
-  removeEventListener(type: "message", listener: (event: { source: unknown; data: unknown }) => void): void;
+  addEventListener(
+    type: "message",
+    listener: (event: { source: unknown; data: unknown }) => void,
+  ): void;
+  removeEventListener(
+    type: "message",
+    listener: (event: { source: unknown; data: unknown }) => void,
+  ): void;
 }
 
 /** The browser window, or null on native clients and in tests without a DOM. */

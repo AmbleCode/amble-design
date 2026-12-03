@@ -43,7 +43,10 @@ export function RevisionStage() {
     <View style={{ flex: 1, minHeight: 0 }}>
       <View
         // Above the preview or diff below it, so the compare menu is not covered.
-        style={[styles.banner, { margin: 12, marginBottom: 8, flexWrap: "wrap", position: "relative", zIndex: 20 }]}
+        style={[
+          styles.banner,
+          { margin: 12, marginBottom: 8, flexWrap: "wrap", position: "relative", zIndex: 20 },
+        ]}
       >
         <View style={{ flex: 1, minWidth: 160, gap: 2 }}>
           <Text style={styles.buttonText}>
@@ -90,26 +93,39 @@ export function RevisionStage() {
                 disabled={restore.pending}
                 onPress={() => void restore.restore(view.revision)}
               />
-              <Button label={t("revisions.restore.cancel")} variant="ghost" onPress={() => setConfirming(false)} />
+              <Button
+                label={t("revisions.restore.cancel")}
+                variant="ghost"
+                onPress={() => setConfirming(false)}
+              />
             </>
           ) : (
             <Button
               label={t("revisions.restore")}
               variant="primary"
               disabled={restore.pending}
-              onPress={() => (draft.dirty ? setConfirming(true) : void restore.restore(view.revision))}
+              onPress={() =>
+                draft.dirty ? setConfirming(true) : void restore.restore(view.revision)
+              }
             />
           )
         ) : null}
         <Button label={t("revisions.close")} variant="ghost" onPress={session.closeRevision} />
       </View>
       {confirming ? (
-        <Text style={[styles.notice, { marginHorizontal: 12, marginBottom: 6, color: theme.colors.statusWarning }]}>
+        <Text
+          style={[
+            styles.notice,
+            { marginHorizontal: 12, marginBottom: 6, color: theme.colors.statusWarning },
+          ]}
+        >
           {t("revisions.restore.unsaved")}
         </Text>
       ) : null}
       {restore.error ? (
-        <Text style={[styles.danger, { marginHorizontal: 12, marginBottom: 6 }]}>{restore.error}</Text>
+        <Text style={[styles.danger, { marginHorizontal: 12, marginBottom: 6 }]}>
+          {restore.error}
+        </Text>
       ) : null}
 
       {failed ? (

@@ -25,7 +25,7 @@ export interface CreateChoice {
   starterId: string;
   /** A bundled design system id, or "". */
   systemId: string;
-  /** A bundled OpenDesign template id, or "". */
+  /** A bundled template id, or "". */
   templateId: string;
 }
 

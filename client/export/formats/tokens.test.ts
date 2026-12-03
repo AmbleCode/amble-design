@@ -49,7 +49,13 @@ afterEach(() => {
 });
 
 function context(html: string, notices: string[]): ExportContext {
-  return { artifact: ARTIFACT, scope: { projectId: "prj", workspaceId: "wks" }, html, platform: "web", notify: (message) => notices.push(message) };
+  return {
+    artifact: ARTIFACT,
+    scope: { projectId: "prj", workspaceId: "wks" },
+    html,
+    platform: "web",
+    notify: (message) => notices.push(message),
+  };
 }
 
 describe("token export formats", () => {

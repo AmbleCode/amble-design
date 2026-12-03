@@ -9,8 +9,14 @@ export const OPEN_CODESIGN: { name: string; repository: string; commit: string; 
 export const TEMPLATE_TEXT_CAP_BYTES: number;
 export const MAX_FILE_CHARS: number;
 export const OWN_SKILLS: string[];
-export function frontmatter(text: string): { top: Record<string, string>; od: Record<string, string> };
-export function detectLicense(text: string): { license: "MIT" | "Apache-2.0" | null; holder: string | null };
+export function frontmatter(text: string): {
+  top: Record<string, string>;
+  od: Record<string, string>;
+};
+export function detectLicense(text: string): {
+  license: "MIT" | "Apache-2.0" | null;
+  holder: string | null;
+};
 export function normaliseText(text: string): string;
 export function referencesLocalAsset(html: string): boolean;
 export function runImport(options: {

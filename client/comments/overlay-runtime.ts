@@ -11,8 +11,8 @@
  *      computed styles and attributes). The frame never changes the design itself; the panel
  *      sends the edit to the host, which patches the stored source, and the frame reloads.
  *
- * The idea of an in-frame overlay posting element selections to the host, and the tweak update
- * message, come from Open CoDesign's runtime (MIT, Copyright (c) 2026 OpenCoworkAI Contributors;
+ * The in-frame overlay that posts element selections to the host, and the tweak update message,
+ * follow earlier MIT work. Copyright (c) 2026 OpenCoworkAI Contributors (MIT;
  * see ../../NOTICE.md). This code is a fresh implementation: it draws into a shadow root instead
  * of changing the design's own styles, and it authenticates every message in both directions.
  *

@@ -7,7 +7,7 @@ export interface DesignPresetFile {
 }
 
 /**
- * `craft` is OpenDesign's craft rulebooks. `scaffold` is Open CoDesign's device frames and
+ * `craft` is the craft rulebooks. `scaffold` is the device frames and
  * starters. The first three kinds shipped first and keep their own lists in the RPC output.
  */
 export type DesignPresetKind = "system" | "skill" | "template" | "craft" | "scaffold";

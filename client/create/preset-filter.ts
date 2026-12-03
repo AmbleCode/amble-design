@@ -59,7 +59,8 @@ export function filterPresets(
   return presets.filter((preset) => {
     if (category !== ALL_CATEGORIES && presetCategory(preset) !== category) return false;
     if (words.length === 0) return true;
-    const haystack = `${preset.id} ${preset.name} ${preset.category ?? ""} ${preset.summary}`.toLowerCase();
+    const haystack =
+      `${preset.id} ${preset.name} ${preset.category ?? ""} ${preset.summary}`.toLowerCase();
     return words.every((word) => haystack.includes(word));
   });
 }

@@ -45,7 +45,10 @@ function A11yBody() {
   }
   const report = result?.report ?? null;
   return (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingVertical: SPACE.sm, gap: SPACE.sm }}>
+    <ScrollView
+      style={{ flex: 1 }}
+      contentContainerStyle={{ paddingVertical: SPACE.sm, gap: SPACE.sm }}
+    >
       <View style={{ paddingHorizontal: SPACE.lg, gap: SPACE.md }}>
         <Text style={styles.notice}>{t("a11y.intro")}</Text>
         <View style={styles.wrap}>
@@ -56,7 +59,9 @@ function A11yBody() {
           />
         </View>
       </View>
-      {result && result.html !== html ? <Text style={[styles.caption, { paddingHorizontal: SPACE.lg }]}>{t("a11y.stale")}</Text> : null}
+      {result && result.html !== html ? (
+        <Text style={[styles.caption, { paddingHorizontal: SPACE.lg }]}>{t("a11y.stale")}</Text>
+      ) : null}
       {report ? (
         <PanelSection title={t("panels.a11y.results")}>
           <Text style={styles.title} accessibilityRole="header">

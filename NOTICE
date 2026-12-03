@@ -1,6 +1,6 @@
 Amble Design
-Copyright (c) 2026 Jonathan Bakhit
-Amble's code in this repository is licensed under the MIT License (LICENSE).
+Copyright 2026 Amble Contributors
+Amble's code in this repository is licensed under the Apache License 2.0 (LICENSE).
 
 This product includes material from the following projects. Each keeps its own
 licence; the full texts are in this repository. NOTICE.md lists every adapted
@@ -41,7 +41,7 @@ notice at the top of each document and in each preset's notice field)
   bradtraversy/50projects50days Copyright (c) 2022 Brad Traversy
   dcode-youtube/kanban-board    Copyright (c) 2021 Domenic
   uideck/play-bootstrap         Copyright (c) 2023 UIdeck
-  AmbleCode stockroom, project-desk, daybook  Copyright (c) 2026 Jonathan Bakhit
+  AmbleCode stockroom, project-desk, daybook  Copyright 2026 Amble Contributors
   Inlined inside some templates: Bootstrap 5.2.3 (MIT, The Bootstrap Authors),
   SimpleLightbox 2.1.0 (MIT), Bootstrap Icons (MIT, The Bootstrap Authors) and
   Font Awesome Free 6.3.0 icon artwork (CC BY 4.0, Fonticons, Inc.,

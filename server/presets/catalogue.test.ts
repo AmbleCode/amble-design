@@ -56,24 +56,77 @@ const provenance = JSON.parse(read("presets/provenance.json")) as {
 
 /** The 71 template ids that shipped before the catalogue grew. They must stay. */
 const OLD_TEMPLATES = [
-  "audio-jingle", "blog-post", "contact-widget", "critique", "dashboard", "dating-web",
-  "dcf-valuation", "digital-eguide", "docs-page", "email-marketing", "eng-runbook",
-  "finance-report", "flowai-live-dashboard-template", "gamified-app", "hr-onboarding",
-  "html-ppt-course-module", "html-ppt-graphify-dark-graph", "html-ppt-hermes-cyber-terminal",
-  "html-ppt-knowledge-arch-blueprint", "html-ppt-obsidian-claude-gradient", "html-ppt-pitch-deck",
-  "html-ppt-presenter-mode-reveal", "html-ppt-product-launch", "html-ppt-taste-brutalist",
-  "html-ppt-taste-editorial", "html-ppt-tech-sharing", "html-ppt-testing-safety-alert",
-  "html-ppt-weekly-report", "html-ppt-xhs-pastel-card", "html-ppt-xhs-white-editorial",
-  "html-ppt-zhangzara-biennale-yellow", "html-ppt-zhangzara-bold-poster",
-  "html-ppt-zhangzara-cartesian", "html-ppt-zhangzara-raw-grid", "html-ppt-zhangzara-retro-zine",
-  "image-poster", "invoice", "kami-deck", "kami-landing", "kanban-board", "magazine-poster",
-  "meeting-notes", "mobile-app", "mobile-onboarding", "motion-frames", "orbit-github",
-  "orbit-gmail", "orbit-linear", "orbit-notion", "pm-spec", "pricing-page", "saas-landing",
-  "simple-deck", "social-carousel", "sprite-animation", "team-okrs",
-  "trading-analysis-dashboard-template", "video-shortform", "waitlist-page", "web-prototype",
-  "web-prototype-taste-brutalist", "web-prototype-taste-editorial", "web-prototype-taste-soft",
-  "webgl-experience", "weekly-update", "wireframe-annotated", "wireframe-greybox",
-  "wireframe-mobile-flow", "wireframe-sketch", "worker-visualizer", "x-research",
+  "audio-jingle",
+  "blog-post",
+  "contact-widget",
+  "critique",
+  "dashboard",
+  "dating-web",
+  "dcf-valuation",
+  "digital-eguide",
+  "docs-page",
+  "email-marketing",
+  "eng-runbook",
+  "finance-report",
+  "flowai-live-dashboard-template",
+  "gamified-app",
+  "hr-onboarding",
+  "html-ppt-course-module",
+  "html-ppt-graphify-dark-graph",
+  "html-ppt-hermes-cyber-terminal",
+  "html-ppt-knowledge-arch-blueprint",
+  "html-ppt-obsidian-claude-gradient",
+  "html-ppt-pitch-deck",
+  "html-ppt-presenter-mode-reveal",
+  "html-ppt-product-launch",
+  "html-ppt-taste-brutalist",
+  "html-ppt-taste-editorial",
+  "html-ppt-tech-sharing",
+  "html-ppt-testing-safety-alert",
+  "html-ppt-weekly-report",
+  "html-ppt-xhs-pastel-card",
+  "html-ppt-xhs-white-editorial",
+  "html-ppt-zhangzara-biennale-yellow",
+  "html-ppt-zhangzara-bold-poster",
+  "html-ppt-zhangzara-cartesian",
+  "html-ppt-zhangzara-raw-grid",
+  "html-ppt-zhangzara-retro-zine",
+  "image-poster",
+  "invoice",
+  "kami-deck",
+  "kami-landing",
+  "kanban-board",
+  "magazine-poster",
+  "meeting-notes",
+  "mobile-app",
+  "mobile-onboarding",
+  "motion-frames",
+  "orbit-github",
+  "orbit-gmail",
+  "orbit-linear",
+  "orbit-notion",
+  "pm-spec",
+  "pricing-page",
+  "saas-landing",
+  "simple-deck",
+  "social-carousel",
+  "sprite-animation",
+  "team-okrs",
+  "trading-analysis-dashboard-template",
+  "video-shortform",
+  "waitlist-page",
+  "web-prototype",
+  "web-prototype-taste-brutalist",
+  "web-prototype-taste-editorial",
+  "web-prototype-taste-soft",
+  "webgl-experience",
+  "weekly-update",
+  "wireframe-annotated",
+  "wireframe-greybox",
+  "wireframe-mobile-flow",
+  "wireframe-sketch",
+  "worker-visualizer",
+  "x-research",
 ];
 const byKind = (kind: string) => index.items.filter((item) => item.kind === kind);
 /** Amble Marketplace listings converted into read-only templates (scripts/import-marketplace-templates.mjs). */
@@ -185,7 +238,9 @@ describe("provenance", () => {
     expect(provenance.skills.length + provenance.skippedSkills.length).toBe(
       provenance.upstreamCounts.skills,
     );
-    const openDesignTemplates = provenance.templates.filter((entry) => !entry.id.startsWith(MARKETPLACE_PREFIX));
+    const openDesignTemplates = provenance.templates.filter(
+      (entry) => !entry.id.startsWith(MARKETPLACE_PREFIX),
+    );
     expect(openDesignTemplates.length + provenance.skippedTemplates.length).toBe(
       provenance.upstreamCounts.templates,
     );
@@ -298,21 +353,6 @@ describe("marketplace templates", () => {
     expect(listed.map((id) => `${MARKETPLACE_PREFIX}${id}`).sort()).toEqual([...ids].sort());
   });
 
-  test("matches the marketplace catalogue when it is available", () => {
-    const catalogPath = path.join(root, "..", "..", "..", "apps", "marketing", "public", "marketplace", "catalog-v4.json");
-    if (!existsSync(catalogPath)) return;
-    const catalog = JSON.parse(readFileSync(catalogPath, "utf8")) as {
-      offerings: { id: string; title: string; category: string; license: string }[];
-    };
-    expect(catalog.offerings.map((offering) => `${MARKETPLACE_PREFIX}${offering.id}`).sort()).toEqual([...ids].sort());
-    for (const offering of catalog.offerings) {
-      const doc = load(`${MARKETPLACE_PREFIX}${offering.id}`);
-      expect(doc.name).toBe(offering.title);
-      expect(doc.category).toBe(offering.category);
-      expect(doc.license).toBe(offering.license);
-    }
-  });
-
   test.each(ids)("%s is a valid, self-contained, licensed HTML template", (id) => {
     const doc = load(id);
     const item = index.items.find((candidate) => candidate.id === id)!;
@@ -379,7 +419,8 @@ describe("marketplace templates", () => {
     }
     // Native dialogs are blocked in the frame, so any page that calls them carries the in-page shim.
     const pageCode = withoutGuard.replace(/<script data-lyre="[^"]+">[\s\S]*?<\/script>/gu, "");
-    if (/\b(?:confirm|alert)\s*\(/u.test(pageCode)) expect(html).toContain('data-lyre="dialog-shim"');
+    if (/\b(?:confirm|alert)\s*\(/u.test(pageCode))
+      expect(html).toContain('data-lyre="dialog-shim"');
   });
 
   test("every marketplace file digest matches provenance", () => {

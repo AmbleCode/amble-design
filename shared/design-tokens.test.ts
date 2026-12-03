@@ -36,8 +36,11 @@ const CSS = `
 
 describe("extractDesignTokens (css)", () => {
   const result = extractDesignTokens(CSS);
-  const byName = <Item extends { name: string; theme?: string }>(list: Item[], name: string, theme?: string) =>
-    list.find((entry) => entry.name === name && entry.theme === theme);
+  const byName = <Item extends { name: string; theme?: string }>(
+    list: Item[],
+    name: string,
+    theme?: string,
+  ) => list.find((entry) => entry.name === name && entry.theme === theme);
 
   test("classifies colours, type, spacing, radii and shadows", () => {
     expect(result.format).toBe("css");
@@ -119,28 +122,42 @@ describe("extractDesignTokens (tailwind)", () => {
       expect.arrayContaining(["white", "brand", "brand-50", "brand-900"]),
     );
     expect(result.colors.find((entry) => entry.name === "brand")?.hex).toBe("#c96442");
-    expect(result.colors.find((entry) => entry.name === "brand-900")?.hex).toMatch(/^#[0-9a-f]{6}$/u);
-    const sans = result.typography.find((entry) => entry.property === "fontFamily" && entry.name === "sans");
+    expect(result.colors.find((entry) => entry.name === "brand-900")?.hex).toMatch(
+      /^#[0-9a-f]{6}$/u,
+    );
+    const sans = result.typography.find(
+      (entry) => entry.property === "fontFamily" && entry.name === "sans",
+    );
     expect(sans?.value).toBe('Inter, system-ui, "Segoe UI"');
-    expect(result.typography.filter((entry) => entry.name === "lg").map((entry) => `${entry.property}=${entry.value}`).sort()).toEqual([
-      "fontSize=1.125rem",
-      "letterSpacing=-0.01em",
-      "lineHeight=1.75rem",
-    ]);
-    expect(result.typography.find((entry) => entry.property === "lineHeight" && entry.name === "sm")?.value).toBe("1.25rem");
+    expect(
+      result.typography
+        .filter((entry) => entry.name === "lg")
+        .map((entry) => `${entry.property}=${entry.value}`)
+        .sort(),
+    ).toEqual(["fontSize=1.125rem", "letterSpacing=-0.01em", "lineHeight=1.75rem"]);
+    expect(
+      result.typography.find((entry) => entry.property === "lineHeight" && entry.name === "sm")
+        ?.value,
+    ).toBe("1.25rem");
     expect(result.radii.map((entry) => entry.value)).toEqual(["0.375rem", "9999"]);
     expect(result.spacing.find((entry) => entry.name === "18")?.value).toBe("4.5rem");
     expect(result.shadows[0].name).toBe("card");
   });
 
   test("warns about computed values instead of guessing", () => {
-    const paths = result.warnings.filter((warning) => warning.code === "tailwind.opaque").map((warning) => warning.path);
-    expect(paths).toEqual(expect.arrayContaining(["theme.colors.gray", "theme.extend.spacing.gutter"]));
+    const paths = result.warnings
+      .filter((warning) => warning.code === "tailwind.opaque")
+      .map((warning) => warning.path);
+    expect(paths).toEqual(
+      expect.arrayContaining(["theme.colors.gray", "theme.extend.spacing.gutter"]),
+    );
     expect(result.colors.find((entry) => entry.name === "gray")).toBeUndefined();
   });
 
   test("reports configs without a theme", () => {
-    expect(extractDesignTokens("module.exports = { content: [] }", "tailwind").warnings[0].code).toBe("tailwind.no-theme");
+    expect(
+      extractDesignTokens("module.exports = { content: [] }", "tailwind").warnings[0].code,
+    ).toBe("tailwind.no-theme");
   });
 });
 
@@ -153,7 +170,11 @@ describe("extractDesignTokens (DTCG)", () => {
       link: { $value: "{color.brand}" },
       broken: { $value: "{color.nope}" },
     },
-    size: { $type: "dimension", radius: { md: { $value: { value: 8, unit: "px" } } }, space: { 4: { $value: "16px" } } },
+    size: {
+      $type: "dimension",
+      radius: { md: { $value: { value: 8, unit: "px" } } },
+      space: { 4: { $value: "16px" } },
+    },
     font: {
       body: { $type: "fontFamily", $value: ["Inter", "sans-serif"] },
       heading: {
@@ -167,7 +188,10 @@ describe("extractDesignTokens (DTCG)", () => {
 
   test("reads typed groups, aliases and composite typography", () => {
     expect(result.format).toBe("dtcg");
-    expect(result.colors.find((entry) => entry.name === "color-link")).toMatchObject({ value: "#c96442", hex: "#c96442" });
+    expect(result.colors.find((entry) => entry.name === "color-link")).toMatchObject({
+      value: "#c96442",
+      hex: "#c96442",
+    });
     expect(result.colors.find((entry) => entry.name === "color-ink")?.hex).toBe("#1a1a1a");
     expect(result.radii[0]).toMatchObject({ name: "size-radius-md", value: "8px" });
     expect(result.spacing[0]).toMatchObject({ name: "size-space-4", value: "16px" });
@@ -178,9 +202,15 @@ describe("extractDesignTokens (DTCG)", () => {
     expect(result.otherCount).toBe(1);
   });
 
-  test("reads the OpenDesign compiled token list", () => {
+  test("reads a compiled token list", () => {
     const list = extractDesignTokens(
-      JSON.stringify({ format: "od-design-tokens/v1", tokens: [{ name: "--bg", value: "#f5f4ed", type: "color" }, { name: "--radius-lg", value: "12px" }] }),
+      JSON.stringify({
+        format: "od-design-tokens/v1",
+        tokens: [
+          { name: "--bg", value: "#f5f4ed", type: "color" },
+          { name: "--radius-lg", value: "12px" },
+        ],
+      }),
     );
     expect(list.colors[0]).toMatchObject({ name: "bg", hex: "#f5f4ed" });
     expect(list.radii[0].name).toBe("radius-lg");
@@ -211,7 +241,9 @@ describe("helpers and limits", () => {
   });
 
   test("bounds input size and token count", () => {
-    expect(() => extractDesignTokens("a".repeat(TOKEN_SOURCE_MAX_CHARS + 1))).toThrow(/LYRE_DESIGN_TOKENS_TOO_LARGE/u);
+    expect(() => extractDesignTokens("a".repeat(TOKEN_SOURCE_MAX_CHARS + 1))).toThrow(
+      /LYRE_DESIGN_TOKENS_TOO_LARGE/u,
+    );
     const many = `:root{${Array.from({ length: 2500 }, (_, index) => `--c-${index}:#${String(100000 + index)};`).join("")}}`;
     const capped = extractDesignTokens(many);
     expect(capped.colors).toHaveLength(2000);

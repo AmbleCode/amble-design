@@ -6,6 +6,10 @@ export function registerVariantActions(
   server: DesignActionServer,
   { service }: DesignActionContext,
 ): void {
-  server.handle(createDesignVariant, (input, context) => createVariant(service, input, context, input));
-  server.handle(adoptDesignVariant, (input, context) => adoptVariant(service, input, context, input));
+  server.handle(createDesignVariant, (input, context) =>
+    createVariant(service, input, context, input),
+  );
+  server.handle(adoptDesignVariant, (input, context) =>
+    adoptVariant(service, input, context, input),
+  );
 }

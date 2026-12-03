@@ -34,11 +34,18 @@ function tokensFormat(input: {
         }
         throw cause;
       }
-      const name = exportFileName(`${artifact.title}-${result.fileName.replace(/\.[^.]+$/u, "")}`, result.fileName.split(".").pop()!);
+      const name = exportFileName(
+        `${artifact.title}-${result.fileName.replace(/\.[^.]+$/u, "")}`,
+        result.fileName.split(".").pop()!,
+      );
       downloadBytes(browser, result.content, result.mediaType, name);
       notify(
         result.warnings.length > 0
-          ? t("tokens.doneWarnings", { name, count: result.count, warnings: result.warnings.length })
+          ? t("tokens.doneWarnings", {
+              name,
+              count: result.count,
+              warnings: result.warnings.length,
+            })
           : t("tokens.done", { name, count: result.count }),
       );
     },
