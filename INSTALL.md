@@ -10,7 +10,7 @@ from the downloaded folder instead.
 2. Verify the archive:
    - Windows: `Get-FileHash .\amble-design-0.1.0.zip -Algorithm SHA256`
    - macOS: `shasum -a 256 amble-design-0.1.0.zip`
-   The value must match the checksum file.
+     The value must match the checksum file.
 3. Extract the archive into a permanent folder on the computer that runs the
    Amble host. Do not install from a temporary or Downloads folder.
 4. In Amble, open **Settings > Plugins** on that computer and review the source.

@@ -55,16 +55,17 @@ export function DiffView({ oldText, newText }: { oldText: string; newText: strin
         <Text style={[styles.buttonText, { color: theme.colors.statusDanger }]}>
           {t("revisions.diff.removed", { count: diff.removed })}
         </Text>
-        {diff.truncated ? (
-          <Text style={styles.notice}>{t("revisions.diff.truncated")}</Text>
-        ) : null}
+        {diff.truncated ? <Text style={styles.notice}>{t("revisions.diff.truncated")}</Text> : null}
       </View>
       <ScrollView accessibilityLabel={t("revisions.diff.label")} style={{ flex: 1 }}>
         <ScrollView horizontal contentContainerStyle={{ minWidth: "100%" }}>
           <View style={{ minWidth: "100%", paddingBottom: 12 }}>
             {shown.map((row, index) =>
               row.gap ? (
-                <Text key={`gap-${index}`} style={[styles.caption, { paddingHorizontal: 12, paddingVertical: 2 }]}>
+                <Text
+                  key={`gap-${index}`}
+                  style={[styles.caption, { paddingHorizontal: 12, paddingVertical: 2 }]}
+                >
                   ⋯
                 </Text>
               ) : (
@@ -76,10 +77,20 @@ export function DiffView({ oldText, newText }: { oldText: string; newText: strin
                     paddingHorizontal: 8,
                   }}
                 >
-                  <Text style={[styles.caption, { width: 38, textAlign: "right", fontFamily: "monospace" }]}>
+                  <Text
+                    style={[
+                      styles.caption,
+                      { width: 38, textAlign: "right", fontFamily: "monospace" },
+                    ]}
+                  >
                     {row.op.oldLine ?? ""}
                   </Text>
-                  <Text style={[styles.caption, { width: 38, textAlign: "right", fontFamily: "monospace" }]}>
+                  <Text
+                    style={[
+                      styles.caption,
+                      { width: 38, textAlign: "right", fontFamily: "monospace" },
+                    ]}
+                  >
                     {row.op.newLine ?? ""}
                   </Text>
                   <Text

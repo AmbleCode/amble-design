@@ -13,7 +13,10 @@ export function exportFileName(title: string, extension: string): string {
 }
 
 /** The size a rendered PNG uses: the stage's device size, or 1280x800 (1280x720 for decks). */
-export function exportViewport(viewport: ViewportId, kind: DesignKind): { width: number; height: number } {
+export function exportViewport(
+  viewport: ViewportId,
+  kind: DesignKind,
+): { width: number; height: number } {
   if (viewport === "tablet") return { width: 820, height: 1180 };
   if (viewport === "mobile") return { width: 390, height: 844 };
   return kind === "deck" ? { width: 1280, height: 720 } : { width: 1280, height: 800 };

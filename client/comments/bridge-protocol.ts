@@ -92,7 +92,8 @@ function finiteNumber(value: unknown, min: number, max: number): number | null {
 
 function parseTarget(message: Record<string, unknown>): CommentTarget | null {
   const { selector, tag, snippet, point, rect } = message;
-  if (typeof selector !== "string" || !selector || selector.length > COMMENT_MAX_SELECTOR) return null;
+  if (typeof selector !== "string" || !selector || selector.length > COMMENT_MAX_SELECTOR)
+    return null;
   if (typeof tag !== "string" || !TAG.test(tag)) return null;
   if (typeof snippet !== "string" || snippet.length > COMMENT_MAX_SNIPPET) return null;
   if (!isRecord(point) || !isRecord(rect)) return null;
@@ -142,7 +143,9 @@ export function parseInbound(data: unknown, nonce: string): InboundMessage | nul
       return target ? { type: "edit-select", target } : null;
     }
     case "edit-gone":
-      return typeof data.selector === "string" && data.selector.length > 0 && data.selector.length <= COMMENT_MAX_SELECTOR
+      return typeof data.selector === "string" &&
+        data.selector.length > 0 &&
+        data.selector.length <= COMMENT_MAX_SELECTOR
         ? { type: "edit-gone", selector: data.selector }
         : null;
     default:

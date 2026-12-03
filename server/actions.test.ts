@@ -63,8 +63,10 @@ describe("RPC aggregators", () => {
     const handlers = new Map<string, (input: unknown, context: unknown) => unknown>();
     registerDesignActions(
       {
-        handle: ((contract: { name: string }, handler: (input: unknown, context: unknown) => unknown) =>
-          handlers.set(contract.name, handler)) as never,
+        handle: ((
+          contract: { name: string },
+          handler: (input: unknown, context: unknown) => unknown,
+        ) => handlers.set(contract.name, handler)) as never,
       },
       {} as DesignService,
     );

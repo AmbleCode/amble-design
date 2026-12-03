@@ -1,4 +1,8 @@
-import { extractDesignTokens, type ExtractedTokens, type TokenEntry } from "../../shared/design-tokens";
+import {
+  extractDesignTokens,
+  type ExtractedTokens,
+  type TokenEntry,
+} from "../../shared/design-tokens";
 
 /**
  * Pure model for the System page: what a design system's file list offers, how its tokens become
@@ -46,15 +50,24 @@ export function parseSystemManifest(content: string | null | undefined): SystemM
   }
   if (typeof value !== "object" || value === null) return null;
   const record = value as Record<string, unknown>;
-  const text = (item: unknown): string | null => (typeof item === "string" && item.trim() ? item.trim() : null);
-  const source = typeof record.source === "object" && record.source !== null ? (record.source as Record<string, unknown>) : {};
-  const preview = typeof record.preview === "object" && record.preview !== null ? (record.preview as Record<string, unknown>) : {};
+  const text = (item: unknown): string | null =>
+    typeof item === "string" && item.trim() ? item.trim() : null;
+  const source =
+    typeof record.source === "object" && record.source !== null
+      ? (record.source as Record<string, unknown>)
+      : {};
+  const preview =
+    typeof record.preview === "object" && record.preview !== null
+      ? (record.preview as Record<string, unknown>)
+      : {};
   const pages = Array.isArray(preview.pages)
     ? preview.pages.flatMap((page) => {
         if (typeof page !== "object" || page === null) return [];
         const item = page as Record<string, unknown>;
         const path = text(item.path);
-        return path ? [{ path, title: text(item.title) ?? titleCase(path.split("/").pop() ?? path) }] : [];
+        return path
+          ? [{ path, title: text(item.title) ?? titleCase(path.split("/").pop() ?? path) }]
+          : [];
       })
     : [];
   return {
@@ -86,9 +99,16 @@ export function indexSystemFiles(
   });
   locales.sort((left, right) => left.code.localeCompare(right.code));
   return {
-    previewPages: previewPaths.map((path) => ({ path, label: titles.get(path) ?? titleCase(path.split("/").pop() ?? path) })),
+    previewPages: previewPaths.map((path) => ({
+      path,
+      label: titles.get(path) ?? titleCase(path.split("/").pop() ?? path),
+    })),
     kits: {
-      light: has.has("system/kit.html") ? "system/kit.html" : has.has("components.html") ? "components.html" : null,
+      light: has.has("system/kit.html")
+        ? "system/kit.html"
+        : has.has("components.html")
+          ? "components.html"
+          : null,
       dark: has.has("system/kit.dark.html") ? "system/kit.dark.html" : null,
     },
     samples: files
@@ -103,13 +123,23 @@ export function indexSystemFiles(
 }
 
 /** Tokens from tokens.css, falling back to design-tokens.json. Null when neither yields a token. */
-export function systemTokens(css: string | null | undefined, json: string | null | undefined): ExtractedTokens | null {
-  const attempt = (source: string | null | undefined, format: "css" | "dtcg"): ExtractedTokens | null => {
+export function systemTokens(
+  css: string | null | undefined,
+  json: string | null | undefined,
+): ExtractedTokens | null {
+  const attempt = (
+    source: string | null | undefined,
+    format: "css" | "dtcg",
+  ): ExtractedTokens | null => {
     if (!source) return null;
     try {
       const result = extractDesignTokens(source, format);
       const count =
-        result.colors.length + result.typography.length + result.spacing.length + result.radii.length + result.shadows.length;
+        result.colors.length +
+        result.typography.length +
+        result.spacing.length +
+        result.radii.length +
+        result.shadows.length;
       return count > 0 ? result : null;
     } catch {
       return null;
@@ -132,10 +162,13 @@ export function entriesForTheme(entries: readonly TokenEntry[], mode: ThemeMode)
   const base = entries.filter((entry) => entry.theme === undefined);
   if (mode === "light") return base;
   const dark = new Map(
-    entries.filter((entry) => entry.theme !== undefined && DARK_THEME.test(entry.theme)).map((entry) => [entry.name, entry]),
+    entries
+      .filter((entry) => entry.theme !== undefined && DARK_THEME.test(entry.theme))
+      .map((entry) => [entry.name, entry]),
   );
   const merged = base.map((entry) => dark.get(entry.name) ?? entry);
-  for (const [name, entry] of dark) if (!base.some((item) => item.name === name)) merged.push(entry);
+  for (const [name, entry] of dark)
+    if (!base.some((item) => item.name === name)) merged.push(entry);
   return merged;
 }
 
@@ -162,14 +195,17 @@ export function filterSystems<Item extends { id: string; name: string; summary: 
 ): Item[] {
   const needle = query.trim().toLowerCase();
   if (!needle) return [...systems];
-  return systems.filter((system) => `${system.id} ${system.name} ${system.summary}`.toLowerCase().includes(needle));
+  return systems.filter((system) =>
+    `${system.id} ${system.name} ${system.summary}`.toLowerCase().includes(needle),
+  );
 }
 
 /** "Deutsch", "Español". Falls back to the upper-case code where Intl cannot name it. */
 export function localeName(code: string): string {
   try {
     const name = new Intl.DisplayNames([code], { type: "language" }).of(code);
-    if (name && name.toLowerCase() !== code.toLowerCase()) return name.charAt(0).toLocaleUpperCase(code) + name.slice(1);
+    if (name && name.toLowerCase() !== code.toLowerCase())
+      return name.charAt(0).toLocaleUpperCase(code) + name.slice(1);
   } catch {
     // Unsupported code: use the fallback.
   }

@@ -4,11 +4,14 @@ export const EN_STREAM_C: Readonly<Record<string, string>> = {
   "revisions.title": "Revisions",
   "revisions.loading": "Loading revisions…",
   "revisions.listFailed": "The revisions could not be read.",
-  "revisions.readFailed": "That revision could not be read. It may have been removed to stay within the retained limit.",
+  "revisions.readFailed":
+    "That revision could not be read. It may have been removed to stay within the retained limit.",
   "revisions.summary.one": "1 revision stored. Up to {retained} are kept.",
   "revisions.summary": "{count} revisions stored. Up to {retained} are kept.",
-  "revisions.restoreNote": "Restoring copies an older revision forward as a new one. Nothing is deleted and Undo steps back over it.",
-  "revisions.previewWebOnly": "Previews of earlier revisions need the web version. Diffs and Restore work here.",
+  "revisions.restoreNote":
+    "Restoring copies an older revision forward as a new one. Nothing is deleted and Undo steps back over it.",
+  "revisions.previewWebOnly":
+    "Previews of earlier revisions need the web version. Diffs and Restore work here.",
   "revisions.unsaved": "You have unsaved source edits. Restoring replaces them.",
   "revisions.row": "Revision {revision}",
   "revisions.current": "Current",

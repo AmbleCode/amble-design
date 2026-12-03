@@ -138,11 +138,15 @@ function toCss(entries: readonly Flat[]): string {
   const blocks: string[] = [];
   const base = themes.get(undefined) ?? [];
   if (base.length > 0) {
-    blocks.push(`:root {\n${base.map((entry) => `  --${entry.name}: ${valueOf(entry)};`).join("\n")}\n}`);
+    blocks.push(
+      `:root {\n${base.map((entry) => `  --${entry.name}: ${valueOf(entry)};`).join("\n")}\n}`,
+    );
   }
   for (const [theme, list] of themes) {
     if (theme === undefined) continue;
-    blocks.push(themeBlock(theme, list.map((entry) => `--${entry.name}: ${valueOf(entry)};`).join("\n")));
+    blocks.push(
+      themeBlock(theme, list.map((entry) => `--${entry.name}: ${valueOf(entry)};`).join("\n")),
+    );
   }
   return `${blocks.join("\n\n")}\n`;
 }
@@ -184,7 +188,12 @@ function toTailwind(entries: readonly Flat[]): string {
   }
   for (const [theme, list] of themes) {
     if (theme === undefined) continue;
-    blocks.push(themeBlock(theme, list.map((entry) => `--${tailwindName(entry)}: ${valueOf(entry)};`).join("\n")));
+    blocks.push(
+      themeBlock(
+        theme,
+        list.map((entry) => `--${tailwindName(entry)}: ${valueOf(entry)};`).join("\n"),
+      ),
+    );
   }
   return `${blocks.join("\n\n")}\n`;
 }
@@ -239,7 +248,9 @@ function toDtcg(entries: readonly Flat[]): string {
       root[entry.group] ??= {};
       const existing = root[entry.group]![entry.name] ?? { ...token(entry), $extensions: {} };
       const extensions = ((existing.$extensions as Record<string, any> | undefined) ??= {});
-      const own = (extensions["dev.lyre.design"] ??= { themes: {} }) as { themes: Record<string, unknown> };
+      const own = (extensions["dev.lyre.design"] ??= { themes: {} }) as {
+        themes: Record<string, unknown>;
+      };
       own.themes[theme] = dtcgValue(entry);
       root[entry.group]![entry.name] = existing;
     }
@@ -257,7 +268,9 @@ const FILES: Record<TokenExportFormat, { fileName: string; mediaType: string }> 
 export function exportTokens(tokens: ExtractedTokens, format: TokenExportFormat): TokenExport {
   const { entries, skipped } = usable(tokens);
   if (entries.length === 0) {
-    throw new Error(`${TOKEN_EXPORT_NO_TOKENS}: There are no colour, type, spacing, radius or shadow tokens to export.`);
+    throw new Error(
+      `${TOKEN_EXPORT_NO_TOKENS}: There are no colour, type, spacing, radius or shadow tokens to export.`,
+    );
   }
   const warnings = [...tokens.warnings];
   if (skipped > 0) {
@@ -267,9 +280,17 @@ export function exportTokens(tokens: ExtractedTokens, format: TokenExportFormat)
     });
   }
   if (tokens.truncated) {
-    warnings.push({ code: "export.truncated", message: "The source had more tokens than the limit; the export is partial." });
+    warnings.push({
+      code: "export.truncated",
+      message: "The source had more tokens than the limit; the export is partial.",
+    });
   }
-  const content = format === "css" ? toCss(entries) : format === "tailwind" ? toTailwind(entries) : toDtcg(entries);
+  const content =
+    format === "css"
+      ? toCss(entries)
+      : format === "tailwind"
+        ? toTailwind(entries)
+        : toDtcg(entries);
   return {
     format,
     ...FILES[format],

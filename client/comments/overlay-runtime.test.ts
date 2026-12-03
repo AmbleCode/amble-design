@@ -42,7 +42,10 @@ function boot(options: { readyState?: string } = {}) {
   };
   const document: any = {
     readyState: options.readyState ?? "complete",
-    currentScript: { getAttribute: () => NONCE, parentNode: { removeChild: (node: unknown) => removed.push(node) } },
+    currentScript: {
+      getAttribute: () => NONCE,
+      parentNode: { removeChild: (node: unknown) => removed.push(node) },
+    },
     documentElement,
     body,
     head: null,

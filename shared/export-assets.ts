@@ -120,10 +120,13 @@ export function extractInlineAssets(html: string): ExtractedAssets {
       return path ? `${prefix}${quote}${path}${quote}` : whole;
     },
   );
-  const rewritten = withAttributes.replace(CSS_DATA_URI, (whole: string, _quote: string, uri: string) => {
-    const path = pathFor(uri);
-    return path ? `url("${path}")` : whole;
-  });
+  const rewritten = withAttributes.replace(
+    CSS_DATA_URI,
+    (whole: string, _quote: string, uri: string) => {
+      const path = pathFor(uri);
+      return path ? `url("${path}")` : whole;
+    },
+  );
   return { html: rewritten, assets, skipped };
 }
 

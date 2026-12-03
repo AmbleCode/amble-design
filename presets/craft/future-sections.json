@@ -1,1 +1,25 @@
-{"schema":"amble-design-preset/1","id":"future-sections","kind":"craft","name":"Future Craft Sections","summary":"These slugs are intentionally referenced by skills before their matching `craft/<slug>.md` sections ship. `pnpm lint:craft` treats them as planned forward references while still failing on unlisted typos.","license":"Apache-2.0","category":"Craft","fileCount":1,"entry":"FUTURE_SECTIONS.md","creatable":false,"source":{"repository":"https://github.com/nexu-io/open-design","commit":"12d970eacc8971150e3c76470d2a9afe16dc2ed1","path":"craft/FUTURE_SECTIONS.md"},"modification":"None. File contents are the upstream text with CRLF normalised to LF, stored as JSON strings; binary files and oversize files are omitted.","files":[{"path":"FUTURE_SECTIONS.md","mediaType":"text/markdown","content":"# Future Craft Sections\n\nThese slugs are intentionally referenced by skills before their matching\n`craft/<slug>.md` sections ship. `pnpm lint:craft` treats them as planned\nforward references while still failing on unlisted typos.\n\n- motion-discipline\n- pixel-discipline\n- typographic-rhythm\n"}]}
+{
+  "schema": "amble-design-preset/1",
+  "id": "future-sections",
+  "kind": "craft",
+  "name": "Future Craft Sections",
+  "summary": "These slugs are intentionally referenced by skills before their matching `craft/<slug>.md` sections ship. `pnpm lint:craft` treats them as planned forward references while still failing on unlisted typos.",
+  "license": "Apache-2.0",
+  "category": "Craft",
+  "fileCount": 1,
+  "entry": "FUTURE_SECTIONS.md",
+  "creatable": false,
+  "source": {
+    "repository": "https://github.com/nexu-io/open-design",
+    "commit": "12d970eacc8971150e3c76470d2a9afe16dc2ed1",
+    "path": "craft/FUTURE_SECTIONS.md"
+  },
+  "modification": "None. File contents are the upstream text with CRLF normalised to LF, stored as JSON strings; binary files and oversize files are omitted.",
+  "files": [
+    {
+      "path": "FUTURE_SECTIONS.md",
+      "mediaType": "text/markdown",
+      "content": "# Future Craft Sections\n\nThese slugs are intentionally referenced by skills before their matching\n`craft/<slug>.md` sections ship. `pnpm lint:craft` treats them as planned\nforward references while still failing on unlisted typos.\n\n- motion-discipline\n- pixel-discipline\n- typographic-rhythm\n"
+    }
+  ]
+}

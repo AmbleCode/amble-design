@@ -19,10 +19,21 @@ describe("checkAccessibility", () => {
   });
 
   test("finds missing names, labels, language and zoom blocking", () => {
-    const found = codes(`<html><head><meta name="viewport" content="width=device-width, user-scalable=no"></head><body>
+    const found =
+      codes(`<html><head><meta name="viewport" content="width=device-width, user-scalable=no"></head><body>
       <h1>A</h1><h3>C</h3><img src="a.png"><a href="/"></a><button></button><input type="text">
       <h2 id="x">x</h2><p id="x">dup</p></body></html>`);
-    for (const code of ["html-lang", "document-title", "meta-viewport", "heading-order", "image-alt", "link-name", "button-name", "form-label", "duplicate-id"]) {
+    for (const code of [
+      "html-lang",
+      "document-title",
+      "meta-viewport",
+      "heading-order",
+      "image-alt",
+      "link-name",
+      "button-name",
+      "form-label",
+      "duplicate-id",
+    ]) {
       expect(found).toContain(code);
     }
   });
@@ -47,7 +58,10 @@ describe("checkAccessibility", () => {
       <p style="color:#000000;background:#ffffff">fine</p></main></body></html>`;
     const report = checkAccessibility(html);
     const contrast = report.findings.filter((item) => item.code === "color-contrast");
-    expect(contrast.map((item) => item.path)).toEqual(["html > body > main > p:nth-of-type(1)", "html > body > main > div > span"]);
+    expect(contrast.map((item) => item.path)).toEqual([
+      "html > body > main > p:nth-of-type(1)",
+      "html > body > main > div > span",
+    ]);
     expect(contrast[0].message).toContain("4.5:1");
     expect(report.summary.contrastChecked).toBe(4);
   });

@@ -88,7 +88,12 @@ export function DesignCard({
 
   if (hero) {
     // A floating shadow on this inner row draws as a square box over the card; dim it instead.
-    const heroRow = ({ hovered }: { pressed: boolean; hovered?: boolean }): StyleProp<ViewStyle> => [
+    const heroRow = ({
+      hovered,
+    }: {
+      pressed: boolean;
+      hovered?: boolean;
+    }): StyleProp<ViewStyle> => [
       { flexDirection: "row", alignItems: "stretch", gap: SPACE.lg },
       platform === "web" && hovered ? { opacity: 0.88 } : null,
     ];
@@ -104,7 +109,14 @@ export function DesignCard({
           onPress={open}
           style={heroRow}
         >
-          <View style={{ width: thumbWidth, flexShrink: 0, borderRadius: RADIUS.md, overflow: "hidden" }}>
+          <View
+            style={{
+              width: thumbWidth,
+              flexShrink: 0,
+              borderRadius: RADIUS.md,
+              overflow: "hidden",
+            }}
+          >
             <Thumbnail
               artifact={artifact}
               width={thumbWidth}
@@ -137,7 +149,12 @@ export function DesignCard({
   }
 
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={open} style={lift({ width })}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={open}
+      style={lift({ width })}
+    >
       <View style={styles.card}>
         <View style={{ padding: SPACE.sm, gap: SPACE.sm }}>
           <View style={{ borderRadius: RADIUS.md, overflow: "hidden" }}>

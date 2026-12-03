@@ -149,7 +149,7 @@ function useOnScreen(node: unknown, platform: string): boolean | null {
 }
 
 /**
- * A design's thumbnail. Reads the stored document (shared with the open-design cache and kept per
+ * A design's thumbnail. Reads the stored document (shared with the design cache and kept per
  * revision) through a bounded queue that serves on-screen cards first. Shows a skeleton with the
  * title and kind while it loads, and a retry when reading fails or the client cannot render
  * frames.
@@ -221,7 +221,8 @@ export function Thumbnail({
   const html = query.data?.html;
   const showFrame = web && Boolean(html) && width > 0;
   const failed = web && !html && query.isError && !queued && !query.isFetching;
-  const loading = enabled && web && !showFrame && !failed && (query.data === undefined || width === 0);
+  const loading =
+    enabled && web && !showFrame && !failed && (query.data === undefined || width === 0);
   const state = failed ? "error" : loading ? "loading" : "idle";
 
   return (

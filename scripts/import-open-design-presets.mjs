@@ -1,4 +1,4 @@
-// Regenerates the bundled presets under presets/ from pinned upstream checkouts.
+// Regenerates the bundled presets under presets/ from source checkouts.
 //
 //   node scripts/import-open-design-presets.mjs --source <open-design checkout> \
 //        [--codesign <open-codesign checkout>] [--allow-drift]

@@ -1,7 +1,7 @@
 /** Geometry shared by every studio surface. Colours always come from the host PluginTheme. */
-// Scales follow Open CoDesign's tokens.css (--radius-*, --space-*, --text-*, --size-control-*),
-// adapted from MIT-licensed upstream; colours come from the host theme, not from upstream.
-// OpenDesign's scale is tighter (4/8/12/16); Amble keeps 6 for controls, then follows it.
+// Radius, space, text and control-size scales. Portions Copyright (c) 2026 OpenCoworkAI
+// Contributors (MIT; see ../../LICENSE-open-codesign). Colours come from the host theme.
+// Amble keeps 6 for controls, then follows a tighter 4/8/12/16 scale.
 export const RADIUS = { sm: 6, md: 8, lg: 12, xl: 16, pill: 999 } as const;
 export const SPACE = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
 export const FONT = {
@@ -32,7 +32,7 @@ export const ELEVATION = {
     shadowOffset: { width: 0, height: 0 },
     elevation: 0,
   },
-  /** A resting card or raised segment: OpenDesign's --shadow-sm. */
+  /** A resting card or raised segment: the small shadow. */
   raised: {
     shadowColor: "#000",
     shadowOpacity: 0.06,
@@ -40,7 +40,7 @@ export const ELEVATION = {
     shadowOffset: { width: 0, height: 1 },
     elevation: 1,
   },
-  /** Menus, the toolbar pill and toasts: a wide, soft shadow like OpenDesign's --shadow-md. */
+  /** Menus, the toolbar pill and toasts: a wide, soft shadow. */
   float: {
     shadowColor: "#000",
     shadowOpacity: 0.1,

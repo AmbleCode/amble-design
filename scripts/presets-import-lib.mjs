@@ -30,7 +30,7 @@ export const TEMPLATE_TEXT_CAP_BYTES = 150 * 1024;
 export const MAX_FILE_CHARS = 300_000;
 export const BINARY = /\.(png|jpe?g|gif|webp|avif|ico|mp4|webm|mp3|wav|woff2?|ttf|otf|zip|pdf)$/iu;
 
-/** Skills OpenDesign wrote itself and that Amble has shipped since 0.1. Ids must stay stable. */
+/** First-party source skills that Amble has shipped since 0.1. Ids must stay stable. */
 export const OWN_SKILLS = ["design-review", "design-brief", "creative-director", "design-md"];
 
 /**
@@ -210,7 +210,9 @@ function summaryOf(preset) {
 function firstParagraph(markdown) {
   const body = markdown.replace(/^---[\s\S]*?\n---\n?/u, "");
   const blocks = body.split(/\n\s*\n/u).map((block) => block.trim());
-  const paragraph = blocks.find((block) => block && !block.startsWith("#") && !block.startsWith("```"));
+  const paragraph = blocks.find(
+    (block) => block && !block.startsWith("#") && !block.startsWith("```"),
+  );
   return (paragraph ?? "").replace(/\s+/gu, " ").slice(0, 400);
 }
 
@@ -233,7 +235,8 @@ async function importSystems(source) {
     const paths = await walk(dir);
     const read = await readPreset(dir, paths);
     const origin = manifest.source?.origin ?? "";
-    const thirdParty = /\(([^)]*\bMIT\b[^)]*)\)/u.test(origin) || /^https:\/\/github\.com\//u.test(origin);
+    const thirdParty =
+      /\(([^)]*\bMIT\b[^)]*)\)/u.test(origin) || /^https:\/\/github\.com\//u.test(origin);
     const design = read.files.find((file) => file.path === "DESIGN.md")?.content ?? "";
     const preset = {
       id,
@@ -241,7 +244,8 @@ async function importSystems(source) {
       name: manifest.name ?? headingOf(design, id),
       summary: manifest.description ?? "",
       license: thirdParty ? "MIT" : "Apache-2.0",
-      category: manifest.category ?? /^>\s*Category:\s*(.+)$/mu.exec(design)?.[1]?.trim() ?? "Other",
+      category:
+        manifest.category ?? /^>\s*Category:\s*(.+)$/mu.exec(design)?.[1]?.trim() ?? "Other",
       fileCount: read.files.length,
       entry: paths.includes("system/kit.html") ? "system/kit.html" : "DESIGN.md",
       creatable: false,
@@ -382,7 +386,9 @@ async function importTemplates(source) {
     const skillFile = read.files.find((file) => file.path === "SKILL.md");
     const meta = skillFile ? frontmatter(skillFile.content) : { top: {}, od: {} };
     const licenseFile = read.files.find((file) => file.path === "LICENSE");
-    const copyright = licenseFile ? (/Copyright[^\n]*/iu.exec(licenseFile.content)?.[0] ?? null) : null;
+    const copyright = licenseFile
+      ? (/Copyright[^\n]*/iu.exec(licenseFile.content)?.[0] ?? null)
+      : null;
     let entryPath = null;
     if (paths.includes("example.html")) entryPath = "example.html";
     else if (paths.includes("assets/template.html")) entryPath = "assets/template.html";
@@ -452,12 +458,18 @@ function sha256(text) {
 /** Throw when the checkout's catalogue differs from the pinned commit. */
 export function assertPinned(checkout, commit, paths) {
   try {
-    execFileSync("git", ["-C", checkout, "cat-file", "-e", `${commit}^{commit}`], { stdio: "ignore" });
+    execFileSync("git", ["-C", checkout, "cat-file", "-e", `${commit}^{commit}`], {
+      stdio: "ignore",
+    });
   } catch {
-    throw new Error(`${checkout} does not contain pinned commit ${commit}; pass --allow-drift to skip.`);
+    throw new Error(
+      `${checkout} does not contain pinned commit ${commit}; pass --allow-drift to skip.`,
+    );
   }
   try {
-    execFileSync("git", ["-C", checkout, "diff", "--quiet", commit, "--", ...paths], { stdio: "ignore" });
+    execFileSync("git", ["-C", checkout, "diff", "--quiet", commit, "--", ...paths], {
+      stdio: "ignore",
+    });
   } catch {
     throw new Error(`${checkout} differs from pinned commit ${commit} in ${paths.join(", ")}.`);
   }
@@ -467,11 +479,26 @@ export function assertPinned(checkout, commit, paths) {
  * Build every preset in memory, then write presets/ under `out`. Deterministic: same trees in,
  * same bytes out. `codesign` is optional (scaffolds are skipped without it).
  */
-export async function runImport({ source, codesign = null, out, licenseOut = null, verifyPins = false }) {
+export async function runImport({
+  source,
+  codesign = null,
+  out,
+  licenseOut = null,
+  verifyPins = false,
+}) {
   if (verifyPins) {
-    assertPinned(source, OPEN_DESIGN.commit, ["design-systems", "design-templates", "skills", "craft", "LICENSE"]);
+    assertPinned(source, OPEN_DESIGN.commit, [
+      "design-systems",
+      "design-templates",
+      "skills",
+      "craft",
+      "LICENSE",
+    ]);
     if (codesign) {
-      assertPinned(codesign, OPEN_CODESIGN.commit, ["apps/desktop/resources/templates/scaffolds", "LICENSE"]);
+      assertPinned(codesign, OPEN_CODESIGN.commit, [
+        "apps/desktop/resources/templates/scaffolds",
+        "LICENSE",
+      ]);
     }
   }
   const systems = await importSystems(source);
@@ -507,7 +534,10 @@ export async function runImport({ source, codesign = null, out, licenseOut = nul
       });
       const text = `${body}\n`;
       await writeFile(path.join(out, kind, `${preset.id}.json`), text, "utf8");
-      digest.set(`${kind}/${preset.id}`, { sha256: sha256(text), bytes: Buffer.byteLength(text, "utf8") });
+      digest.set(`${kind}/${preset.id}`, {
+        sha256: sha256(text),
+        bytes: Buffer.byteLength(text, "utf8"),
+      });
       items.push({ ...summaryOf(preset), bytes: Buffer.byteLength(text, "utf8") });
     }
   }
@@ -537,7 +567,11 @@ export async function runImport({ source, codesign = null, out, licenseOut = nul
     skippedTemplates: templates.skipped,
     note: "Text files are copied from the pinned upstream commit with CRLF normalised to LF. Binary assets, oversize files and skipped presets are omitted. The wrapper JSON, importer and Amble code around the content are original Amble work.",
     sources: [
-      { ...OPEN_DESIGN, importedAt: IMPORTED_AT, catalogue: ["design-systems", "skills", "design-templates", "craft"] },
+      {
+        ...OPEN_DESIGN,
+        importedAt: IMPORTED_AT,
+        catalogue: ["design-systems", "skills", "design-templates", "craft"],
+      },
       {
         ...OPEN_CODESIGN,
         importedAt: IMPORTED_AT,
@@ -570,11 +604,16 @@ export async function runImport({ source, codesign = null, out, licenseOut = nul
     notImported: [
       {
         path: "open-codesign apps/desktop/resources/templates/{skills,brand-refs,design-skills}",
-        reason: "method skills, brand references and JSX snippets are outside the scaffold and device-frame scope",
+        reason:
+          "method skills, brand references and JSX snippets are outside the scaffold and device-frame scope",
       },
     ],
   };
-  await writeFile(path.join(out, "provenance.json"), `${JSON.stringify(provenance, null, 1)}\n`, "utf8");
+  await writeFile(
+    path.join(out, "provenance.json"),
+    `${JSON.stringify(provenance, null, 1)}\n`,
+    "utf8",
+  );
   if (licenseOut) {
     await copyFile(path.join(source, "LICENSE"), licenseOut);
   }

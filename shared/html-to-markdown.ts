@@ -105,7 +105,30 @@ const BLOCK = new Set([
   "table",
   "ul",
 ]);
-const INLINE_WRAPPERS = new Set(["a", "span", "label", "button", "strong", "b", "em", "i", "u", "small", "mark", "sub", "sup", "del", "s", "strike", "code", "abbr", "cite", "q", "time", "font"]);
+const INLINE_WRAPPERS = new Set([
+  "a",
+  "span",
+  "label",
+  "button",
+  "strong",
+  "b",
+  "em",
+  "i",
+  "u",
+  "small",
+  "mark",
+  "sub",
+  "sup",
+  "del",
+  "s",
+  "strike",
+  "code",
+  "abbr",
+  "cite",
+  "q",
+  "time",
+  "font",
+]);
 const CLOSES_PARAGRAPH = new Set([
   "address",
   "article",
@@ -170,8 +193,17 @@ const NAMED_ENTITIES: Readonly<Record<string, string>> = {
 function decodeEntities(text: string): string {
   return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]*);/giu, (whole, body: string) => {
     if (body[0] === "#") {
-      const code = body[1].toLowerCase() === "x" ? Number.parseInt(body.slice(2), 16) : Number.parseInt(body.slice(1), 10);
-      if (!Number.isFinite(code) || code <= 0 || code > 0x10ffff || (code >= 0xd800 && code < 0xe000)) return "";
+      const code =
+        body[1].toLowerCase() === "x"
+          ? Number.parseInt(body.slice(2), 16)
+          : Number.parseInt(body.slice(1), 10);
+      if (
+        !Number.isFinite(code) ||
+        code <= 0 ||
+        code > 0x10ffff ||
+        (code >= 0xd800 && code < 0xe000)
+      )
+        return "";
       return String.fromCodePoint(code);
     }
     return NAMED_ENTITIES[body.toLowerCase()] ?? whole;
@@ -223,7 +255,9 @@ function parseHtml(html: string): ElementNode {
       continue;
     }
     const closing = html[open + 1] === "/";
-    const nameMatch = /^[a-zA-Z][a-zA-Z0-9:-]*/u.exec(html.slice(open + (closing ? 2 : 1), open + 40));
+    const nameMatch = /^[a-zA-Z][a-zA-Z0-9:-]*/u.exec(
+      html.slice(open + (closing ? 2 : 1), open + 40),
+    );
     if (!nameMatch) {
       append({ type: "text", text: "<" });
       position = open + 1;
@@ -254,20 +288,46 @@ function parseHtml(html: string): ElementNode {
       continue;
     }
 
-    if (tag === "li") closeUntil((name) => name === "li", (name) => name === "ul" || name === "ol");
-    else if (tag === "tr") closeUntil((name) => name === "tr", (name) => name === "table");
-    else if (tag === "td" || tag === "th") closeUntil((name) => name === "td" || name === "th", (name) => name === "tr" || name === "table");
-    else if (tag === "dt" || tag === "dd") closeUntil((name) => name === "dt" || name === "dd", (name) => name === "dl");
-    else if (tag === "thead" || tag === "tbody" || tag === "tfoot") closeUntil((name) => name === "thead" || name === "tbody" || name === "tfoot", (name) => name === "table");
+    if (tag === "li")
+      closeUntil(
+        (name) => name === "li",
+        (name) => name === "ul" || name === "ol",
+      );
+    else if (tag === "tr")
+      closeUntil(
+        (name) => name === "tr",
+        (name) => name === "table",
+      );
+    else if (tag === "td" || tag === "th")
+      closeUntil(
+        (name) => name === "td" || name === "th",
+        (name) => name === "tr" || name === "table",
+      );
+    else if (tag === "dt" || tag === "dd")
+      closeUntil(
+        (name) => name === "dt" || name === "dd",
+        (name) => name === "dl",
+      );
+    else if (tag === "thead" || tag === "tbody" || tag === "tfoot")
+      closeUntil(
+        (name) => name === "thead" || name === "tbody" || name === "tfoot",
+        (name) => name === "table",
+      );
     if (CLOSES_PARAGRAPH.has(tag) && top().tag === "p") stack.pop();
 
     const selfClosing = /\/\s*$/u.test(attributeSource);
-    const element: ElementNode = { type: "el", tag, attrs: parseAttributes(attributeSource), children: [] };
+    const element: ElementNode = {
+      type: "el",
+      tag,
+      attrs: parseAttributes(attributeSource),
+      children: [],
+    };
     append(element);
     if (RAW_TEXT.has(tag) && !selfClosing) {
       const end = html.toLowerCase().indexOf(`</${tag}`, position);
       const stop = end < 0 ? length : end;
-      if (tag === "title" || tag === "textarea") element.children.push({ type: "text", text: html.slice(position, stop) });
+      if (tag === "title" || tag === "textarea")
+        element.children.push({ type: "text", text: html.slice(position, stop) });
       const close = end < 0 ? -1 : html.indexOf(">", end);
       position = close < 0 ? length : close + 1;
       continue;
@@ -288,7 +348,10 @@ function hasBlockDescendant(element: ElementNode): boolean {
   const cached = blockCache.get(element);
   if (cached !== undefined) return cached;
   const result = element.children.some(
-    (child) => child.type === "el" && !SKIPPED.has(child.tag) && (BLOCK.has(child.tag) || hasBlockDescendant(child)),
+    (child) =>
+      child.type === "el" &&
+      !SKIPPED.has(child.tag) &&
+      (BLOCK.has(child.tag) || hasBlockDescendant(child)),
   );
   blockCache.set(element, result);
   return result;
@@ -308,8 +371,10 @@ function escapeText(text: string): string {
 }
 
 function escapeLineStart(line: string): string {
-  return line.replace(/^(\s*)([#>+-]|\d+[.)])(\s|$)/u, (_whole, space: string, marker: string, after: string) =>
-    `${space}${marker.length > 1 && /\d/u.test(marker) ? marker.replace(/([.)])$/u, "\\$1") : `\\${marker}`}${after}`,
+  return line.replace(
+    /^(\s*)([#>+-]|\d+[.)])(\s|$)/u,
+    (_whole, space: string, marker: string, after: string) =>
+      `${space}${marker.length > 1 && /\d/u.test(marker) ? marker.replace(/([.)])$/u, "\\$1") : `\\${marker}`}${after}`,
   );
 }
 
@@ -323,7 +388,13 @@ const HARD_BREAK = "\u0000";
 
 function textOf(nodes: readonly Node[]): string {
   return nodes
-    .map((node) => (node.type === "text" ? decodeEntities(node.text) : SKIPPED.has(node.tag) ? "" : textOf(node.children)))
+    .map((node) =>
+      node.type === "text"
+        ? decodeEntities(node.text)
+        : SKIPPED.has(node.tag)
+          ? ""
+          : textOf(node.children),
+    )
     .join("");
 }
 
@@ -349,8 +420,10 @@ function renderInline(nodes: readonly Node[]): string {
       case "img": {
         const alt = (node.attrs.alt ?? "").trim();
         const source = node.attrs.src ?? "";
-        if (!source || /^data:/iu.test(source)) output += alt ? `*[image: ${escapeText(alt)}]*` : "";
-        else output += `![${escapeText(alt)}](${source.replace(/\s/gu, "%20").replace(/\)/gu, "%29")})`;
+        if (!source || /^data:/iu.test(source))
+          output += alt ? `*[image: ${escapeText(alt)}]*` : "";
+        else
+          output += `![${escapeText(alt)}](${source.replace(/\s/gu, "%20").replace(/\)/gu, "%29")})`;
         break;
       }
       case "a": {
@@ -397,11 +470,7 @@ function finishInline(text: string): string {
 }
 
 function paragraph(nodes: readonly Node[]): string {
-  return finishInline(renderInline(nodes))
-    .split("\n")
-    .map(escapeLineStart)
-    .join("\n")
-    .trim();
+  return finishInline(renderInline(nodes)).split("\n").map(escapeLineStart).join("\n").trim();
 }
 
 interface Context {
@@ -485,22 +554,39 @@ function renderTable(element: ElementNode): string {
   const rows = tableRows(element)
     .map((row) =>
       row.children
-        .filter((cell): cell is ElementNode => cell.type === "el" && (cell.tag === "td" || cell.tag === "th"))
-        .map((cell) => finishInline(renderInline(cell.children)).replace(/\n+/gu, " ").replace(/\|/gu, "\\|").trim()),
+        .filter(
+          (cell): cell is ElementNode =>
+            cell.type === "el" && (cell.tag === "td" || cell.tag === "th"),
+        )
+        .map((cell) =>
+          finishInline(renderInline(cell.children))
+            .replace(/\n+/gu, " ")
+            .replace(/\|/gu, "\\|")
+            .trim(),
+        ),
     )
     .filter((cells) => cells.length > 0);
   if (rows.length === 0) return "";
   const columns = Math.max(...rows.map((row) => row.length));
-  const pad = (row: string[]) => [...row, ...Array.from({ length: columns - row.length }, () => "")];
+  const pad = (row: string[]) => [
+    ...row,
+    ...Array.from({ length: columns - row.length }, () => ""),
+  ];
   const line = (row: string[]) => `| ${pad(row).join(" | ")} |`;
   const [header, ...body] = rows;
-  return [line(header), `| ${Array.from({ length: columns }, () => "---").join(" | ")} |`, ...body.map(line)].join("\n");
+  return [
+    line(header),
+    `| ${Array.from({ length: columns }, () => "---").join(" | ")} |`,
+    ...body.map(line),
+  ].join("\n");
 }
 
 function renderBlockElement(element: ElementNode, context: Context): string[] {
   const { tag } = element;
   if (/^h[1-6]$/u.test(tag)) {
-    const text = finishInline(renderInline(element.children)).replace(/\s*\n\s*/gu, " ").trim();
+    const text = finishInline(renderInline(element.children))
+      .replace(/\s*\n\s*/gu, " ")
+      .trim();
     return text ? [`${"#".repeat(Number(tag[1]))} ${text}`] : [];
   }
   switch (tag) {
@@ -515,13 +601,25 @@ function renderBlockElement(element: ElementNode, context: Context): string[] {
       return renderBlocks(element.children, context);
     case "blockquote": {
       const inner = renderBlocks(element.children, context).join("\n\n");
-      return inner ? [inner.split("\n").map((line) => (line ? `> ${line}` : ">")).join("\n")] : [];
+      return inner
+        ? [
+            inner
+              .split("\n")
+              .map((line) => (line ? `> ${line}` : ">"))
+              .join("\n"),
+          ]
+        : [];
     }
     case "pre": {
       const code = textOf(element.children).replace(/^\n/u, "").replace(/\s+$/u, "");
       if (!code) return [];
-      const inner = element.children.find((child): child is ElementNode => child.type === "el" && child.tag === "code");
-      const language = /(?:^|\s)(?:language|lang)-([\w+-]+)/u.exec(inner?.attrs.class ?? element.attrs.class ?? "")?.[1] ?? "";
+      const inner = element.children.find(
+        (child): child is ElementNode => child.type === "el" && child.tag === "code",
+      );
+      const language =
+        /(?:^|\s)(?:language|lang)-([\w+-]+)/u.exec(
+          inner?.attrs.class ?? element.attrs.class ?? "",
+        )?.[1] ?? "";
       const fence = code.includes("```") ? "~~~~" : "```";
       return [`${fence}${language}\n${code}\n${fence}`];
     }
@@ -571,7 +669,11 @@ export function htmlToMarkdown(html: string, options: MarkdownOptions = {}): str
   const body = findFirst(root, "body") ?? root;
   const blocks = renderBlocks(body.children, { options, slides: { count: 0 } });
   const title = options.title?.trim();
-  if (title && !blocks.some((block) => /^# /u.test(block))) blocks.unshift(`# ${escapeText(title).replace(/\n/gu, " ")}`);
-  const text = blocks.join("\n\n").replace(/\n{3,}/gu, "\n\n").trim();
+  if (title && !blocks.some((block) => /^# /u.test(block)))
+    blocks.unshift(`# ${escapeText(title).replace(/\n/gu, " ")}`);
+  const text = blocks
+    .join("\n\n")
+    .replace(/\n{3,}/gu, "\n\n")
+    .trim();
   return text ? `${text}\n` : "";
 }

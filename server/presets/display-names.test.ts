@@ -19,7 +19,9 @@ describe("template display names", () => {
 
   test("cover every template whose upstream name is its slug", () => {
     expect(
-      indexed.filter((item) => item.name === item.id && !TEMPLATE_DISPLAY_NAMES[item.id]).map((item) => item.id),
+      indexed
+        .filter((item) => item.name === item.id && !TEMPLATE_DISPLAY_NAMES[item.id])
+        .map((item) => item.id),
     ).toEqual([]);
   });
 
@@ -31,7 +33,10 @@ describe("template display names", () => {
 
   test("the store lists the display name and still finds a template by its old slug", async () => {
     const store = createFilePresetStore({ directory: presetsDirectory });
-    const found = await store.list({ kind: "template", query: "html-ppt-zhangzara-biennale-yellow" });
+    const found = await store.list({
+      kind: "template",
+      query: "html-ppt-zhangzara-biennale-yellow",
+    });
     expect(found.templates.map((item) => [item.id, item.name])).toEqual([
       ["html-ppt-zhangzara-biennale-yellow", "Art Biennale Curation Deck"],
     ]);

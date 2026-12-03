@@ -12,7 +12,7 @@ export function SourceEditor() {
   const title = data.document?.artifact.title ?? "";
   return (
     <View style={[styles.desk, { flex: 1, minHeight: 0, minWidth: 0 }]}>
-      {/* Upstream's Files / file-tab strip: this design is one HTML file. */}
+      {/* The file-tab strip: this design is one HTML file. */}
       <View style={[styles.fileStrip, styles.chrome]}>
         <View style={styles.fileTab}>
           <Text style={styles.fileTabText}>index.html</Text>

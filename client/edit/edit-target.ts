@@ -53,7 +53,11 @@ function finite(value: unknown): number | null {
     : null;
 }
 
-function stringMap(value: unknown, allowed: readonly string[], maxLength: number): Record<string, string> | null {
+function stringMap(
+  value: unknown,
+  allowed: readonly string[],
+  maxLength: number,
+): Record<string, string> | null {
   if (!isRecord(value)) return null;
   const out: Record<string, string> = {};
   for (const key of allowed) {
@@ -68,9 +72,11 @@ function stringMap(value: unknown, allowed: readonly string[], maxLength: number
 /** Validate an `edit-select` message body, or return null. */
 export function parseEditTarget(message: Record<string, unknown>): EditTarget | null {
   const { selector, tag, text, styles, attrs, rect } = message;
-  if (typeof selector !== "string" || !selector || selector.length > COMMENT_MAX_SELECTOR) return null;
+  if (typeof selector !== "string" || !selector || selector.length > COMMENT_MAX_SELECTOR)
+    return null;
   if (typeof tag !== "string" || !TAG.test(tag)) return null;
-  if (text !== null && (typeof text !== "string" || text.length > DIRECT_EDIT_MAX_TEXT)) return null;
+  if (text !== null && (typeof text !== "string" || text.length > DIRECT_EDIT_MAX_TEXT))
+    return null;
   const parsedStyles = stringMap(styles, EDIT_STYLE_KEYS, 120);
   const parsedAttrs = stringMap(attrs, EDITABLE_ATTRIBUTES, 500);
   if (!parsedStyles || !parsedAttrs || !isRecord(rect)) return null;
@@ -78,7 +84,14 @@ export function parseEditTarget(message: Record<string, unknown>): EditTarget | 
   const top = finite(rect.top);
   const width = finite(rect.width);
   const height = finite(rect.height);
-  if (left === null || top === null || width === null || height === null || width < 0 || height < 0) {
+  if (
+    left === null ||
+    top === null ||
+    width === null ||
+    height === null ||
+    width < 0 ||
+    height < 0
+  ) {
     return null;
   }
   return {

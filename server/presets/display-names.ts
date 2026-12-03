@@ -1,7 +1,7 @@
 /**
- * Readable names for bundled templates whose upstream name is just their folder slug.
+ * Readable names for bundled templates whose name is just their folder slug.
  *
- * The imported preset files stay exactly as upstream wrote them (presets/provenance and the
+ * The imported preset files stay exactly as their authors wrote them (presets/provenance and the
  * catalogue test pin their sha256), so the name shown in the picker is applied when the index is
  * loaded. Ids are unchanged: agents and saved designs still refer to a template by id, and the
  * search haystack still includes the id, so searching the old slug keeps working.

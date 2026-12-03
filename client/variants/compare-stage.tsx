@@ -57,7 +57,9 @@ export function CompareStage({ ids }: { ids: readonly string[] }) {
         </Text>
         <Button label={t("variants.stopCompare")} onPress={() => session.setCompare(null)} />
       </View>
-      {failed ? <Text style={[styles.danger, { paddingHorizontal: 12 }]}>{t("variants.readFailed")}</Text> : null}
+      {failed ? (
+        <Text style={[styles.danger, { paddingHorizontal: 12 }]}>{t("variants.readFailed")}</Text>
+      ) : null}
       <ColumnsStage columns={columns} label={t("variants.compare")} />
     </View>
   );

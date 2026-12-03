@@ -39,8 +39,8 @@ tile (`client/gallery/design-card.tsx`, `new-design-tile.tsx`), tweak rows (`Twe
 card (`InlineCommentComposer`) and file-tab strip (`CanvasTabBar`) in `client/ui/controls.tsx`,
 `client/tweaks/tweaks-panel.tsx`, `client/comments/comments-panel.tsx` and `client/source/source-editor.tsx`.
 No upstream component code, logo, wordmark, font or brand colour is
-included, and no upstream package was added as a dependency; see `docs/open-codesign-ui-port.md` for
-status.
+included, and no upstream package was added as a dependency.
+
 
 No upstream images, exporters, provider adapters or application shell are
 included. The bundled scaffolds are listed in the presets section below.
@@ -252,8 +252,8 @@ contains no third-party icon, font or image.
 
 ## Terms
 
-The original code in this package is licensed under the MIT License; see
-`LICENSE` (Copyright (c) 2026 Jonathan Bakhit). The MIT notice for adapted
+The original code in this package is licensed under the Apache License 2.0; see
+`LICENSE` (Copyright 2026 Amble Contributors). The MIT notice for adapted
 Open CoDesign material is in `LICENSE-open-codesign`; it applies to those
 adapted portions and to the bundled scaffolds. The MIT notices for material that
 OpenDesign bundles from other projects are in `LICENSE-open-design-sources`.

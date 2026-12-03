@@ -33,7 +33,10 @@ describe("createPptx", () => {
   test("rejects zero and too many slides", () => {
     expect(() => createPptx([], { width: 10, height: 10 })).toThrow("LYRE_DESIGN_PPTX_LIMIT");
     expect(() =>
-      createPptx(Array.from({ length: 201 }, () => ({ png, alt: "" })), { width: 10, height: 10 }),
+      createPptx(
+        Array.from({ length: 201 }, () => ({ png, alt: "" })),
+        { width: 10, height: 10 },
+      ),
     ).toThrow("LYRE_DESIGN_PPTX_LIMIT");
   });
 });

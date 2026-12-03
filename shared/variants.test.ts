@@ -14,7 +14,13 @@ const make = (id: string, variantOf?: string): DesignArtifact => ({
 });
 
 describe("variant groups", () => {
-  const artifacts = [make("a"), make("a-v1", "a"), make("a-v2", "a"), make("b"), make("c-v", "gone")];
+  const artifacts = [
+    make("a"),
+    make("a-v1", "a"),
+    make("a-v2", "a"),
+    make("b"),
+    make("c-v", "gone"),
+  ];
 
   test("a design with variants and each variant see the same family", () => {
     for (const id of ["a", "a-v1", "a-v2"]) {
@@ -54,6 +60,8 @@ describe("stored data", () => {
   test("artifacts from before variants still validate, and variantOf must be a valid id", () => {
     expect(designArtifactSchema.safeParse(make("a")).success).toBe(true);
     expect(designArtifactSchema.safeParse(make("a-v1", "a")).success).toBe(true);
-    expect(designArtifactSchema.safeParse({ ...make("a-v1"), variantOf: "../x" }).success).toBe(false);
+    expect(designArtifactSchema.safeParse({ ...make("a-v1"), variantOf: "../x" }).success).toBe(
+      false,
+    );
   });
 });

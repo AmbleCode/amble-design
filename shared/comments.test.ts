@@ -69,7 +69,9 @@ describe("comment model", () => {
     const file = add();
     const id = file.comments[0].id;
     const stale = file.revision - 1;
-    expect(code(() => add(file, { expectedRevision: stale }))).toBe("LYRE_DESIGN_COMMENTS_CONFLICT");
+    expect(code(() => add(file, { expectedRevision: stale }))).toBe(
+      "LYRE_DESIGN_COMMENTS_CONFLICT",
+    );
     expect(code(() => editComment(file, { id, text: "x", expectedRevision: stale, now: 1 }))).toBe(
       "LYRE_DESIGN_COMMENTS_CONFLICT",
     );

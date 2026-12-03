@@ -54,16 +54,24 @@ export function attributesFor(tag: string): readonly string[] {
 }
 
 const toHex = (value: number): string =>
-  Math.max(0, Math.min(255, Math.round(value))).toString(16).padStart(2, "0");
+  Math.max(0, Math.min(255, Math.round(value)))
+    .toString(16)
+    .padStart(2, "0");
 
 /** `rgb(17, 24, 39)` to `#111827`; transparent stays a word; other colours pass through. */
 export function colorToText(computed: string | undefined): string {
   if (!computed) return "";
-  const match = /^rgba?\(\s*(\d+(?:\.\d+)?)[,\s]+(\d+(?:\.\d+)?)[,\s]+(\d+(?:\.\d+)?)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/u.exec(
-    computed.trim(),
-  );
+  const match =
+    /^rgba?\(\s*(\d+(?:\.\d+)?)[,\s]+(\d+(?:\.\d+)?)[,\s]+(\d+(?:\.\d+)?)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/u.exec(
+      computed.trim(),
+    );
   if (!match) return computed.trim();
-  const alpha = match[4] === undefined ? 1 : match[4].endsWith("%") ? Number.parseFloat(match[4]) / 100 : Number(match[4]);
+  const alpha =
+    match[4] === undefined
+      ? 1
+      : match[4].endsWith("%")
+        ? Number.parseFloat(match[4]) / 100
+        : Number(match[4]);
   if (alpha === 0) return "transparent";
   if (alpha < 1) return computed.trim();
   return `#${toHex(Number(match[1]))}${toHex(Number(match[2]))}${toHex(Number(match[3]))}`;
@@ -103,7 +111,12 @@ export function formFromTarget(target: EditTarget): EditForm {
     fontSize: s["font-size"] ?? "",
     fontWeight: weightText(s["font-weight"]),
     textAlign: alignText(s["text-align"]),
-    padding: sidesToText(s["padding-top"], s["padding-right"], s["padding-bottom"], s["padding-left"]),
+    padding: sidesToText(
+      s["padding-top"],
+      s["padding-right"],
+      s["padding-bottom"],
+      s["padding-left"],
+    ),
     margin: sidesToText(s["margin-top"], s["margin-right"], s["margin-bottom"], s["margin-left"]),
     radius: s["border-top-left-radius"] ?? "",
     opacity: s.opacity ?? "",

@@ -20,9 +20,8 @@ import {
  * moved, cannot be found. That is a refusal, never a guess: every op also carries the element's
  * tag, text edits carry the text they expect to replace, and any mismatch fails the whole batch.
  *
- * The behaviour (select an element, edit text and a short list of style fields, remove it) follows
- * OpenDesign's manual edit mode (Apache-2.0, see ../NOTICE.md). No code was copied; the scanner,
- * resolver and validators here are written for this add-on.
+ * A person selects an element, edits text and a short list of style fields, or removes it. The
+ * scanner, resolver and validators here are written for this add-on.
  */
 
 export const DIRECT_EDIT_ERROR = "LYRE_DESIGN_EDIT_INVALID";
@@ -47,7 +46,14 @@ export class DirectEditError extends Error {
 
 // --- Style properties ----------------------------------------------------------------------------
 
-type StyleKind = "color" | "length" | "lengths4" | "margins4" | "lineHeight" | "opacity" | "keyword";
+type StyleKind =
+  | "color"
+  | "length"
+  | "lengths4"
+  | "margins4"
+  | "lineHeight"
+  | "opacity"
+  | "keyword";
 
 interface StyleRule {
   kind: StyleKind;
@@ -72,7 +78,10 @@ export const EDITABLE_STYLES: Readonly<Record<string, StyleRule>> = {
     keywords: ["normal", "bold", "100", "200", "300", "400", "500", "600", "700", "800", "900"],
   },
   "font-style": { kind: "keyword", keywords: ["normal", "italic"] },
-  "text-align": { kind: "keyword", keywords: ["left", "right", "center", "justify", "start", "end"] },
+  "text-align": {
+    kind: "keyword",
+    keywords: ["left", "right", "center", "justify", "start", "end"],
+  },
   "text-decoration": { kind: "keyword", keywords: ["none", "underline", "line-through"] },
   "text-transform": { kind: "keyword", keywords: ["none", "uppercase", "lowercase", "capitalize"] },
   padding: { kind: "lengths4", longhands: sides("padding") },
@@ -88,7 +97,8 @@ export const EDITABLE_STYLES: Readonly<Record<string, StyleRule>> = {
 };
 
 const HEX = /^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/u;
-const FUNCTIONAL = /^(?:rgb|rgba|hsl|hsla)\(\s*[0-9.]+(?:deg)?[\s,]+[0-9.]+%?[\s,]+[0-9.]+%?(?:\s*[,/]\s*[0-9.]+%?)?\s*\)$/u;
+const FUNCTIONAL =
+  /^(?:rgb|rgba|hsl|hsla)\(\s*[0-9.]+(?:deg)?[\s,]+[0-9.]+%?[\s,]+[0-9.]+%?(?:\s*[,/]\s*[0-9.]+%?)?\s*\)$/u;
 const VAR = /^var\(--[A-Za-z0-9_-]{1,64}(?:,\s*[A-Za-z0-9#%.() ,-]{1,40})?\)$/u;
 const NAMED_COLOR = /^[a-zA-Z]{3,24}$/u;
 const LENGTH = /^-?(?:\d{1,5}(?:\.\d{1,3})?|\.\d{1,3})(?:px|rem|em|%|vw|vh|ch)?$/u;
@@ -123,7 +133,9 @@ export function styleValueProblem(property: string, raw: string): string | null 
     }
     case "margins4": {
       const parts = value.split(/\s+/u);
-      return parts.length >= 1 && parts.length <= 4 && parts.every((part) => part === "auto" || isLength(part))
+      return parts.length >= 1 &&
+        parts.length <= 4 &&
+        parts.every((part) => part === "auto" || isLength(part))
         ? null
         : `"${value}" must be one to four lengths (or auto).`;
     }
@@ -200,7 +212,13 @@ export function mergeInlineStyle(
 
 // --- Attributes ----------------------------------------------------------------------------------
 
-export const EDITABLE_ATTRIBUTES: readonly string[] = ["alt", "title", "aria-label", "href", "placeholder"];
+export const EDITABLE_ATTRIBUTES: readonly string[] = [
+  "alt",
+  "title",
+  "aria-label",
+  "href",
+  "placeholder",
+];
 const MAX_ATTRIBUTE = 500;
 
 export function attributeValueProblem(name: string, value: string): string | null {
@@ -266,13 +284,16 @@ interface Segment {
 }
 
 function unescapeIdent(text: string): string {
-  return text.replace(/\\([0-9a-fA-F]{1,6})\s?|\\(.)/gu, (_match, hex: string | undefined, char: string | undefined) => {
-    if (hex) {
-      const code = Number.parseInt(hex, 16);
-      return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : "";
-    }
-    return char ?? "";
-  });
+  return text.replace(
+    /\\([0-9a-fA-F]{1,6})\s?|\\(.)/gu,
+    (_match, hex: string | undefined, char: string | undefined) => {
+      if (hex) {
+        const code = Number.parseInt(hex, 16);
+        return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : "";
+      }
+      return char ?? "";
+    },
+  );
 }
 
 /** Split on ` > ` that is not inside an escape. The runtime escapes `>` and spaces in ids. */
@@ -398,16 +419,19 @@ const ENTITIES: Readonly<Record<string, string>> = {
 /** Decode entities; returns null when one is unknown so the caller can skip a strict comparison. */
 function decodeEntities(text: string): string | null {
   let unknown = false;
-  const out = text.replace(/&(#x[0-9a-fA-F]+|#\d+|[a-zA-Z][a-zA-Z0-9]*);/gu, (_match, body: string) => {
-    if (body.startsWith("#x")) return String.fromCodePoint(Number.parseInt(body.slice(2), 16));
-    if (body.startsWith("#")) return String.fromCodePoint(Number.parseInt(body.slice(1), 10));
-    const known = ENTITIES[body];
-    if (known === undefined) {
-      unknown = true;
-      return "";
-    }
-    return known;
-  });
+  const out = text.replace(
+    /&(#x[0-9a-fA-F]+|#\d+|[a-zA-Z][a-zA-Z0-9]*);/gu,
+    (_match, body: string) => {
+      if (body.startsWith("#x")) return String.fromCodePoint(Number.parseInt(body.slice(2), 16));
+      if (body.startsWith("#")) return String.fromCodePoint(Number.parseInt(body.slice(1), 10));
+      const known = ENTITIES[body];
+      if (known === undefined) {
+        unknown = true;
+        return "";
+      }
+      return known;
+    },
+  );
   return unknown ? null : out;
 }
 
@@ -456,7 +480,11 @@ function splice(source: string, start: number, end: number, replacement: string)
   return source.slice(0, start) + replacement + source.slice(end);
 }
 
-function applyText(source: string, edit: Extract<DirectEdit, { op: "text" }>, index: number): string {
+function applyText(
+  source: string,
+  edit: Extract<DirectEdit, { op: "text" }>,
+  index: number,
+): string {
   const element = locate(source, edit, index);
   // An element closed implicitly (an <li> before the next <li>) has no end tag: its text runs to
   // where the next element began.
@@ -477,7 +505,11 @@ function applyText(source: string, edit: Extract<DirectEdit, { op: "text" }>, in
   }
   const current = source.slice(element.startTagEnd, innerEnd);
   if (current.includes("<")) {
-    fail(DIRECT_EDIT_ERROR, index, `<${element.tag}> contains a comment or markup, so its text is not plain.`);
+    fail(
+      DIRECT_EDIT_ERROR,
+      index,
+      `<${element.tag}> contains a comment or markup, so its text is not plain.`,
+    );
   }
   if (edit.from !== undefined) {
     const decoded = decodeEntities(current);
@@ -496,7 +528,11 @@ function applyText(source: string, edit: Extract<DirectEdit, { op: "text" }>, in
   return splice(source, element.startTagEnd, innerEnd, escapeText(edit.text));
 }
 
-function applyStyle(source: string, edit: Extract<DirectEdit, { op: "style" }>, index: number): string {
+function applyStyle(
+  source: string,
+  edit: Extract<DirectEdit, { op: "style" }>,
+  index: number,
+): string {
   const set = edit.set ?? {};
   const remove = edit.remove ?? [];
   if (Object.keys(set).length === 0 && remove.length === 0) {
@@ -567,7 +603,11 @@ function applyAttribute(
   return splice(source, insertAt, insertAt, ` ${written}`);
 }
 
-function applyRemove(source: string, edit: Extract<DirectEdit, { op: "remove" }>, index: number): string {
+function applyRemove(
+  source: string,
+  edit: Extract<DirectEdit, { op: "remove" }>,
+  index: number,
+): string {
   const element = locate(source, edit, index);
   if (element.tag === "html" || element.tag === "head" || element.tag === "body") {
     fail(DIRECT_EDIT_ERROR, index, `<${element.tag}> cannot be removed.`);

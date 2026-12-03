@@ -6,7 +6,17 @@ import { useDomFrame } from "../preview/use-dom-frame";
 import { useStudio } from "../state/studio-context";
 import { LAYOUT, RADIUS } from "../ui/tokens";
 
-function Frame({ html, title, width, height }: { html: string; title: string; width: number; height: number }) {
+function Frame({
+  html,
+  title,
+  width,
+  height,
+}: {
+  html: string;
+  title: string;
+  width: number;
+  height: number;
+}) {
   const viewport = LAYOUT.thumbnailViewport;
   const scale = width / viewport.width;
   const attach = useDomFrame({
@@ -18,7 +28,9 @@ function Frame({ html, title, width, height }: { html: string; title: string; wi
     scale,
     interactive: false,
   });
-  return <View ref={attach} style={{ width, height, overflow: "hidden", backgroundColor: "#ffffff" }} />;
+  return (
+    <View ref={attach} style={{ width, height, overflow: "hidden", backgroundColor: "#ffffff" }} />
+  );
 }
 
 /**
@@ -41,7 +53,8 @@ export function SystemFrame({
 }) {
   const { platform, styles, theme } = useStudio();
   const [width, setWidth] = useState(0);
-  const onLayout = (event: LayoutChangeEvent) => setWidth(Math.floor(event.nativeEvent.layout.width));
+  const onLayout = (event: LayoutChangeEvent) =>
+    setWidth(Math.floor(event.nativeEvent.layout.width));
   const height = Math.max(80, Math.round(width * aspect));
   const showFrame = platform === "web" && Boolean(html) && width > 0;
   return (
@@ -63,7 +76,9 @@ export function SystemFrame({
       {showFrame ? (
         <Frame html={html!} title={title} width={width} height={height} />
       ) : (
-        <Text style={[failed ? styles.danger : styles.caption, { padding: 8, textAlign: "center" }]}>
+        <Text
+          style={[failed ? styles.danger : styles.caption, { padding: 8, textAlign: "center" }]}
+        >
           {platform !== "web"
             ? t("system.framesUnavailable")
             : failed

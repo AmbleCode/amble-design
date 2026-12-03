@@ -9,7 +9,10 @@ const getPreset = (kind: "system" | "template", id: string, path?: string) =>
 
 describe("buildCreatePlan", () => {
   test("a starter alone keeps its layout and the chosen kind", async () => {
-    const plan = await buildCreatePlan({ ...initialChoice, kind: "deck", starterId: "deck" }, getPreset);
+    const plan = await buildCreatePlan(
+      { ...initialChoice, kind: "deck", starterId: "deck" },
+      getPreset,
+    );
     expect(plan.kind).toBe("deck");
     expect(plan.html).toBe(designTemplate("deck").html);
     expect(plan.title).toBe(designTemplate("deck").label);
@@ -27,14 +30,21 @@ describe("buildCreatePlan", () => {
   });
 
   test("a template replaces the starter and infers the kind", async () => {
-    const template = (await store.list({ kind: "template" })).templates.find((preset) => preset.creatable)!;
+    const template = (await store.list({ kind: "template" })).templates.find(
+      (preset) => preset.creatable,
+    )!;
     const plan = await buildCreatePlan({ ...initialChoice, templateId: template.id }, getPreset);
     expect(plan.title).toBe(template.name);
     expect(plan.html).not.toBe(designTemplate("landing").html);
   });
 
   test("the four type cards map to real starters", () => {
-    expect(DESIGN_TYPE_CARDS.map((card) => card.kind)).toEqual(["page", "deck", "one-pager", "ui-kit"]);
+    expect(DESIGN_TYPE_CARDS.map((card) => card.kind)).toEqual([
+      "page",
+      "deck",
+      "one-pager",
+      "ui-kit",
+    ]);
     for (const card of DESIGN_TYPE_CARDS) {
       expect(designTemplate(card.starterId).id).toBe(card.starterId);
     }

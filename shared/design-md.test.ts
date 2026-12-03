@@ -11,7 +11,10 @@ const SECTIONS = [
   "Accessibility",
   "Do's and Don'ts",
 ]
-  .map((heading) => `## ${heading}\n\nUse the warm parchment canvas #f5f4ed with terracotta #c96442 as the only accent.\n`)
+  .map(
+    (heading) =>
+      `## ${heading}\n\nUse the warm parchment canvas #f5f4ed with terracotta #c96442 as the only accent.\n`,
+  )
   .join("\n");
 
 const PROSE = `# Design System Inspired by Example\n\n> Category: Test\n\n${SECTIONS}`;
@@ -53,7 +56,7 @@ Primary #1a1c1e.
 `;
 
 describe("validateDesignMd", () => {
-  test("accepts an OpenDesign style prose document", () => {
+  test("accepts a prose style document", () => {
     const result = validateDesignMd(PROSE);
     expect(result.ok).toBe(true);
     expect(result.summary.title).toBe("Design System Inspired by Example");
@@ -81,11 +84,18 @@ describe("validateDesignMd", () => {
     expect(result.ok).toBe(false);
     const byCode = new Map(result.findings.map((item) => [item.code + ":" + item.path, item]));
     expect(byCode.get("frontmatter.name-missing:frontmatter.name")?.severity).toBe("error");
-    expect(byCode.get("frontmatter.color-value:frontmatter.colors.primary")?.line).toBeGreaterThan(1);
+    expect(byCode.get("frontmatter.color-value:frontmatter.colors.primary")?.line).toBeGreaterThan(
+      1,
+    );
     expect(byCode.get("frontmatter.dimension:frontmatter.typography.body.fontSize")).toBeTruthy();
-    expect(byCode.get("frontmatter.font-weight:frontmatter.typography.body.fontWeight")).toBeTruthy();
+    expect(
+      byCode.get("frontmatter.font-weight:frontmatter.typography.body.fontWeight"),
+    ).toBeTruthy();
     expect(byCode.get("frontmatter.dimension:frontmatter.rounded.md")).toBeTruthy();
-    expect(byCode.get("frontmatter.component-extension:frontmatter.components.button.textColour")?.severity).toBe("warning");
+    expect(
+      byCode.get("frontmatter.component-extension:frontmatter.components.button.textColour")
+        ?.severity,
+    ).toBe("warning");
   });
 
   test("flags unterminated frontmatter, empty text, oversize text and active content", () => {
@@ -96,13 +106,19 @@ describe("validateDesignMd", () => {
     const huge = validateDesignMd("a".repeat(DESIGN_MD_MAX_CHARS + 1));
     expect(huge.ok).toBe(false);
     expect(huge.findings[0].code).toBe("document.too-large");
-    const active = validateDesignMd(`${PROSE}\n<script>alert(1)</script>\n[x](javascript:alert(1))`);
+    const active = validateDesignMd(
+      `${PROSE}\n<script>alert(1)</script>\n[x](javascript:alert(1))`,
+    );
     expect(active.ok).toBe(false);
-    expect(active.findings.filter((item) => item.code === "content.active").map((item) => item.line)).toHaveLength(2);
+    expect(
+      active.findings.filter((item) => item.code === "content.active").map((item) => item.line),
+    ).toHaveLength(2);
   });
 
   test("warns about thin, duplicated and empty sections, placeholders and missing colours", () => {
-    const result = validateDesignMd("# Thin\n\n## Colors\n\n## Colors\n\nTODO fill in\n\n#### Deep\n\ntext\n");
+    const result = validateDesignMd(
+      "# Thin\n\n## Colors\n\n## Colors\n\nTODO fill in\n\n#### Deep\n\ntext\n",
+    );
     const codes = result.findings.map((item) => item.code);
     expect(result.ok).toBe(true);
     expect(codes).toContain("sections.few");
@@ -112,12 +128,16 @@ describe("validateDesignMd", () => {
     expect(codes).toContain("colors.none");
     expect(codes).toContain("heading.skip");
     expect(codes).toContain("topic.missing");
-    expect(validateDesignMd("# T\n\nBody only.").findings.map((item) => item.code)).toContain("sections.none");
+    expect(validateDesignMd("# T\n\nBody only.").findings.map((item) => item.code)).toContain(
+      "sections.none",
+    );
     expect(validateDesignMd("# T\n\nBody only.").ok).toBe(false);
   });
 
   test("ignores headings inside code fences and normalises CRLF and a BOM", () => {
-    const result = validateDesignMd(`﻿# T\r\n\r\n## Colors\r\n\r\n\`\`\`\r\n## Fake\r\n\`\`\`\r\n#fff\r\n`);
+    const result = validateDesignMd(
+      `﻿# T\r\n\r\n## Colors\r\n\r\n\`\`\`\r\n## Fake\r\n\`\`\`\r\n#fff\r\n`,
+    );
     expect(result.summary.sections).toEqual(["Colors"]);
   });
 
@@ -166,7 +186,9 @@ describe("parseFrontmatterYaml", () => {
   });
 
   test("reports what it cannot represent", () => {
-    const { problems } = parseFrontmatterYaml("a: { b: 1 }\nc: 1\nc: 2\n   bad indent\nno colon here");
+    const { problems } = parseFrontmatterYaml(
+      "a: { b: 1 }\nc: 1\nc: 2\n   bad indent\nno colon here",
+    );
     expect(problems.map((item) => item.message).join(" | ")).toMatch(/Inline/u);
     expect(problems.map((item) => item.message).join(" | ")).toMatch(/Duplicate/u);
   });

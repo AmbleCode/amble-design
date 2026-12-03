@@ -24,7 +24,9 @@ export function registerStreamCActions(
   server.handle(restoreDesignRevision, (input, context) =>
     service.restoreRevision(input, context, input),
   );
-  server.handle(duplicateDesignArtifact, (input, context) => service.duplicate(input, context, input));
+  server.handle(duplicateDesignArtifact, (input, context) =>
+    service.duplicate(input, context, input),
+  );
   server.handle(reorderDesignArtifacts, (input, context) => service.reorder(input, context, input));
 
   server.handle(getDesignSlideNotes, async (input, context) => {
@@ -47,7 +49,9 @@ export function registerStreamCActions(
       html = setSlideNotes(document.html, input.slide, input.notes);
     } catch (error) {
       if (error instanceof DeckNotesError) throw error;
-      throw new Error("LYRE_DESIGN_NOTES_UNSAFE: The notes could not be placed safely in this deck.");
+      throw new Error(
+        "LYRE_DESIGN_NOTES_UNSAFE: The notes could not be placed safely in this deck.",
+      );
     }
     return service.update(input, context, {
       artifactId: input.artifactId,

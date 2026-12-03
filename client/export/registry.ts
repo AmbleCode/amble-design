@@ -1,5 +1,11 @@
 import type { DesignArtifact } from "../../shared/design";
-import { exportCapabilitiesFor, NO_EXPORT_CAPABILITIES, type ExportCapabilities, type RenderedExport, type RenderedPptx } from "./capabilities";
+import {
+  exportCapabilitiesFor,
+  NO_EXPORT_CAPABILITIES,
+  type ExportCapabilities,
+  type RenderedExport,
+  type RenderedPptx,
+} from "./capabilities";
 import { htmlExportFormat } from "./formats/html";
 import { ambleExportFormat } from "./formats/amble";
 import { streamDExportFormats } from "./slots/stream-d";
@@ -59,7 +65,11 @@ export interface ExportFormat {
  *   png       stream D: PNG rendered by a local browser; only when the host has one
  *   pptx      slides as pictures, rendered by a local browser; only when the host has one
  */
-export const EXPORT_FORMATS: readonly ExportFormat[] = [htmlExportFormat, ambleExportFormat, ...streamDExportFormats]
+export const EXPORT_FORMATS: readonly ExportFormat[] = [
+  htmlExportFormat,
+  ambleExportFormat,
+  ...streamDExportFormats,
+]
   .slice()
   .sort((left, right) => left.order - right.order);
 

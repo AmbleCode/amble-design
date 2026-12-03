@@ -1,1 +1,25 @@
-{"schema":"amble-design-preset/1","id":"design-review","kind":"skill","name":"design-review","summary":"Designer Who Codes: visual audit then fixes with atomic commits and before/after screenshots. Useful for tightening shipped UI before launch.","license":"Apache-2.0","category":"Creative direction","fileCount":1,"entry":"SKILL.md","creatable":false,"source":{"repository":"https://github.com/nexu-io/open-design","commit":"12d970eacc8971150e3c76470d2a9afe16dc2ed1","path":"skills/design-review"},"modification":"None. File contents are the upstream text with CRLF normalised to LF, stored as JSON strings; binary files and oversize files are omitted.","files":[{"path":"SKILL.md","mediaType":"text/markdown","content":"---\nname: design-review\ndescription: |\n  Designer Who Codes: visual audit then fixes with atomic commits and before/after screenshots. Useful for tightening shipped UI before launch.\ntriggers:\n  - \"design review\"\n  - \"visual audit\"\n  - \"before after\"\n  - \"pre launch design check\"\nod:\n  mode: design-system\n  category: creative-direction\n  upstream: \"https://github.com/garrytan/gstack\"\n---\n\n# design-review\n\n> Curated from Garry Tan (gstack).\n\n## What it does\n\nDesigner Who Codes: visual audit then fixes with atomic commits and before/after screenshots. Useful for tightening shipped UI before launch.\n\n## Source\n\n- Upstream: https://github.com/garrytan/gstack\n- Category: `creative-direction`\n\n## How to use\n\nThis catalogue entry advertises the skill in OpenDesign so the agent\ndiscovers it during planning. To run the full upstream workflow with\nits original assets, scripts, and references, install the upstream\nbundle into your active agent's skills directory:\n\n```bash\n# Inspect the upstream README for exact paths\nopen https://github.com/garrytan/gstack\n```\n\nThen ask the agent to invoke this skill by name (`design-review`) or with\none of the trigger phrases listed in this skill's frontmatter.\n"}]}
+{
+  "schema": "amble-design-preset/1",
+  "id": "design-review",
+  "kind": "skill",
+  "name": "design-review",
+  "summary": "Designer Who Codes: visual audit then fixes with atomic commits and before/after screenshots. Useful for tightening shipped UI before launch.",
+  "license": "Apache-2.0",
+  "category": "Creative direction",
+  "fileCount": 1,
+  "entry": "SKILL.md",
+  "creatable": false,
+  "source": {
+    "repository": "https://github.com/nexu-io/open-design",
+    "commit": "12d970eacc8971150e3c76470d2a9afe16dc2ed1",
+    "path": "skills/design-review"
+  },
+  "modification": "None. File contents are the upstream text with CRLF normalised to LF, stored as JSON strings; binary files and oversize files are omitted.",
+  "files": [
+    {
+      "path": "SKILL.md",
+      "mediaType": "text/markdown",
+      "content": "---\nname: design-review\ndescription: |\n  Designer Who Codes: visual audit then fixes with atomic commits and before/after screenshots. Useful for tightening shipped UI before launch.\ntriggers:\n  - \"design review\"\n  - \"visual audit\"\n  - \"before after\"\n  - \"pre launch design check\"\nod:\n  mode: design-system\n  category: creative-direction\n  upstream: \"https://github.com/garrytan/gstack\"\n---\n\n# design-review\n\n> Curated from Garry Tan (gstack).\n\n## What it does\n\nDesigner Who Codes: visual audit then fixes with atomic commits and before/after screenshots. Useful for tightening shipped UI before launch.\n\n## Source\n\n- Upstream: https://github.com/garrytan/gstack\n- Category: `creative-direction`\n\n## How to use\n\nThis catalogue entry advertises the skill in OpenDesign so the agent\ndiscovers it during planning. To run the full upstream workflow with\nits original assets, scripts, and references, install the upstream\nbundle into your active agent's skills directory:\n\n```bash\n# Inspect the upstream README for exact paths\nopen https://github.com/garrytan/gstack\n```\n\nThen ask the agent to invoke this skill by name (`design-review`) or with\none of the trigger phrases listed in this skill's frontmatter.\n"
+    }
+  ]
+}

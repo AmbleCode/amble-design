@@ -120,7 +120,12 @@ function parseStartTag(
 ): { tag: string; attrs: HtmlAttribute[]; end: number; selfClosing: boolean } | null {
   let index = from + 1;
   const nameStart = index;
-  while (index < source.length && !isSpace(source[index]!) && source[index] !== ">" && source[index] !== "/") {
+  while (
+    index < source.length &&
+    !isSpace(source[index]!) &&
+    source[index] !== ">" &&
+    source[index] !== "/"
+  ) {
     index += 1;
   }
   const tag = source.slice(nameStart, index).toLowerCase();
@@ -153,7 +158,14 @@ function parseStartTag(
     let cursor = index;
     while (cursor < source.length && isSpace(source[cursor]!)) cursor += 1;
     if (source[cursor] !== "=") {
-      attrs.push({ name, value: null, start: attrStart, end: index, valueStart: index, valueEnd: index });
+      attrs.push({
+        name,
+        value: null,
+        start: attrStart,
+        end: index,
+        valueStart: index,
+        valueEnd: index,
+      });
       continue;
     }
     cursor += 1;
@@ -173,7 +185,8 @@ function parseStartTag(
       index = close + 1;
     } else {
       const valueStart = cursor;
-      while (cursor < source.length && !isSpace(source[cursor]!) && source[cursor] !== ">") cursor += 1;
+      while (cursor < source.length && !isSpace(source[cursor]!) && source[cursor] !== ">")
+        cursor += 1;
       attrs.push({
         name,
         value: source.slice(valueStart, cursor),
@@ -188,7 +201,11 @@ function parseStartTag(
 }
 
 /** Index just past the end of the raw text element body starting at `from`, plus where `</tag` begins. */
-function findRawTextEnd(source: string, from: number, tag: string): { closeStart: number; end: number } | null {
+function findRawTextEnd(
+  source: string,
+  from: number,
+  tag: string,
+): { closeStart: number; end: number } | null {
   const lower = source.toLowerCase();
   const needle = `</${tag}`;
   let search = from;
@@ -242,7 +259,10 @@ export function scanHtml(source: string): HtmlElement {
     if (next === "/") {
       const gt = source.indexOf(">", lt + 2);
       const stop = gt < 0 ? source.length : gt + 1;
-      const name = source.slice(lt + 2, gt < 0 ? source.length : gt).trim().toLowerCase();
+      const name = source
+        .slice(lt + 2, gt < 0 ? source.length : gt)
+        .trim()
+        .toLowerCase();
       for (let depth = stack.length - 1; depth > 0; depth -= 1) {
         if (stack[depth]!.tag === name) {
           while (stack.length - 1 > depth) closeTop(lt, -1);
@@ -270,7 +290,8 @@ export function scanHtml(source: string): HtmlElement {
           while (stack.length - 1 >= depth) closeTop(lt, -1);
           break;
         }
-        if (candidate === "table" || candidate === "ul" || candidate === "ol" || candidate === "dl") break;
+        if (candidate === "table" || candidate === "ul" || candidate === "ol" || candidate === "dl")
+          break;
       }
     }
     count += 1;

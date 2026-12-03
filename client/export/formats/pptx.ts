@@ -12,7 +12,9 @@ export const pptxExportFormat: ExportFormat = {
   order: 55,
   // Hidden until the host reported a local browser that can build it.
   available: ({ platform, capabilities }) =>
-    platform === "web" && canExportFiles() && Boolean(capabilities?.render && capabilities.renderPptx),
+    platform === "web" &&
+    canExportFiles() &&
+    Boolean(capabilities?.render && capabilities.renderPptx),
   async run({ renderPptxOnServer, renderBrowser, notify }) {
     const browser = exportBrowser();
     if (!browser) return;

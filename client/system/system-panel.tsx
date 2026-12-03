@@ -467,7 +467,10 @@ function SystemPanel() {
   }
   const shown = matches.slice(0, pages * SYSTEMS_SHOWN);
   return (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingVertical: SPACE.sm, gap: SPACE.sm }}>
+    <ScrollView
+      style={{ flex: 1 }}
+      contentContainerStyle={{ paddingVertical: SPACE.sm, gap: SPACE.sm }}
+    >
       <PanelSection title={t("panels.system.picker")}>
         {systems.length > 8 ? (
           <Field

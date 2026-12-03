@@ -28,7 +28,9 @@ export function registerStreamBActions(
   }
 
   server.handle(addDesignComment, async (input, context) => comments().add(input, context, input));
-  server.handle(listDesignComments, async (input, context) => comments().list(input, context, input));
+  server.handle(listDesignComments, async (input, context) =>
+    comments().list(input, context, input),
+  );
   server.handle(updateDesignComment, async (input, context) =>
     comments().update(input, context, input),
   );

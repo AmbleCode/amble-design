@@ -2,9 +2,8 @@
  * Guide sections for direct element edits, token export, variants and the critique pass, appended to
  * `get_design_guide` after the comment and tweak sections.
  *
- * Original Amble guidance. The critique procedure (review against the brief and the design system,
- * rank findings, fix, review again, stop after a fixed number of rounds) is the general shape of
- * OpenDesign's critique loop (Apache-2.0, see ../NOTICE.md); no prompt text was copied.
+ * Original Amble guidance. The critique procedure reviews against the brief and the design system,
+ * ranks findings, fixes them, reviews again and stops after a fixed number of rounds.
  */
 export const EDITS_TOKENS_AND_CRITIQUE_GUIDE = [
   "",

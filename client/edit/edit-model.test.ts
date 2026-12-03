@@ -90,11 +90,22 @@ describe("edit form", () => {
     const edits = buildEdits(target, start, now);
     expect(edits).toEqual([
       { op: "text", selector: "body > h1", tag: "h1", from: "Hello", text: "Hello, world" },
-      { op: "style", selector: "body > h1", tag: "h1", set: { color: "#ff0000" }, remove: ["padding"] },
+      {
+        op: "style",
+        selector: "body > h1",
+        tag: "h1",
+        set: { color: "#ff0000" },
+        remove: ["padding"],
+      },
       { op: "attribute", selector: "body > h1", tag: "h1", name: "title", value: "Greeting" },
     ]);
-    const result = applyDirectEdits('<body><h1 style="padding: 4px" title="Hi">Hello</h1></body>', edits);
-    expect(result.html).toBe('<body><h1 style="color: #ff0000" title="Greeting">Hello, world</h1></body>');
+    const result = applyDirectEdits(
+      '<body><h1 style="padding: 4px" title="Hi">Hello</h1></body>',
+      edits,
+    );
+    expect(result.html).toBe(
+      '<body><h1 style="color: #ff0000" title="Greeting">Hello, world</h1></body>',
+    );
   });
 
   test("an emptied attribute removes it", () => {
@@ -112,13 +123,17 @@ describe("edit form", () => {
 
   test("problems use the host's rules for the changed fields only", () => {
     const start = formFromTarget(target);
-    expect(formProblems(start, { ...start, color: "red; x", fontSize: "big", opacity: "3" })).toEqual({
+    expect(
+      formProblems(start, { ...start, color: "red; x", fontSize: "big", opacity: "3" }),
+    ).toEqual({
       color: expect.stringContaining("characters that are not allowed"),
       fontSize: expect.stringContaining("not a length"),
       opacity: expect.stringContaining("0 to 1"),
     });
     expect(formProblems(start, start)).toEqual({});
-    expect(formProblems(start, { ...start, attrs: { title: "x".repeat(600) } })).toHaveProperty("attr:title");
+    expect(formProblems(start, { ...start, attrs: { title: "x".repeat(600) } })).toHaveProperty(
+      "attr:title",
+    );
     expect(formProblems(start, { ...start, color: "" })).toEqual({});
   });
 

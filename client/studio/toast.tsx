@@ -5,10 +5,10 @@ import { IconButton } from "../ui/controls";
 import { t } from "../i18n";
 import { useStudio } from "../state/studio-context";
 
-/** How long a notice stays up before it dismisses itself (upstream Toast: 4 seconds). */
+/** How long a notice stays up before it dismisses itself (4 seconds). */
 export const TOAST_MS = 4000;
 
-/** Notices as a bottom-centre toast, like Open CoDesign's Toast. Errors stay inline. */
+/** Notices as a bottom-centre toast. Errors stay inline. */
 export function Toast() {
   const { styles, theme, actions } = useStudio();
   const { notice, setNotice } = actions;

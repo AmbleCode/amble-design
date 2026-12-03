@@ -41,7 +41,8 @@ const UNAVAILABLE =
 
 function moduleDirectory(): string | null {
   // esbuild's CommonJS bundle replaces import.meta with an empty object, so url may be missing.
-  const url = typeof import.meta === "undefined" ? undefined : (import.meta as { url?: string }).url;
+  const url =
+    typeof import.meta === "undefined" ? undefined : (import.meta as { url?: string }).url;
   if (!url || !url.startsWith("file:")) return null;
   return path.dirname(fileURLToPath(url));
 }

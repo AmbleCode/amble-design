@@ -11,7 +11,7 @@ function collect(deltas: readonly string[]) {
   return events;
 }
 
-describe("artifact parser (ported from Open CoDesign)", () => {
+describe("artifact parser", () => {
   test("passes plain text through unchanged", () => {
     const events = collect(["Just a sentence."]);
     expect(events).toEqual([{ type: "text", delta: "Just a sentence." }]);

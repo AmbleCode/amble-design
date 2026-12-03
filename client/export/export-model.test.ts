@@ -1,5 +1,11 @@
 import { describe, expect, test } from "vitest";
-import { exportFileName, exportViewport, formatBytes, PRINT_DONE_MESSAGE, printableDocument } from "./export-model";
+import {
+  exportFileName,
+  exportViewport,
+  formatBytes,
+  PRINT_DONE_MESSAGE,
+  printableDocument,
+} from "./export-model";
 import { availableExportFormats, EXPORT_FORMATS } from "./registry";
 
 describe("export model", () => {
@@ -15,7 +21,9 @@ describe("export model", () => {
   });
 
   test("builds a print document that keeps colours and prints once loaded", () => {
-    const doc = printableDocument("<html><head><title>x</title></head><body><h1>Hi</h1></body></html>");
+    const doc = printableDocument(
+      "<html><head><title>x</title></head><body><h1>Hi</h1></body></html>",
+    );
     expect(doc).toContain("print-color-adjust:exact");
     expect(doc).toContain(PRINT_DONE_MESSAGE);
     expect(doc.indexOf("<style>@media print")).toBeLessThan(doc.indexOf("</head>"));
@@ -32,7 +40,9 @@ describe("export availability", () => {
 
   test("native clients are offered only Export to Amble, which needs no file download", () => {
     expect(ids(availableExportFormats("ios"))).toEqual(["lyre"]);
-    expect(ids(availableExportFormats("android", { render: true, browser: "Google Chrome" }))).toEqual(["lyre"]);
+    expect(
+      ids(availableExportFormats("android", { render: true, browser: "Google Chrome" })),
+    ).toEqual(["lyre"]);
   });
 
   test("without a DOM even web lists only Export to Amble, because nothing can be saved", () => {
@@ -53,6 +63,8 @@ describe("export availability", () => {
       "tokens-tailwind",
       "zip",
     ]);
-    expect(EXPORT_FORMATS.map((format) => format.order)).toEqual([...EXPORT_FORMATS.map((format) => format.order)].sort((a, b) => a - b));
+    expect(EXPORT_FORMATS.map((format) => format.order)).toEqual(
+      [...EXPORT_FORMATS.map((format) => format.order)].sort((a, b) => a - b),
+    );
   });
 });

@@ -1,5 +1,5 @@
 /**
- * Colour mixing for derived tints. Open CoDesign builds its accent tint with CSS `color-mix`;
+ * Colour mixing for derived tints. CSS `color-mix` would build an accent tint, but
  * the host theme only provides 11 flat colours, so tints are computed here from those.
  */
 interface Rgba {

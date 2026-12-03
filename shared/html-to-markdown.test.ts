@@ -3,7 +3,8 @@ import { htmlToMarkdown } from "./html-to-markdown";
 
 describe("htmlToMarkdown", () => {
   test("converts headings, paragraphs, emphasis, links and images", () => {
-    const md = htmlToMarkdown(`<!doctype html><html><head><title>Ignored</title><style>h1{color:red}</style>
+    const md =
+      htmlToMarkdown(`<!doctype html><html><head><title>Ignored</title><style>h1{color:red}</style>
       <script>var x = "<h1>no</h1>";</script></head><body>
       <h1>Build   apps</h1>
       <p>Run <strong>your</strong> project on <em>your computer</em> &amp; stream it.
@@ -26,7 +27,8 @@ describe("htmlToMarkdown", () => {
   });
 
   test("renders nested lists, quotes and code", () => {
-    const md = htmlToMarkdown(`<ul><li>One<ul><li>Nested a</li><li>Nested b</li></ul></li><li>Two</li></ul>
+    const md =
+      htmlToMarkdown(`<ul><li>One<ul><li>Nested a</li><li>Nested b</li></ul></li><li>Two</li></ul>
       <ol start="3"><li>Third</li><li>Fourth</li></ol>
       <blockquote><p>Quoted text</p><p>More</p></blockquote>
       <pre><code class="language-ts">const a = 1 &lt; 2;\n  return a;</code></pre>
@@ -68,7 +70,9 @@ describe("htmlToMarkdown", () => {
   });
 
   test("keeps links around block content readable and handles malformed markup", () => {
-    const md = htmlToMarkdown('<a href="/x"><div><h3>Card title</h3><p>Card text</p></div></a><p>Unclosed <b>bold</p><p>next');
+    const md = htmlToMarkdown(
+      '<a href="/x"><div><h3>Card title</h3><p>Card text</p></div></a><p>Unclosed <b>bold</p><p>next',
+    );
     expect(md).toContain("### Card title");
     expect(md).toContain("Card text");
     expect(md).toContain("Unclosed **bold**");

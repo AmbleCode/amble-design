@@ -45,7 +45,13 @@ export function ThumbnailRail({
       accessibilityLabel={t("deck.rail")}
       style={
         horizontal
-          ? { width: 0, minWidth: "100%", borderTopWidth: 1, borderTopColor: theme.colors.border, backgroundColor: theme.colors.surface1 }
+          ? {
+              width: 0,
+              minWidth: "100%",
+              borderTopWidth: 1,
+              borderTopColor: theme.colors.border,
+              backgroundColor: theme.colors.surface1,
+            }
           : {
               width: THUMB_WIDTH + 52,
               borderRightWidth: 1,
@@ -65,7 +71,11 @@ export function ThumbnailRail({
             horizontal ? event.nativeEvent.contentOffset.x : event.nativeEvent.contentOffset.y,
           )
         }
-        contentContainerStyle={{ padding: 10, gap: GAP, flexDirection: horizontal ? "row" : "column" }}
+        contentContainerStyle={{
+          padding: 10,
+          gap: GAP,
+          flexDirection: horizontal ? "row" : "column",
+        }}
       >
         {info.slides.map((slide) => {
           const selected = slide.index === current;
@@ -74,15 +84,25 @@ export function ThumbnailRail({
             <Pressable
               key={slide.index}
               accessibilityRole="button"
-              accessibilityLabel={t("deck.slideLabel", { number: slide.index + 1, title: slide.title })}
+              accessibilityLabel={t("deck.slideLabel", {
+                number: slide.index + 1,
+                title: slide.title,
+              })}
               accessibilityState={{ selected }}
               onPress={() => onSelect(slide.index)}
-              style={{ flexDirection: horizontal ? "column" : "row", gap: 6, alignItems: "flex-start" }}
+              style={{
+                flexDirection: horizontal ? "column" : "row",
+                gap: 6,
+                alignItems: "flex-start",
+              }}
             >
               <Text
                 style={[
                   styles.caption,
-                  { width: horizontal ? THUMB_WIDTH : 18, textAlign: horizontal ? "left" : "right" },
+                  {
+                    width: horizontal ? THUMB_WIDTH : 18,
+                    textAlign: horizontal ? "left" : "right",
+                  },
                   selected ? { color: theme.colors.accent, fontWeight: "700" } : null,
                 ]}
               >
