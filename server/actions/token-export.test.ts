@@ -21,7 +21,8 @@ const HTML = `<!doctype html><html><head><style>:root{--brand:#112233;--radius-m
 
 let dataDirectory: string;
 let service: DesignService;
-let call: (input: unknown) => Promise<any>;
+type TokenExportResult = ReturnType<typeof exportDesignTokensRpc.output.parse>;
+let call: (input: unknown) => Promise<TokenExportResult>;
 
 beforeEach(async () => {
   dataDirectory = await mkdtemp(path.join(tmpdir(), "amble-design-tokens-"));
@@ -37,7 +38,8 @@ beforeEach(async () => {
     { service } as DesignActionContext,
   );
   const handler = handlers.get("export_design_tokens")!;
-  call = async (input) => handler(exportDesignTokensRpc.input.parse(input), context);
+  call = async (input) =>
+    handler(exportDesignTokensRpc.input.parse(input), context) as TokenExportResult;
 });
 
 afterEach(async () => {

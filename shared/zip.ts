@@ -42,6 +42,10 @@ export function crc32(bytes: Uint8Array): number {
   return (crc ^ 0xffffffff) >>> 0;
 }
 
+function hasControlCharacter(value: string): boolean {
+  return Array.from(value).some((character) => character.charCodeAt(0) <= 0x1f);
+}
+
 /** A path ZIP tools extract safely: relative, forward slashes, no `.` or `..` segments. */
 export function safeZipPath(value: string): string {
   const path = value.replace(/\\/gu, "/");
@@ -51,7 +55,7 @@ export function safeZipPath(value: string): string {
     path.startsWith("/") ||
     /^[a-z]:/iu.test(path) ||
     segments.some((segment) => segment === "" || segment === "." || segment === "..") ||
-    /[\u0000-\u001f]/u.test(path)
+    hasControlCharacter(path)
   ) {
     throw new Error(
       `LYRE_DESIGN_ZIP_PATH_INVALID: ${JSON.stringify(value)} is not a safe archive path.`,

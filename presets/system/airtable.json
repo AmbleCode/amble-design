@@ -3,7 +3,7 @@
   "id": "airtable",
   "kind": "system",
   "name": "Airtable",
-  "summary": "Bundled OpenDesign package for Airtable, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Airtable, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Design & Creative",
   "fileCount": 41,

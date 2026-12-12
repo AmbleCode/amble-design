@@ -153,9 +153,19 @@ describe("helpers", () => {
 });
 
 function fakeFrame() {
-  const sent: any[] = [];
+  const sent: Array<{
+    message: {
+      type?: string;
+      nonce?: string;
+      mode?: string;
+      values?: unknown;
+      [key: string]: unknown;
+    };
+    target: string;
+  }> = [];
   const window = {
-    postMessage: (message: unknown, target: string) => sent.push({ message, target }),
+    postMessage: (message: unknown, target: string) =>
+      sent.push({ message: message as (typeof sent)[number]["message"], target }),
   };
   const frame: BridgeFrame = { contentWindow: window };
   return { frame, window, sent };

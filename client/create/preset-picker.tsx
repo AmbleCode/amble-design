@@ -37,9 +37,11 @@ function PresetPreview({ preset, path }: { preset: DesignPresetSummary; path: st
       .getPreset({ ...data.scope, kind: preset.kind, id: preset.id, path })
       .then((result) => {
         if (live) setState({ status: "ready", html: result.file?.content ?? "" });
+        return undefined;
       })
       .catch(() => {
         if (live) setState({ status: "failed" });
+        return undefined;
       });
     return () => {
       live = false;
@@ -215,7 +217,7 @@ export function PresetPicker({
           <Button
             label={previewing ? t("create.preset.hidePreview") : t("create.preset.preview")}
             accessibilityLabel={`${previewing ? t("create.preset.hidePreview") : t("create.preset.preview")} ${selected.name}`}
-            onPress={() => setPreviewing((open) => !open)}
+            onPress={() => setPreviewing((isOpen) => !isOpen)}
           />
           {previewing ? (
             <View style={{ alignSelf: "stretch" }}>

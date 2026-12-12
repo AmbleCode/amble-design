@@ -3,7 +3,7 @@
   "id": "runwayml",
   "kind": "system",
   "name": "Runway",
-  "summary": "Bundled OpenDesign package for Runway, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Runway, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "AI & LLM",
   "fileCount": 24,

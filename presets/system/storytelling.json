@@ -3,7 +3,7 @@
   "id": "storytelling",
   "kind": "system",
   "name": "Storytelling",
-  "summary": "Bundled OpenDesign package for Storytelling, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Storytelling, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Creative & Artistic",
   "fileCount": 24,

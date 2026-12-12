@@ -57,6 +57,9 @@ export const OVERLAY_RUNTIME_SOURCE = String.raw`(function () {
   var missingKey = null;
   var frame = 0;
   var ticks = 0;
+  var selected = null, selectedSelector = null, selectedTag = null;
+  var hud = null, hudMargin = null, hudPadding = null, hudContent = null, bar = null;
+  var editing = null, editBefore = '', editSelector = null, editTag = null;
 
   if (script && script.parentNode) script.parentNode.removeChild(script);
 
@@ -125,12 +128,46 @@ export const OVERLAY_RUNTIME_SOURCE = String.raw`(function () {
     'text-align:center;cursor:pointer;pointer-events:auto;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}' +
     '.pin.resolved{background:#6b7280;color:#fff;opacity:.85}' +
     '.pin.active{transform:scale(1.2);box-shadow:0 0 0 3px var(--accent),0 2px 6px rgba(0,0,0,.4)}' +
-    '.pin:focus-visible{box-shadow:0 0 0 3px #000,0 0 0 5px #fff}';
+    '.pin:focus-visible{box-shadow:0 0 0 3px #000,0 0 0 5px #fff}' +
+    '.hud{position:fixed;display:none;pointer-events:none}' +
+    '.band{position:absolute;box-sizing:border-box;pointer-events:none}' +
+    '.band.margin{background:rgba(255,193,7,.16);border:1px dashed rgba(180,120,0,.65)}' +
+    '.band.padding{background:rgba(76,175,80,.18);border:1px dashed rgba(30,120,50,.65)}' +
+    '.band.content{border:2px solid var(--accent);border-radius:2px}' +
+    '.bar{position:fixed;display:none;box-sizing:border-box;gap:2px;padding:3px;border-radius:8px;' +
+    'background:#111827;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:auto;z-index:1}' +
+    '.bar button{all:unset;box-sizing:border-box;min-width:26px;height:26px;padding:0 6px;border-radius:5px;' +
+    'color:#f9fafb;font:600 12px/26px system-ui,sans-serif;text-align:center;cursor:pointer;' +
+    'pointer-events:auto;white-space:nowrap}' +
+    '.bar button:hover,.bar button:focus-visible{background:rgba(255,255,255,.16);outline:none}' +
+    '.bar .sep{width:1px;height:18px;margin:4px 2px;background:rgba(255,255,255,.25)}';
 
   function applyColors() {
-    if (!host) return;
+    if (!host || !host.style || !host.style.setProperty) return;
     host.style.setProperty('--accent', colors.accent);
     host.style.setProperty('--text', colors.text);
+  }
+  function make(tag, cls) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    return node;
+  }
+  function on(node, name, fn) {
+    if (node && node.addEventListener) node.addEventListener(name, fn);
+  }
+  function addBarButton(label, title, action) {
+    if (!bar) return;
+    var button = make('button', '');
+    button.textContent = label;
+    if (button.setAttribute) button.setAttribute('aria-label', title);
+    if (button.setAttribute) button.setAttribute('title', title);
+    if (button.setAttribute) button.setAttribute('type', 'button');
+    on(button, 'click', function (event) {
+      if (event && event.preventDefault) event.preventDefault();
+      if (event && event.stopPropagation) event.stopPropagation();
+      toolbarAction(action);
+    });
+    bar.appendChild(button);
   }
   function ensureHost() {
     if (host && host.isConnected) return true;
@@ -142,16 +179,29 @@ export const OVERLAY_RUNTIME_SOURCE = String.raw`(function () {
     try { shadow = host.attachShadow({ mode: 'open' }); } catch (error) { shadow = host; }
     var style = document.createElement('style');
     style.textContent = STYLE;
-    box = document.createElement('div');
-    box.className = 'box';
-    tip = document.createElement('div');
-    tip.className = 'tip';
-    layer = document.createElement('div');
-    layer.addEventListener('click', onLayerClick);
+    box = make('div', 'box');
+    tip = make('div', 'tip');
+    layer = make('div', 'layer');
+    on(layer, 'click', onLayerClick);
     shadow.appendChild(style);
     shadow.appendChild(box);
     shadow.appendChild(tip);
     shadow.appendChild(layer);
+    hud = make('div', 'hud');
+    hudMargin = make('div', 'band margin');
+    hudPadding = make('div', 'band padding');
+    hudContent = make('div', 'band content');
+    hud.appendChild(hudMargin);
+    hud.appendChild(hudPadding);
+    hud.appendChild(hudContent);
+    shadow.appendChild(hud);
+    bar = make('div', 'bar');
+    addBarButton('T', 'Edit text in place', 'text');
+    addBarButton('B', 'Bold', 'bold');
+    addBarButton('L', 'Align left', 'left');
+    addBarButton('C', 'Align centre', 'center');
+    addBarButton('R', 'Align right', 'right');
+    shadow.appendChild(bar);
     buttons = Object.create(null);
     applyColors();
     root.appendChild(host);
@@ -210,7 +260,7 @@ export const OVERLAY_RUNTIME_SOURCE = String.raw`(function () {
   }
   function schedule() {
     if (frame || (!pins.length && !host)) return;
-    var run = function () { frame = 0; render(); };
+    var run = function () { frame = 0; render(); if (selected) drawSelection(); };
     if (window.requestAnimationFrame) frame = window.requestAnimationFrame(run);
     else frame = window.setTimeout(run, 16);
   }
@@ -228,6 +278,149 @@ export const OVERLAY_RUNTIME_SOURCE = String.raw`(function () {
   function hideBox() {
     if (box) box.style.display = 'none';
     if (tip) tip.style.display = 'none';
+  }
+
+  // --- In-frame editing: box-model HUD, floating toolbar, inline text ---------------------------
+
+  var TEXT_TAGS = { script: 1, style: 1, textarea: 1, title: 1, br: 1, hr: 1, img: 1, input: 1,
+    svg: 1, video: 1, audio: 1, canvas: 1, iframe: 1, select: 1, option: 1 };
+
+  function number(value) {
+    var parsed = parseFloat(value);
+    return isFinite(parsed) ? parsed : 0;
+  }
+  function side(style, name) {
+    if (!style || !style.getPropertyValue) return 0;
+    return number(style.getPropertyValue(name));
+  }
+  function place(node, left, top, width, height) {
+    if (!node) return;
+    node.style.left = Math.round(left) + 'px';
+    node.style.top = Math.round(top) + 'px';
+    node.style.width = Math.max(0, Math.round(width)) + 'px';
+    node.style.height = Math.max(0, Math.round(height)) + 'px';
+  }
+  function canInline(element) {
+    if (!element || element.nodeType !== 1) return false;
+    var tag = element.tagName.toLowerCase();
+    if (TEXT_TAGS[tag]) return false;
+    return !element.children || element.children.length === 0;
+  }
+  function hideSelection() {
+    if (hud) hud.style.display = 'none';
+    if (bar) bar.style.display = 'none';
+  }
+  function clearSelection() {
+    selected = null;
+    selectedSelector = null;
+    selectedTag = null;
+    hideSelection();
+  }
+  function drawSelection() {
+    if (!selected || selected.isConnected === false) { hideSelection(); return; }
+    if (!ensureHost()) { hideSelection(); return; }
+    var rect;
+    try { rect = selected.getBoundingClientRect(); } catch (error) { hideSelection(); return; }
+    if (!rect || (rect.width <= 0 && rect.height <= 0)) { hideSelection(); return; }
+    var computed = null;
+    try { computed = window.getComputedStyle ? window.getComputedStyle(selected) : null; } catch (error) { computed = null; }
+    var mt = side(computed, 'margin-top'), mr = side(computed, 'margin-right');
+    var mb = side(computed, 'margin-bottom'), ml = side(computed, 'margin-left');
+    var bt = side(computed, 'border-top-width'), br = side(computed, 'border-right-width');
+    var bb = side(computed, 'border-bottom-width'), bl = side(computed, 'border-left-width');
+    var pt = side(computed, 'padding-top'), pr = side(computed, 'padding-right');
+    var pb = side(computed, 'padding-bottom'), pl = side(computed, 'padding-left');
+    var width = window.innerWidth, height = window.innerHeight;
+
+    hud.style.display = 'block';
+    hud.style.left = '0px';
+    hud.style.top = '0px';
+    hud.style.width = '0px';
+    hud.style.height = '0px';
+    place(hudMargin, rect.left - ml, rect.top - mt, rect.width + ml + mr, rect.height + mt + mb);
+    place(hudPadding, rect.left + bl, rect.top + bt, rect.width - bl - br, rect.height - bt - bb);
+    place(hudContent, rect.left + bl + pl, rect.top + bt + pt,
+      rect.width - bl - br - pl - pr, rect.height - bt - bb - pt - pb);
+
+    var anchorTop = rect.top - mt;
+    var barLeft = Math.max(4, Math.min(width - 190, rect.left - ml));
+    var barTop = anchorTop - 36;
+    if (barTop < 4) barTop = Math.min(height - 40, rect.top + rect.height + mb + 6);
+    bar.style.display = 'flex';
+    bar.style.left = Math.round(barLeft) + 'px';
+    bar.style.top = Math.round(barTop) + 'px';
+  }
+  function weightOf(element) {
+    try {
+      var computed = window.getComputedStyle ? window.getComputedStyle(element) : null;
+      var raw = computed && computed.getPropertyValue ? computed.getPropertyValue('font-weight') : '';
+      var weight = parseInt(raw, 10);
+      return isFinite(weight) ? weight : 400;
+    } catch (error) {
+      return 400;
+    }
+  }
+  function toolbarAction(action) {
+    if (!selected || !selectedSelector) return;
+    if (action === 'text') { startInline(selected); return; }
+    if (action === 'bold') {
+      post({ type: 'edit-style', selector: selectedSelector, tag: selectedTag,
+        property: 'font-weight', value: weightOf(selected) >= 600 ? '400' : '700' });
+      return;
+    }
+    if (action === 'left' || action === 'center' || action === 'right') {
+      post({ type: 'edit-style', selector: selectedSelector, tag: selectedTag,
+        property: 'text-align', value: action });
+    }
+  }
+  function select(element) {
+    selected = element;
+    selectedSelector = cssPath(element);
+    selectedTag = element.tagName.toLowerCase();
+    drawSelection();
+  }
+  function startInline(element) {
+    if (!canInline(element)) return;
+    if (editing) finishInline(true);
+    editing = element;
+    editBefore = String(element.textContent || '');
+    editSelector = selectedSelector || cssPath(element);
+    editTag = element.tagName.toLowerCase();
+    if (element.setAttribute) element.setAttribute('contenteditable', 'true');
+    try { element.focus(); } catch (error) { /* not focusable */ }
+    try {
+      if (document.createRange && window.getSelection) {
+        var range = document.createRange();
+        range.selectNodeContents(element);
+        var selection = window.getSelection();
+        if (selection) {
+          selection.removeAllRanges();
+          selection.addRange(range);
+        }
+      }
+    } catch (error) { /* selection unavailable */ }
+    if (bar) bar.style.display = 'none';
+  }
+  function finishInline(save) {
+    if (!editing) return;
+    var element = editing, before = editBefore, selector = editSelector, tag = editTag;
+    editing = null;
+    editBefore = '';
+    editSelector = null;
+    editTag = null;
+    if (element.removeAttribute) element.removeAttribute('contenteditable');
+    var after = String(element.textContent || '');
+    if (!save) {
+      try { element.textContent = before; } catch (error) { /* ignore */ }
+    } else if (after !== before) {
+      post({ type: 'edit-text', selector: selector, tag: tag, before: before, after: after });
+    }
+    drawSelection();
+  }
+  function isEditingTarget(target) {
+    if (!editing || !target) return false;
+    if (target === editing) return true;
+    return !!(editing.contains && editing.contains(target));
   }
   function fromHost(event) {
     var path = event.composedPath ? event.composedPath() : [];
@@ -283,7 +476,7 @@ export const OVERLAY_RUNTIME_SOURCE = String.raw`(function () {
     var element = event.target;
     if (!element || element.nodeType !== 1) return;
     if (element === document.documentElement) element = document.body || element;
-    if (mode === 'edit') { post(editInfo(element)); return; }
+    if (mode === 'edit') { post(editInfo(element)); select(element); return; }
     var rect = element.getBoundingClientRect();
     var w = rect.width > 0 ? rect.width : 1, h = rect.height > 0 ? rect.height : 1;
     var keyboard = event.detail === 0;
@@ -298,16 +491,40 @@ export const OVERLAY_RUNTIME_SOURCE = String.raw`(function () {
   }
   function onBlocked(event) {
     if (mode === 'off' || fromHost(event)) return;
+    if (isEditingTarget(event.target)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     if (event.type === 'click') onPick(event);
+    else if (event.type === 'dblclick' && mode === 'edit') {
+      var element = event.target;
+      if (element && element.nodeType === 1 && canInline(element)) {
+        select(element);
+        startInline(element);
+      }
+    }
   }
   ['click', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'dblclick', 'auxclick', 'contextmenu', 'submit']
     .forEach(function (name) { window.addEventListener(name, onBlocked, true); });
   window.addEventListener('mouseover', onHover, true);
   window.addEventListener('mouseout', function () { if (mode !== 'off') hideBox(); }, true);
   window.addEventListener('keydown', function (event) {
+    if (editing) {
+      if (event.key === 'Escape') {
+        if (event.preventDefault) event.preventDefault();
+        finishInline(false);
+        return;
+      }
+      if (event.key === 'Enter' && !event.shiftKey) {
+        if (event.preventDefault) event.preventDefault();
+        finishInline(true);
+        return;
+      }
+      return;
+    }
     if (event.key === 'Escape' && mode !== 'off') post({ type: 'escape' });
+  }, true);
+  window.addEventListener('focusout', function (event) {
+    if (editing && event.target === editing) finishInline(true);
   }, true);
   window.addEventListener('scroll', schedule, true);
   window.addEventListener('resize', schedule, false);
@@ -366,13 +583,27 @@ export const OVERLAY_RUNTIME_SOURCE = String.raw`(function () {
     if (data.type === 'mode') {
       mode = data.mode === 'comment' ? 'comment' : data.mode === 'edit' ? 'edit' : 'off';
       setCursor(mode !== 'off');
-      if (mode === 'off') hideBox();
+      if (mode === 'off') {
+        finishInline(false);
+        clearSelection();
+        hideBox();
+      }
     } else if (data.type === 'inspect') {
       if (typeof data.selector !== 'string' || !data.selector || data.selector.length > 2000) return;
       var found = null;
       try { found = document.querySelector(data.selector); } catch (error) { found = null; }
       if (found && found.nodeType === 1) post(editInfo(found));
       else post({ type: 'edit-gone', selector: data.selector });
+    } else if (data.type === 'inline-edit') {
+      if (typeof data.selector !== 'string' || !data.selector || data.selector.length > 2000) return;
+      var inlineTarget = null;
+      try { inlineTarget = document.querySelector(data.selector); } catch (error) { inlineTarget = null; }
+      if (!inlineTarget || inlineTarget.nodeType !== 1) {
+        post({ type: 'edit-gone', selector: data.selector });
+        return;
+      }
+      select(inlineTarget);
+      startInline(inlineTarget);
     } else if (data.type === 'pins') {
       pins = readPins(data.pins);
       located = Object.create(null);

@@ -137,6 +137,8 @@ export const EN_CORE = {
   "screen.noWorkspaces.title": "No workspaces yet",
   "screen.noWorkspaces.body":
     "Add a project and workspace first. Amble Design keeps its artifacts in the workspace you choose here.",
+  "screen.preview.on": "Preview the new Design interface (unreleased)",
+  "screen.preview.off": "Back to the current Design studio",
   "screen.choose.title": "Choose a workspace",
   "screen.choose.body":
     "Each workspace keeps its own designs. Agents in the chosen workspace see the design tools automatically.",

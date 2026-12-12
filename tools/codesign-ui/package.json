@@ -1,0 +1,22 @@
+{
+  "name": "amble-design-codesign-ui-build",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Build-time only. Versions follow upstream/pnpm-lock.yaml (Open CoDesign v0.4.0). Nothing here ships as a dependency.",
+  "dependencies": {
+    "@babel/parser": "7.29.2",
+    "@tailwindcss/node": "4.3.3",
+    "@tailwindcss/oxide": "4.3.3",
+    "i18next": "26.0.8",
+    "lucide-react": "1.14.0",
+    "parse5": "8.0.1",
+    "react": "19.1.0",
+    "react-i18next": "17.0.6",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
+    "tailwindcss": "4.3.3",
+    "yaml": "2.9.0",
+    "zod": "4.4.2",
+    "zustand": "5.0.12"
+  }
+}

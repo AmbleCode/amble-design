@@ -3,7 +3,7 @@
   "id": "minimax",
   "kind": "system",
   "name": "MiniMax",
-  "summary": "Bundled OpenDesign package for MiniMax, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for MiniMax, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "AI & LLM",
   "fileCount": 24,

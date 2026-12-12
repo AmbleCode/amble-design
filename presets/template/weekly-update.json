@@ -3,7 +3,7 @@
   "id": "weekly-update",
   "kind": "template",
   "name": "weekly-update",
-  "summary": "OpenDesign's weekly metrics standup: this week's numbers, the one anomaly, and the single decision it forces. Built as a decision-grade data & finance deck for ops & growth team.",
+  "summary": "A product team's weekly metrics standup: this week's numbers, the one anomaly, and the single decision it forces. Built as a decision-grade data & finance deck for ops & growth team.",
   "license": "Apache-2.0",
   "category": "Finance",
   "fileCount": 2,

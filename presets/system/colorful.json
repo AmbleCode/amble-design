@@ -3,7 +3,7 @@
   "id": "colorful",
   "kind": "system",
   "name": "Colorful",
-  "summary": "Bundled OpenDesign package for Colorful, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Colorful, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Bold & Expressive",
   "fileCount": 24,

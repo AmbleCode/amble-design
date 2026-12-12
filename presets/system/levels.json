@@ -3,7 +3,7 @@
   "id": "levels",
   "kind": "system",
   "name": "Levels",
-  "summary": "Bundled OpenDesign package for Levels, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Levels, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Layout & Structure",
   "fileCount": 24,

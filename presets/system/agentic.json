@@ -3,7 +3,7 @@
   "id": "agentic",
   "kind": "system",
   "name": "Agentic",
-  "summary": "Bundled OpenDesign package for Agentic, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Agentic, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Themed & Unique",
   "fileCount": 24,

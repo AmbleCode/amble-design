@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { usePaseo, type PluginScreenProps } from "@amble/plugin/client";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { usePaseo, useWorkspaces, type PluginScreenProps } from "@amble/plugin/client";
 import { useEffect, useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { Icon } from "@amble/plugin/client/react-native";
@@ -15,9 +15,35 @@ import {
 } from "../shared/workspace-picker";
 import { t } from "./i18n";
 import { DesignStudio } from "./studio/studio";
+import { PreviewSwitch } from "./codesign/preview";
+
+type Entry = ReturnType<typeof selectableWorkspaces>[number];
 
 /** Survives leaving and reopening the screen; it is not a saved preference. */
 let rememberedWorkspaceId: string | null = null;
+
+/** Today's studio, with the switch to the unreleased preview where one was built. */
+function Studio({ screen, entry }: { screen: PluginScreenProps; entry: Entry }) {
+  const name = entry.name ?? t("panel.workspaceFallback");
+  return (
+    <PreviewSwitch
+      eligible={screen.layout.platform === "web" && !screen.layout.compact}
+      theme={screen.theme}
+      projectId={entry.projectId}
+      workspaceId={entry.id}
+      workspaceName={name}
+    >
+      <DesignStudio
+        theme={screen.theme}
+        layout={screen.layout}
+        host={screen.host}
+        workspaceId={entry.id}
+        projectId={entry.projectId}
+        workspaceName={name}
+      />
+    </PreviewSwitch>
+  );
+}
 
 /**
  * Full navigation destination. The workspace panel stays available for editing
@@ -68,10 +94,14 @@ function WorkspaceSearch({ value, onChange }: { value: string; onChange(value: s
 function WorkspaceScreen(props: PluginScreenProps) {
   const { styles } = useUi();
   const paseo = usePaseo();
+  // The app's live list changes the key, so a workspace added or removed while the
+  // screen is open is read again instead of waiting for a reload.
+  const live = useWorkspaces({ hosts: [props.host.id] });
   const workspaces = useQuery({
-    queryKey: ["amble-design-screen", props.host.id],
+    queryKey: ["amble-design-screen", props.host.id, live.map((ref) => ref.id).join()],
     queryFn: () => paseo.workspaces.list({}),
     staleTime: 30_000,
+    placeholderData: keepPreviousData,
   });
 
   const entries = useMemo(() => workspaces.data?.entries ?? [], [workspaces.data]);
@@ -129,14 +159,10 @@ function WorkspaceScreen(props: PluginScreenProps) {
   }
 
   const studio = chosen ? (
-    <DesignStudio
+    <Studio
       key={`${props.host.id}:${chosen.projectId}:${chosen.id}`}
-      theme={props.theme}
-      layout={props.layout}
-      host={props.host}
-      workspaceId={chosen.id}
-      projectId={chosen.projectId}
-      workspaceName={chosen.name ?? t("panel.workspaceFallback")}
+      screen={props}
+      entry={chosen}
     />
   ) : (
     <View style={styles.emptyState}>

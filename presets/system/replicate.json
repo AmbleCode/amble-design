@@ -3,7 +3,7 @@
   "id": "replicate",
   "kind": "system",
   "name": "Replicate",
-  "summary": "Bundled OpenDesign package for Replicate, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Replicate, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "AI & LLM",
   "fileCount": 24,

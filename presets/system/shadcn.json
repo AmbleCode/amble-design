@@ -3,7 +3,7 @@
   "id": "shadcn",
   "kind": "system",
   "name": "Shadcn",
-  "summary": "Bundled OpenDesign package for Shadcn, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Shadcn, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Modern & Minimal",
   "fileCount": 24,

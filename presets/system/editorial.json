@@ -3,7 +3,7 @@
   "id": "editorial",
   "kind": "system",
   "name": "Editorial",
-  "summary": "Bundled OpenDesign package for Editorial, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Editorial, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Creative & Artistic",
   "fileCount": 24,

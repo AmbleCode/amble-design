@@ -3,7 +3,7 @@
   "id": "xiaohongshu",
   "kind": "system",
   "name": "Xiaohongshu",
-  "summary": "Bundled OpenDesign package for Xiaohongshu, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Xiaohongshu, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Media & Consumer",
   "fileCount": 24,

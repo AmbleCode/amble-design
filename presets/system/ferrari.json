@@ -3,7 +3,7 @@
   "id": "ferrari",
   "kind": "system",
   "name": "Ferrari",
-  "summary": "Bundled OpenDesign package for Ferrari, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Ferrari, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Automotive",
   "fileCount": 24,

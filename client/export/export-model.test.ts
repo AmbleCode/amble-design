@@ -64,7 +64,7 @@ describe("export availability", () => {
       "zip",
     ]);
     expect(EXPORT_FORMATS.map((format) => format.order)).toEqual(
-      [...EXPORT_FORMATS.map((format) => format.order)].sort((a, b) => a - b),
+      EXPORT_FORMATS.map((format) => format.order).sort((a, b) => a - b),
     );
   });
 });

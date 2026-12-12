@@ -3,6 +3,7 @@ import { createPptx } from "./pptx";
 
 const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
 const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
+const slides = (count: number) => Array.from({ length: count }, () => ({ png, alt: "" }));
 
 describe("createPptx", () => {
   test("writes one slide part, relationship and picture per slide", () => {
@@ -32,11 +33,8 @@ describe("createPptx", () => {
 
   test("rejects zero and too many slides", () => {
     expect(() => createPptx([], { width: 10, height: 10 })).toThrow("LYRE_DESIGN_PPTX_LIMIT");
-    expect(() =>
-      createPptx(
-        Array.from({ length: 201 }, () => ({ png, alt: "" })),
-        { width: 10, height: 10 },
-      ),
-    ).toThrow("LYRE_DESIGN_PPTX_LIMIT");
+    expect(() => createPptx(slides(201), { width: 10, height: 10 })).toThrow(
+      "LYRE_DESIGN_PPTX_LIMIT",
+    );
   });
 });

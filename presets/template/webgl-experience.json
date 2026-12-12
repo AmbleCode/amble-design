@@ -3,7 +3,7 @@
   "id": "webgl-experience",
   "kind": "template",
   "name": "webgl-experience",
-  "summary": "A full-screen, real-time WebGL/WebGL2 experience — animated shaders, 3D scenes, generative visuals, particle fields — rendered live on the GPU with a typographic overlay. Produced as a single self-contained `index.html`. Use when the brief asks for a \"WebGL\", \"shader\", \"3D\", \"generative\", \"GPU\", \"interactive canvas\", \"hero animation\", or \"real-time visual\" experience. OpenDesign serves this in pow",
+  "summary": "A full-screen, real-time WebGL/WebGL2 experience — animated shaders, 3D scenes, generative visuals, particle fields — rendered live on the GPU with a typographic overlay. Produced as a single self-contained `index.html`. Use when the brief asks for a \"WebGL\", \"shader\", \"3D\", \"generative\", \"GPU\", \"interactive canvas\", \"hero animation\", or \"real-time visual\" experience. This catalogue serves this in pow",
   "license": "Apache-2.0",
   "category": "Design",
   "fileCount": 2,
