@@ -3,7 +3,7 @@
   "id": "futuristic",
   "kind": "system",
   "name": "Futuristic",
-  "summary": "Bundled OpenDesign package for Futuristic, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Futuristic, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Themed & Unique",
   "fileCount": 24,

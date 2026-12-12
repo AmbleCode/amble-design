@@ -62,6 +62,7 @@ beforeEach(() => {
       },
       { service, presets: {} as never },
     );
+    return undefined;
   });
 });
 

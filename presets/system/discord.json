@@ -3,7 +3,7 @@
   "id": "discord",
   "kind": "system",
   "name": "Discord",
-  "summary": "Bundled OpenDesign package for Discord, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Discord, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Productivity & SaaS",
   "fileCount": 41,

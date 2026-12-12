@@ -29,7 +29,7 @@ export function ExportProbe() {
     let cancelled = false;
     probe({ projectId, workspaceId })
       .then((result) => {
-        if (cancelled) return;
+        if (cancelled) return undefined;
         setExportCapabilities(
           host.id,
           result.render
@@ -44,9 +44,11 @@ export function ExportProbe() {
               }
             : NO_EXPORT_CAPABILITIES,
         );
+        return undefined;
       })
       .catch(() => {
         if (!cancelled) setExportCapabilities(host.id, NO_EXPORT_CAPABILITIES);
+        return undefined;
       });
     return () => {
       cancelled = true;

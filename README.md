@@ -1,15 +1,16 @@
-# Amble (formerly Amble) Design
+# Amble Design
 
 Amble Design is an optional Amble add-on that turns a brief into an editable HTML
 design inside a workspace panel. Amble agents and the panel work on the same
 artifacts and share one revision history.
 
-It is bundled with the Amble desktop app. Enable it under Settings > Plugins and
-review the source first: add-ons run trusted code.
+It is downloaded on demand, not included in the Amble installer. Install it from the
+first-run Plugins step or Settings > Plugins, and review the source first: add-ons run
+trusted code.
 
 ## What it does
 
-- **Navigation panel.** **Design** sits in the sidebar next to Chords and Schedules.
+- **Navigation panel.** **Design** sits in the sidebar next to Bots and Schedules.
   It opens a full screen with a workspace picker and the same studio, so the
   design surface is reachable without opening a workspace first. The workspace
   panel stays available for editing in place.
@@ -30,6 +31,11 @@ review the source first: add-ons run trusted code.
   **Reload** or **Keep mine**.
 - **Edit in place.** Edit the source in Code view, or let an agent rewrite the
   whole document. Either path adds a revision.
+- **Edit on the canvas.** With the Edit panel open, click an element in Preview to
+  pick it: the frame outlines its margin, padding and content boxes, and a small
+  toolbar above the selection edits text in place (double-click also works),
+  toggles bold, or sets left, centre or right alignment. Those actions go through
+  the same validated patch and revision path as the panel fields.
 - **Shared history.** Undo and redo step through panel edits, agent edits,
   renames, deletions and creations in the order they happened.
 - **Export.** The Export menu downloads HTML, Markdown (a text outline) or a ZIP (HTML, extracted
@@ -73,8 +79,8 @@ they return if the host remounts the panel when a phone rotates.
 - Foundation SDK `>=0.11.2 <0.12.0` and Amble `>=0.1.9 <0.3.0`.
 - Owner access to the selected computer, with the Plugins execution switch on.
 - Agent tools need a host that advertises Amble extension tools.
-- The live preview needs Amble desktop or a browser. Native phone clients show an
-  availability state; source editing and agent tools still work.
+- Amble Design is for Amble desktop and the browser. The phone app does not show it;
+  agent tools on the host still work.
 
 ## Install
 
@@ -415,3 +421,16 @@ NOTICE.md is unchanged. The validator's rules follow their public conventions on
   `N` notes, `F` fullscreen, `Esc` leaves. `set_design_slide_notes` writes to the notes source the slide
   already uses, or a new `data-notes` attribute, checks that the result reads back exactly, and otherwise
   fails with `LYRE_DESIGN_NOTES_UNSAFE`.
+
+## Preview: the new Design interface (unreleased)
+
+Off by default, desktop and web only, and absent unless built locally. It shows screens from Open
+CoDesign (MIT) in Amble's look over Amble's design operations, with an Amble agent conversation in
+place of its chat. The studio described above stays the default.
+
+```
+cd tools/codesign-ui && npm install --ignore-scripts
+cd ../.. && node tools/codesign-ui/build.mjs --upstream <Open CoDesign v0.4.0 checkout> --esbuild <esbuild main.js>
+```
+
+Then install this folder as an add-on, open Design and choose **Preview the new Design interface**.

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { patchDesignElements } from "../../shared/actions";
 import type { DirectEdit } from "../../shared/direct-edit";
+import { styleValueProblem } from "../../shared/direct-edit";
 import { previewBridge } from "../comments/bridge";
 import { useBridgeEvent, useBridgeSnapshot } from "../comments/use-bridge";
 import { t } from "../i18n";
@@ -152,6 +153,41 @@ function Picked({ target }: { target: EditTarget }) {
       pendingInspect.current = null;
       previewBridge.inspect(selector);
     }
+  });
+
+  // The frame's inline text editor and floating toolbar do not touch the document themselves: the
+  // text or style they report comes back through the same validated patch path as the form, so the
+  // panel, the agent and the frame share one revision history and one set of refusals.
+  useBridgeEvent("edit-text", (payload) => {
+    if (!document || saving || payload.selector !== target.selector || payload.tag !== target.tag)
+      return;
+    if (payload.after === payload.before) return;
+    void commit([
+      {
+        op: "text",
+        selector: target.selector,
+        tag: target.tag,
+        from: payload.before,
+        text: payload.after,
+      },
+    ]);
+  });
+  useBridgeEvent("edit-style", (payload) => {
+    if (!document || saving || payload.selector !== target.selector || payload.tag !== target.tag)
+      return;
+    const problem = styleValueProblem(payload.property, payload.value);
+    if (problem) {
+      setError(problem);
+      return;
+    }
+    void commit([
+      {
+        op: "style",
+        selector: target.selector,
+        tag: target.tag,
+        set: { [payload.property]: payload.value },
+      },
+    ]);
   });
 
   const set = <Key extends EditField>(field: Key, value: string) =>

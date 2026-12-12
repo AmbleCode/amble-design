@@ -3,7 +3,7 @@
   "id": "urdu",
   "kind": "system",
   "name": "Urdu Modern (Indus Script System)",
-  "summary": "Bundled OpenDesign package for Urdu Modern (Indus Script System), derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Urdu Modern (Indus Script System), derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Editorial / Personal / Publication",
   "fileCount": 24,

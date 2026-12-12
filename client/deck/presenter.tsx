@@ -52,6 +52,7 @@ export function Presenter({ deck, title }: { deck: DeckView; title: string }) {
     let alive = true;
     void enterFullscreen().then((entered) => {
       if (alive) enteredFullscreen.current = entered;
+      return undefined;
     });
     const stopWatching = onFullscreenExit(() => {
       // The browser left fullscreen (Esc): that ends the presentation too.
@@ -87,6 +88,7 @@ export function Presenter({ deck, title }: { deck: DeckView; title: string }) {
         } else {
           void enterFullscreen().then((entered) => {
             enteredFullscreen.current = entered;
+            return undefined;
           });
         }
       }

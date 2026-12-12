@@ -140,6 +140,23 @@ function TweaksBody() {
     [],
   );
 
+  const copyBrief = document
+    ? t("tweaks.request", { title: document.artifact.title, id: document.artifact.id })
+    : "";
+  const copyButton = useMemo(
+    () => (
+      <Button
+        label={t("tweaks.copyRequest")}
+        onPress={() =>
+          void copyText(copyBrief)
+            .then(() => actions.setNotice(t("tweaks.requestCopied")))
+            .catch(() => actions.setNotice(t("notice.copyUnavailable")))
+        }
+      />
+    ),
+    [copyBrief, actions],
+  );
+
   if (!document || !session.activeDesignId) {
     return (
       <View style={{ padding: SPACE.md }}>
@@ -149,17 +166,6 @@ function TweaksBody() {
   }
 
   if (parsed.status !== "ok") {
-    const brief = t("tweaks.request", { title: document.artifact.title, id: document.artifact.id });
-    const copyButton = (
-      <Button
-        label={t("tweaks.copyRequest")}
-        onPress={() =>
-          void copyText(brief)
-            .then(() => actions.setNotice(t("tweaks.requestCopied")))
-            .catch(() => actions.setNotice(t("notice.copyUnavailable")))
-        }
-      />
-    );
     if (parsed.status === "invalid") {
       return (
         <ScrollView

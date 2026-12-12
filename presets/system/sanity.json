@@ -3,7 +3,7 @@
   "id": "sanity",
   "kind": "system",
   "name": "Sanity",
-  "summary": "Bundled OpenDesign package for Sanity, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Sanity, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Backend & Data",
   "fileCount": 24,

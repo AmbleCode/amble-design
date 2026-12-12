@@ -78,6 +78,10 @@ function CommentRow({
     { revision: comment.artifactRevision },
   )}`;
   const belowRow = { paddingHorizontal: SPACE.lg, paddingBottom: SPACE.sm };
+  const leading = useMemo(
+    () => <CommentNumber number={comment.number} resolved={resolved} />,
+    [comment.number, resolved],
+  );
   return (
     <View>
       <ListRow
@@ -86,7 +90,7 @@ function CommentRow({
         selected={selected}
         onPress={onSelect}
         accessibilityLabel={t("comments.show", { n: comment.number })}
-        leading={<CommentNumber number={comment.number} resolved={resolved} />}
+        leading={leading}
       />
 
       {editing !== null ? (
@@ -237,9 +241,10 @@ function CommentsBody() {
   function submit() {
     if (!pending) return;
     void api.add(text, pending.target).then((ok) => {
-      if (!ok) return;
+      if (!ok) return undefined;
       setPending(null);
       setText("");
+      return undefined;
     });
   }
 

@@ -1,0 +1,27 @@
+/* Amble's type and control shape over upstream's layout. Colours and radii come from the host. */
+:root {
+  --font-sans:
+    "Source Sans 3", "Segoe UI Variable Text", system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --text-base: 14px;
+  --font-size-body: 14px;
+}
+h1,
+h2,
+h3,
+.display,
+.font-semibold,
+.font-bold {
+  font-weight: 500 !important;
+}
+/* The selected hub tab is a filled pill, not an underline. */
+.codesign-topbar-tab-indicator {
+  display: none;
+}
+nav button,
+.system-action,
+.system-preview-zoom button {
+  border-radius: var(--radius-full) !important;
+}

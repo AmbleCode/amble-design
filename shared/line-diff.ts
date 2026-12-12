@@ -121,7 +121,7 @@ function myers(
       }
     }
   }
-  return edits.reverse();
+  return edits.toReversed();
 }
 
 export function diffLines(
@@ -210,7 +210,7 @@ export function diffLines(
  */
 export function diffHunks(diff: LineDiff, context = 3): DiffHunk[] {
   const { ops } = diff;
-  const keep = new Array<boolean>(ops.length).fill(false);
+  const keep = Array.from({ length: ops.length }, () => false);
   for (let index = 0; index < ops.length; index += 1) {
     if (ops[index]!.type === "equal") continue;
     const from = Math.max(0, index - context);

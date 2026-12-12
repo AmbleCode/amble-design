@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
@@ -254,9 +254,9 @@ describe("provenance", () => {
   });
 
   test("bundles only skills with a verified licence", () => {
-    const own = ["design-review", "design-brief", "creative-director", "design-md"];
+    const own = new Set(["design-review", "design-brief", "creative-director", "design-md"]);
     for (const skill of provenance.skills) {
-      if (own.includes(skill.id)) continue;
+      if (own.has(skill.id)) continue;
       expect(skill.files.some((file) => /^LICENSE(\.txt)?$/u.test(file))).toBe(true);
       if (skill.license === "MIT") expect(skill.copyright).toMatch(/Copyright/u);
     }

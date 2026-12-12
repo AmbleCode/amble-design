@@ -3,7 +3,7 @@
   "id": "corporate",
   "kind": "system",
   "name": "Corporate",
-  "summary": "Bundled OpenDesign package for Corporate, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Corporate, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Professional & Corporate",
   "fileCount": 24,

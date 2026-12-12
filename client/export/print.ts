@@ -11,8 +11,8 @@ const PRINT_FRAME_LIFETIME_MS = 10 * 60_000;
  * print itself but cannot reach the Amble app.
  */
 export function printDesign(browser: ExportBrowser, html: string): void {
-  const frame = browser.document.createElement("iframe");
-  // eslint-disable-next-line react/iframe-missing-sandbox -- set on the next line
+  const { document } = browser;
+  const frame = document.createElement("iframe");
   frame.setAttribute("sandbox", "allow-scripts allow-modals");
   frame.setAttribute("title", "Print preview");
   frame.setAttribute("aria-hidden", "true");

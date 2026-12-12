@@ -3,7 +3,7 @@
   "id": "artistic",
   "kind": "system",
   "name": "Artistic",
-  "summary": "Bundled OpenDesign package for Artistic, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Artistic, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Creative & Artistic",
   "fileCount": 24,

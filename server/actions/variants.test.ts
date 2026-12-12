@@ -29,8 +29,11 @@ const BOLD =
 
 let dataDirectory: string;
 let service: DesignService;
-let create: (input: unknown) => Promise<any>;
-let adopt: (input: unknown) => Promise<any>;
+type DesignStateWithDocument = ReturnType<typeof designStateSchema.parse> & {
+  document: NonNullable<ReturnType<typeof designStateSchema.parse>["document"]>;
+};
+let create: (input: unknown) => Promise<DesignStateWithDocument>;
+let adopt: (input: unknown) => Promise<DesignStateWithDocument>;
 
 beforeEach(async () => {
   dataDirectory = await mkdtemp(path.join(tmpdir(), "amble-design-variants-"));
@@ -46,9 +49,15 @@ beforeEach(async () => {
     { service } as DesignActionContext,
   );
   create = async (input) =>
-    handlers.get("create_design_variant")!(createDesignVariant.input.parse(input), context);
+    handlers.get("create_design_variant")!(
+      createDesignVariant.input.parse(input),
+      context,
+    ) as DesignStateWithDocument;
   adopt = async (input) =>
-    handlers.get("adopt_design_variant")!(adoptDesignVariant.input.parse(input), context);
+    handlers.get("adopt_design_variant")!(
+      adoptDesignVariant.input.parse(input),
+      context,
+    ) as DesignStateWithDocument;
 });
 
 afterEach(async () => {

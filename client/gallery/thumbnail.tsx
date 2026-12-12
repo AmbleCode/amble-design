@@ -205,6 +205,7 @@ export function Thumbnail({
     });
     void job.done.then(() => {
       if (live) setQueued(false);
+      return undefined;
     });
     return () => {
       live = false;

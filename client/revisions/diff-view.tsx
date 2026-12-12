@@ -46,6 +46,8 @@ export function DiffView({ oldText, newText }: { oldText: string; newText: strin
     );
   }
 
+  const shownRows = shown.map((row, position) => ({ id: `row-${position}`, row }));
+
   return (
     <View style={{ flex: 1, minHeight: 0 }}>
       <View style={[styles.row, { paddingHorizontal: 12, paddingVertical: 8, flexWrap: "wrap" }]}>
@@ -60,17 +62,17 @@ export function DiffView({ oldText, newText }: { oldText: string; newText: strin
       <ScrollView accessibilityLabel={t("revisions.diff.label")} style={{ flex: 1 }}>
         <ScrollView horizontal contentContainerStyle={{ minWidth: "100%" }}>
           <View style={{ minWidth: "100%", paddingBottom: 12 }}>
-            {shown.map((row, index) =>
+            {shownRows.map(({ id, row }) =>
               row.gap ? (
                 <Text
-                  key={`gap-${index}`}
+                  key={id}
                   style={[styles.caption, { paddingHorizontal: 12, paddingVertical: 2 }]}
                 >
                   ⋯
                 </Text>
               ) : (
                 <View
-                  key={`${row.op.oldLine ?? "n"}-${row.op.newLine ?? "n"}-${index}`}
+                  key={id}
                   style={{
                     flexDirection: "row",
                     backgroundColor: colours[row.op.type].backgroundColor,

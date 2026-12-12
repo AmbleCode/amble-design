@@ -3,7 +3,7 @@
   "id": "flat",
   "kind": "system",
   "name": "Flat",
-  "summary": "Bundled OpenDesign package for Flat, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Flat, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Modern & Minimal",
   "fileCount": 24,

@@ -3,7 +3,7 @@
   "id": "sentry",
   "kind": "system",
   "name": "Sentry",
-  "summary": "Bundled OpenDesign package for Sentry, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Sentry, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Backend & Data",
   "fileCount": 24,

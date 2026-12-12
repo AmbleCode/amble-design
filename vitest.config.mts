@@ -7,7 +7,7 @@ export default defineConfig({
   root: directory,
   test: {
     include: ["**/*.test.ts"],
-    exclude: ["**/*.browser.test.*"],
+    exclude: ["**/*.browser.test.*", "**/node_modules/**", "tools/**", "upstream/**"],
     environment: "node",
     fileParallelism: false,
   },

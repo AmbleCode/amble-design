@@ -3,7 +3,7 @@
   "id": "starbucks",
   "kind": "system",
   "name": "Starbucks",
-  "summary": "Bundled OpenDesign package for Starbucks, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Starbucks, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "E-Commerce & Retail",
   "fileCount": 41,

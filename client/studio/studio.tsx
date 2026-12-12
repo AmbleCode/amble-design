@@ -44,9 +44,10 @@ export function DesignStudio(props: DesignStudioProps) {
   const short = size !== null && size.height < SHORT_STUDIO_HEIGHT;
   const layout = useMemo(() => ({ ...props.layout, compact }), [props.layout, compact]);
   const value = useStudioValue({ ...props, layout }, { short, touch });
+  const ui = useMemo(() => uiValue(value), [value]);
   return (
     <StudioContext.Provider value={value}>
-      <UiContext.Provider value={uiValue(value)}>
+      <UiContext.Provider value={ui}>
         <View onLayout={onLayout} style={{ flex: 1, minHeight: 0, minWidth: 0 }}>
           <StudioBody />
         </View>

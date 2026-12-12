@@ -311,7 +311,7 @@ function scanCss(css: string): { declarations: Declaration[]; ignored: number } 
 
   function themeFor(chain: readonly string[]): string | null {
     const selector = [...chain]
-      .reverse()
+      .toReversed()
       .find(
         (entry) =>
           !entry.startsWith("@media") &&
@@ -329,6 +329,14 @@ function scanCss(css: string): { declarations: Declaration[]; ignored: number } 
   }
 
   function parseBlock(chain: string[], depth: number): void {
+    const skipBlock = () => {
+      let open = 1;
+      while (index < text.length && open > 0) {
+        if (text[index] === "{") open += 1;
+        if (text[index] === "}") open -= 1;
+        index += 1;
+      }
+    };
     while (index < text.length) {
       if (text[index] === "}") {
         index += 1;
@@ -339,14 +347,7 @@ function scanCss(css: string): { declarations: Declaration[]; ignored: number } 
       const trimmed = prelude.trim();
       if (end === "{") {
         if (depth < 12) parseBlock([...chain, trimmed], depth + 1);
-        else {
-          let open = 1;
-          while (index < text.length && open > 0) {
-            if (text[index] === "{") open += 1;
-            if (text[index] === "}") open -= 1;
-            index += 1;
-          }
-        }
+        else skipBlock();
       } else if (trimmed.startsWith("--")) {
         const colon = trimmed.indexOf(":");
         if (colon > 2) {
@@ -672,7 +673,7 @@ const TAILWIND_GROUPS: readonly { key: string; category: TokenCategory }[] = [
   { key: "boxShadow", category: "shadow" },
 ];
 
-function text(value: JsValue): string | null {
+function stringOf(value: JsValue): string | null {
   if (typeof value === "string") return value;
   if (typeof value === "number") return String(value);
   return null;
@@ -714,6 +715,34 @@ function extractTailwind(source: string, collector: Collector): void {
       }
       const flat: { name: string; value: JsValue }[] = [];
       flatten(value, "", flat);
+      const addFontSizeItem = (name: string, items: JsValue[]) => {
+        const size = stringOf(items[0]);
+        if (size) collector.add("fontSize", entryFor(name, size, "fontSize"));
+        addFontSizeDetail(name, items[1]);
+      };
+      const addPartsItem = (name: string, items: JsValue[], category: TokenCategory) => {
+        const parts = items.map(stringOf).filter((part): part is string => part !== null);
+        if (parts.length === 0) return;
+        collector.add(
+          category,
+          entryFor(
+            name,
+            parts
+              .map((part) => (/\s/u.test(part) && !/^["']/u.test(part) ? `"${part}"` : part))
+              .join(", "),
+            category,
+          ),
+        );
+      };
+      const addFontSizeDetail = (name: string, detail: JsValue) => {
+        if (isObject(detail)) {
+          const lineHeight = stringOf(detail.lineHeight);
+          if (lineHeight) collector.add("lineHeight", entryFor(name, lineHeight, "lineHeight"));
+          const tracking = stringOf(detail.letterSpacing);
+          if (tracking) collector.add("letterSpacing", entryFor(name, tracking, "letterSpacing"));
+        } else if (stringOf(detail))
+          collector.add("lineHeight", entryFor(name, stringOf(detail)!, "lineHeight"));
+      };
       for (const item of flat) {
         if (!item.name && group.category !== "spacing") continue;
         const path = `${origin}.${group.key}.${item.name}`;
@@ -726,31 +755,14 @@ function extractTailwind(source: string, collector: Collector): void {
           continue;
         }
         if (group.category === "fontSize" && Array.isArray(item.value)) {
-          const size = text(item.value[0]);
-          if (size) collector.add("fontSize", entryFor(item.name, size, "fontSize"));
-          const detail = item.value[1];
-          if (isObject(detail)) {
-            const lineHeight = text(detail.lineHeight);
-            if (lineHeight)
-              collector.add("lineHeight", entryFor(item.name, lineHeight, "lineHeight"));
-            const tracking = text(detail.letterSpacing);
-            if (tracking)
-              collector.add("letterSpacing", entryFor(item.name, tracking, "letterSpacing"));
-          } else if (text(detail))
-            collector.add("lineHeight", entryFor(item.name, text(detail)!, "lineHeight"));
+          addFontSizeItem(item.name, item.value);
           continue;
         }
         if (Array.isArray(item.value)) {
-          const parts = item.value.map(text).filter((part): part is string => part !== null);
-          if (parts.length > 0) {
-            const joined = parts
-              .map((part) => (/\s/u.test(part) && !/^["']/u.test(part) ? `"${part}"` : part))
-              .join(", ");
-            collector.add(group.category, entryFor(item.name, joined, group.category));
-          }
+          addPartsItem(item.name, item.value, group.category);
           continue;
         }
-        const value2 = text(item.value);
+        const value2 = stringOf(item.value);
         if (value2 === null) continue;
         collector.add(group.category, entryFor(item.name || "base", value2, group.category));
       }

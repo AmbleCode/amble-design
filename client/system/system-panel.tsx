@@ -234,7 +234,7 @@ function SystemPage({ systemId }: { systemId: string }) {
   const summary = data.systems.find((system) => system.id === systemId);
   const name = summary?.name ?? systemId;
   const overview = useSystemFile(systemId, null);
-  const files = overview.data?.preset.files ?? [];
+  const files = useMemo(() => overview.data?.preset.files ?? [], [overview.data]);
   const manifestFile = useSystemFile(systemId, "manifest.json", files.includes("manifest.json"));
   const manifest = useMemo(
     () => parseSystemManifest(manifestFile.data?.file?.content),

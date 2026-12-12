@@ -140,7 +140,7 @@ describe("stream B contracts", () => {
 
 describe("stream B handlers", () => {
   let directory: string;
-  let handlers: Map<string, (input: unknown, context: PluginHandlerContext) => Promise<any>>;
+  let handlers: Map<string, (input: unknown, context: PluginHandlerContext) => Promise<unknown>>;
 
   function register(dataDirectory: string | undefined) {
     handlers = new Map();
@@ -194,35 +194,51 @@ describe("stream B handlers", () => {
       html: '<h1>Hi</h1><script>x=/*EDITMODE-BEGIN*/{"size":3}/*EDITMODE-END*/;</script>',
       expectedRevision: 1,
     });
-    const call = (name: string, input: unknown) => handlers.get(name)!(input, context);
-    const added = await call("add_design_comment", {
-      ...scope,
-      artifactId: "page",
-      text: "Bigger",
-      target,
-      expectedRevision: 1,
-    });
+    const call = <T = unknown>(name: string, input: unknown) =>
+      handlers.get(name)!(input, context) as Promise<T>;
+    const added = await call<ReturnType<typeof addDesignComment.output.parse>>(
+      "add_design_comment",
+      {
+        ...scope,
+        artifactId: "page",
+        text: "Bigger",
+        target,
+        expectedRevision: 1,
+      },
+    );
     expect(addDesignComment.output.safeParse(added).success).toBe(true);
-    const listed = await call("list_design_comments", { ...scope, artifactId: "page" });
+    const listed = await call<ReturnType<typeof listDesignComments.output.parse>>(
+      "list_design_comments",
+      { ...scope, artifactId: "page" },
+    );
     expect(listDesignComments.output.safeParse(listed).success).toBe(true);
-    const resolved = await call("resolve_design_comment", {
-      ...scope,
-      artifactId: "page",
-      commentId: added.commentId,
-      resolution: "Done",
-      expectedRevision: listed.revision,
-    });
+    const resolved = await call<ReturnType<typeof resolveDesignComment.output.parse>>(
+      "resolve_design_comment",
+      {
+        ...scope,
+        artifactId: "page",
+        commentId: added.commentId,
+        resolution: "Done",
+        expectedRevision: listed.revision,
+      },
+    );
     expect(resolveDesignComment.output.parse(resolved).comments[0].status).toBe("resolved");
 
-    const tweaks = await call("read_design_tweaks", { ...scope, artifactId: "page" });
+    const tweaks = await call<ReturnType<typeof readDesignTweaks.output.parse>>(
+      "read_design_tweaks",
+      { ...scope, artifactId: "page" },
+    );
     expect(readDesignTweaks.output.parse(tweaks).tweaks).toHaveLength(1);
     const snapshot = await service.snapshot(scope, context);
-    const patched = await call("patch_design_tweaks", {
-      ...scope,
-      artifactId: "page",
-      values: { size: 5 },
-      expectedRevision: snapshot.revision,
-    });
+    const patched = await call<ReturnType<typeof patchDesignTweaks.output.parse>>(
+      "patch_design_tweaks",
+      {
+        ...scope,
+        artifactId: "page",
+        values: { size: 5 },
+        expectedRevision: snapshot.revision,
+      },
+    );
     expect(patchDesignTweaks.output.parse(patched).document?.html).toContain('{"size":5}');
   });
 });

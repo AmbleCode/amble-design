@@ -3,7 +3,7 @@
   "id": "raycast",
   "kind": "system",
   "name": "Raycast",
-  "summary": "Bundled OpenDesign package for Raycast, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Raycast, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Developer Tools",
   "fileCount": 24,

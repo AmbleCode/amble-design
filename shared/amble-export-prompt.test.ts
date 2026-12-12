@@ -14,7 +14,9 @@ describe("ambleExportPrompt", () => {
   test("names the design and every id the agent tools need", () => {
     const prompt = ambleExportPrompt(base);
     expect(prompt).toContain("Build the Amble Design page");
-    expect(prompt).not.toMatch(/\bAmble\b/u);
+    // The guard keeps the retired product name out of agent-visible text; naming the current name
+    // here rejects the correct prompt.
+    expect(prompt).not.toMatch(/\bLyre\b/u);
     expect(prompt).toContain("“Landing Page”");
     expect(prompt).toContain("projectId: prj_a");
     expect(prompt).toContain("workspaceId: wks_b");

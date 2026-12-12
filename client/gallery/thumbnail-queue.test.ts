@@ -9,17 +9,24 @@ function deferred() {
   return { promise, resolve };
 }
 
+function enqueueGated(
+  queue: ReturnType<typeof createThumbnailQueue>,
+  gate: { promise: Promise<void> },
+  started: number[],
+  index: number,
+) {
+  return queue.enqueue("visible", () => {
+    started.push(index);
+    return gate.promise;
+  });
+}
+
 describe("thumbnail queue", () => {
   test("runs at most `limit` jobs at a time", async () => {
     const queue = createThumbnailQueue(2);
     const gates = [deferred(), deferred(), deferred()];
     const started: number[] = [];
-    const jobs = gates.map((gate, index) =>
-      queue.enqueue("visible", () => {
-        started.push(index);
-        return gate.promise;
-      }),
-    );
+    const jobs = gates.map((gate, index) => enqueueGated(queue, gate, started, index));
     expect(started).toEqual([0, 1]);
     gates[0]!.resolve();
     await jobs[0]!.done;
