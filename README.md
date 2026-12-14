@@ -438,7 +438,7 @@ NOTICE.md is unchanged. The validator's rules follow their public conventions on
 
 The screens in `client/codesign/generated/` and the server logic in `server/codesign/generated/` are
 built from Open CoDesign (MIT) and are not committed.
-The plugin release builds them from the commit in `tools/codesign-ui/upstream.json` before packaging.
+CI builds them from the commit in `tools/codesign-ui/upstream.json` before packaging.
 To run the add-on from a checkout, build them once:
 
 ```
