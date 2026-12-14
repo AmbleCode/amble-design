@@ -421,9 +421,23 @@ NOTICE.md is unchanged. The validator's rules follow their public conventions on
   already uses, or a new `data-notes` attribute, checks that the result reads back exactly, and otherwise
   fails with `LYRE_DESIGN_NOTES_UNSAFE`.
 
+## Files, design systems and checks
+
+- **Files beside a design.** A design keeps its page (`index.html`, revisioned) and supporting files
+  such as `DESIGN.md`, data and images. They are listed under Files, written into the preview, and
+  readable and writable by your agents. Demo packs add their input files to a new design.
+- **Development server preview.** A design can show a server running on the computer that runs Amble
+  instead of its own page. That address only loads where the browser can reach it, so not from
+  another device.
+- **Design systems.** Create, import, copy, edit (with your agent), check, rename, delete and export
+  your own systems, and start a design from one.
+- **Element editing** changes the page's source directly, with undo and redo.
+- **Editable PowerPoint** and the rendered checks need Chrome or Edge on the computer that runs Amble.
+
 ## The interface build
 
-The screens in `client/codesign/generated/` are built from Open CoDesign (MIT) and are not committed.
+The screens in `client/codesign/generated/` and the server logic in `server/codesign/generated/` are
+built from Open CoDesign (MIT) and are not committed.
 The plugin release builds them from the commit in `tools/codesign-ui/upstream.json` before packaging.
 To run the add-on from a checkout, build them once:
 

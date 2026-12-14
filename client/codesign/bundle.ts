@@ -12,6 +12,10 @@ export interface AmbleBridge {
   sendRequest(artifactId: string | null, request: string): Promise<Delivery>;
   /** The Amble tools upstream has no screen for: history, variants, systems, checks and the rest. */
   openTools(artifactId: string | null, create: boolean): void;
+  /** The files kept beside a design, for writing into its preview. */
+  assets(designId: string): import("../../shared/inline-assets").DesignAssets;
+  /** A data address for one of those files, or undefined until it is loaded. */
+  assetUrl(designId: string, path: string): string | undefined;
   /** The interface reports how to reload after the tools changed something. */
   ready(reload: (artifactId: string | null) => void): void;
 }

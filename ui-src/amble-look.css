@@ -161,3 +161,8 @@ main:has(.amble-design-files) .amble-design-zoom {
     justify-content: flex-start;
   }
 }
+
+/* Amble owns the workspace, so the folder buttons beside its name are not shown. */
+.codesign-workspace-summary > :first-child > :last-child {
+  display: none;
+}

@@ -25,6 +25,26 @@ import {
   listDesignPresets,
   resolveDesignComment,
   updateDesignComment,
+  listDesignFiles,
+  readDesignFile,
+  writeDesignFile,
+  getDesignPreview,
+  setDesignPreview,
+  detectDesignPreview,
+  seedDesignDemo,
+  previewDesignFile,
+  designSourceEdit,
+  listDesignSystems,
+  readDesignSystem,
+  createDesignSystem,
+  forkDesignSystem,
+  validateDesignSystem,
+  updateDesignSystem,
+  importDesignSystem,
+  applyDesignSystem,
+  removeDesignSystem,
+  exportDesignSystem,
+  openDesignSystemEditor,
 } from "../../shared/actions";
 import {
   exportDesign,
@@ -33,6 +53,8 @@ import {
 } from "../../shared/actions/stream-d";
 import { designTemplate } from "../../shared/templates";
 import { availableExportFormats } from "../export/registry";
+import { downloadBytes, exportBrowser } from "../export/browser";
+import { decodeBase64 } from "../../shared/bytes";
 import { createSeam } from "./seam";
 import { ambleVariables, isDarkTheme } from "./theme";
 import type { DesignRpc } from "./types";
@@ -45,6 +67,55 @@ interface BrowserGlobals {
 }
 
 const browser = () => globalThis as unknown as BrowserGlobals;
+
+/** The slice of the browser's file input that reading picked files needs. */
+interface FileInput {
+  type: string;
+  multiple: boolean;
+  accept: string;
+  files: ArrayLike<{ name: string }> | null;
+  addEventListener(type: "cancel" | "change", listener: () => void): void;
+  click(): void;
+}
+
+interface PickerBrowser {
+  document: { createElement(tag: "input"): FileInput };
+  FileReader: new () => {
+    result: unknown;
+    error: unknown;
+    addEventListener(type: "error" | "load", listener: () => void): void;
+    readAsDataURL(file: unknown): void;
+  };
+}
+
+function pickFiles(): Promise<{ name: string; dataBase64: string }[]> {
+  const page = globalThis as unknown as PickerBrowser;
+  return new Promise((resolve) => {
+    const input = page.document.createElement("input");
+    input.type = "file";
+    input.multiple = true;
+    input.accept = ".md,.markdown,.css,.svg,.png,.jpg,.jpeg,.gif,.webp,.woff,.woff2,.ttf,.otf";
+    input.addEventListener("cancel", () => resolve([]));
+    input.addEventListener("change", () => {
+      const read = (file: { name: string }) =>
+        new Promise<{ name: string; dataBase64: string }>((done, fail) => {
+          const reader = new page.FileReader();
+          reader.addEventListener("error", () => fail(reader.error));
+          reader.addEventListener("load", () =>
+            done({ name: file.name, dataBase64: String(reader.result).split(",")[1] ?? "" }),
+          );
+          reader.readAsDataURL(file);
+        });
+      void Promise.all(Array.from(input.files ?? [], read)).then(resolve, () => resolve([]));
+    });
+    input.click();
+  });
+}
+
+function saveText(filename: string, content: string): void {
+  const page = exportBrowser();
+  if (page) downloadBytes(page, content, "text/markdown", filename);
+}
 
 function useDesignRpc(): DesignRpc {
   const calls = {
@@ -62,6 +133,26 @@ function useDesignRpc(): DesignRpc {
     delete_design_comment: useRpc(deleteDesignComment),
     list_design_presets: useRpc(listDesignPresets),
     get_design_preset: useRpc(getDesignPreset),
+    list_design_files: useRpc(listDesignFiles),
+    read_design_file: useRpc(readDesignFile),
+    write_design_file: useRpc(writeDesignFile),
+    get_design_preview: useRpc(getDesignPreview),
+    set_design_preview: useRpc(setDesignPreview),
+    detect_design_preview: useRpc(detectDesignPreview),
+    seed_design_demo: useRpc(seedDesignDemo),
+    preview_design_file: useRpc(previewDesignFile),
+    design_source_edit: useRpc(designSourceEdit),
+    list_design_systems: useRpc(listDesignSystems),
+    read_design_system: useRpc(readDesignSystem),
+    create_design_system: useRpc(createDesignSystem),
+    fork_design_system: useRpc(forkDesignSystem),
+    validate_design_system: useRpc(validateDesignSystem),
+    update_design_system: useRpc(updateDesignSystem),
+    import_design_system: useRpc(importDesignSystem),
+    apply_design_system: useRpc(applyDesignSystem),
+    delete_design_system: useRpc(removeDesignSystem),
+    export_design_system: useRpc(exportDesignSystem),
+    open_design_system_editor: useRpc(openDesignSystemEditor),
   } as Record<string, (input: never) => Promise<unknown>>;
   const ref = useRef(calls);
   ref.current = calls;
@@ -85,6 +176,18 @@ function useExport(projectId: string, workspaceId: string, rpc: DesignRpc) {
     () => async (format: string, artifactId: string, html: string) => {
       const scope = { projectId, workspaceId };
       const found = await ref.current.capabilities(scope);
+      if (format === "pptx-editable") {
+        const result = (await ref.current.renderPptx({
+          ...scope,
+          artifactId,
+          editable: true,
+        } as never)) as { base64: string; mediaType: string; fileName: string };
+        const target = exportBrowser();
+        const bytes = decodeBase64(result.base64);
+        if (!target || !bytes) throw new Error("The presentation could not be saved here.");
+        downloadBytes(target, bytes, result.mediaType, result.fileName);
+        return;
+      }
       const wanted = format === "pdf" && found.render ? "pdf-file" : format;
       const chosen = availableExportFormats("web", found).find((item) => item.id === wanted);
       if (!chosen) throw new Error(`${format} export is not available here.`);
@@ -113,13 +216,19 @@ function requestText(
   scope: { projectId: string; workspaceId: string },
   artifactId: string | null,
   request: string,
+  systemId?: string,
 ): string {
   return [
     request || "Help me revise this Amble Design artifact. Ask what I want changed.",
     "",
     `Amble Design scope: projectId ${scope.projectId}, workspaceId ${scope.workspaceId}.`,
+    ...(systemId
+      ? [
+          `This design shows the design system ${systemId}. Change it with read_design_system and write_design_system_file, not update_design_artifact, then run validate_design_system.`,
+        ]
+      : []),
     artifactId
-      ? `Read artifactId ${artifactId} with read_design_artifact. Get expectedRevision from list_design_artifacts before saving requested edits with update_design_artifact.`
+      ? `Check list_design_files for input files kept with it (briefs, data, DESIGN.md). Read artifactId ${artifactId} with read_design_artifact. Get expectedRevision from list_design_artifacts before saving requested edits with update_design_artifact.`
       : "Use the Amble Design tools in this workspace to create a design.",
   ].join("\n");
 }
@@ -155,11 +264,22 @@ export function DesignApp(props: DesignStudioProps) {
       language: browser().navigator?.language ?? "en",
       exportDesign: exportDesignFile,
       openExternal: (url) => browser().open(url, "_blank", "noopener,noreferrer"),
+      pickFiles,
+      saveText,
     });
     const bridge: AmbleBridge = {
       api: seam.api,
+      assets: seam.assets,
+      assetUrl: seam.assetUrl,
       sendRequest: (artifactId, request) =>
-        handoffRef.current(requestText({ projectId, workspaceId }, artifactId, request)),
+        handoffRef.current(
+          requestText(
+            { projectId, workspaceId },
+            artifactId,
+            request,
+            artifactId ? seam.systemFor(artifactId) : undefined,
+          ),
+        ),
       openTools: (designId, create) => setTools({ designId, create }),
       ready: (next) => {
         reload.current = next;

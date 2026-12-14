@@ -11,17 +11,51 @@ const artifact = {
   updatedAt: 1_790_000_100_000,
 };
 
-function seam(calls: { operation: string; input: Record<string, unknown> }[] = []) {
+function seam(
+  calls: { operation: string; input: Record<string, unknown> }[] = [],
+  files = new Map<string, { content: string; encoding: "utf8" | "base64"; updatedAt: number }>(),
+  exported: string[] = [],
+) {
   let html = "<h1>one</h1>";
+  let clock = 1_790_000_200_000;
+  let preview: Record<string, unknown> = { mode: null, url: null };
   return createSeam({
     scope: { projectId: "p", workspaceId: "w" },
     workspaceName: "Sample",
     starterHtml: "<!doctype html>",
     language: "es-MX",
-    exportDesign: async () => {},
+    exportDesign: async (format) => void exported.push(format),
     openExternal: () => {},
+    pickFiles: async () => [{ name: "DESIGN.md", dataBase64: btoa("# Ours") }],
+    saveText: (filename, content) =>
+      calls.push({ operation: "save", input: { filename, content } }),
     rpc: async (operation, input) => {
       calls.push({ operation, input });
+      if (operation === "list_design_files") {
+        return {
+          files: [...files].map(([path, file]) => ({
+            path,
+            bytes: file.content.length,
+            updatedAt: file.updatedAt,
+            encoding: file.encoding,
+          })),
+        };
+      }
+      if (operation === "read_design_file") return files.get(String(input.path));
+      if (operation === "write_design_file") {
+        const content = String(input.content);
+        const encoding = input.encoding === "base64" ? "base64" : "utf8";
+        files.set(String(input.path), { content, encoding, updatedAt: (clock += 1) });
+        return { path: input.path, bytes: content.length, updatedAt: clock, encoding };
+      }
+      if (operation === "get_design_preview") return preview;
+      if (operation === "set_design_preview") {
+        preview = { mode: input.mode, url: input.url };
+        return preview;
+      }
+      if (operation === "list_design_systems") return { systems: [] };
+      if (operation === "list_design_presets") return { systems: [{ id: "acme", name: "Acme" }] };
+      if (operation === "export_design_system") return { filename: "DESIGN.md", content: "# Ours" };
       if (operation === "list_design_artifacts") return { revision: 7, artifacts: [artifact] };
       if (operation === "read_design_artifact") return { artifact, html };
       if (operation === "update_design_artifact") html = String(input.html);
@@ -80,11 +114,13 @@ describe("window.codesign", () => {
     });
   });
 
-  it("does not pass a picture-only deck off as an editable one", async () => {
-    const api = seam().api as unknown as { export: Call };
-    await expect(
-      api.export({ format: "pptx", renderMode: "native", designId: "landing", artifactSource: "" }),
-    ).rejects.toThrow("Editable PowerPoint");
+  it("asks for an editable deck by its own format, never the picture one", async () => {
+    const formats: string[] = [];
+    const api = seam([], new Map(), formats).api as unknown as { export: Call };
+    const request = { format: "pptx", designId: "landing", artifactSource: "" };
+    await api.export({ ...request, renderMode: "native" });
+    await api.export(request);
+    expect(formats).toEqual(["pptx-editable", "pptx"]);
   });
 
   it("keeps the same objects and functions across reads, so screens do not reload forever", () => {
@@ -109,5 +145,94 @@ describe("window.codesign", () => {
       await expect(call()).rejects.toThrow("Amble handles this");
     }
     expect(typeof api.settings.onSomething(() => {})).toBe("function");
+  });
+});
+
+describe("files kept beside a design", () => {
+  interface Files {
+    files: {
+      list(id: string): Promise<{ path: string }[]>;
+      listDir(id: string, dir?: string): Promise<{ name: string; type: string }[]>;
+      read(id: string, path: string): Promise<{ content: string; kind: string }>;
+      write(id: string, path: string, content: string): Promise<unknown>;
+      importToWorkspace(input: unknown): Promise<{ path: string }[]>;
+      onChanged(listener: (event: { designId: string }) => void): () => void;
+    };
+  }
+
+  it("lists them by folder, reads text and serves binary files by address", async () => {
+    const files = new Map([
+      ["DESIGN.md", { content: "# Brief", encoding: "utf8" as const, updatedAt: 1 }],
+      ["assets/logo.png", { content: "QUJD", encoding: "base64" as const, updatedAt: 2 }],
+    ]);
+    const made = seam([], files);
+    const api = made.api as unknown as Files;
+    expect((await api.files.list("landing")).map((file) => file.path)).toEqual([
+      "index.html",
+      "DESIGN.md",
+      "assets/logo.png",
+    ]);
+    expect(await api.files.listDir("landing")).toMatchObject([
+      { name: "index.html", type: "file" },
+      { name: "DESIGN.md", type: "file" },
+      { name: "assets", type: "directory" },
+    ]);
+    expect(await api.files.read("landing", "DESIGN.md")).toMatchObject({
+      content: "# Brief",
+      kind: "design-system",
+    });
+    expect((await api.files.read("landing", "assets/logo.png")).content).toBe("");
+    expect(made.assetUrl("landing", "assets/logo.png")).toBe("data:image/png;base64,QUJD");
+  });
+
+  it("never replaces a file when the person drops another with the same name", async () => {
+    const files = new Map([
+      ["assets/a.png", { content: "QQ==", encoding: "base64" as const, updatedAt: 1 }],
+    ]);
+    const api = seam([], files).api as unknown as Files;
+    const [added] = await api.files.importToWorkspace({
+      designId: "landing",
+      source: "canvas",
+      blobs: [{ name: "a.png", dataBase64: "Qg==" }],
+    });
+    expect(added?.path).toBe("assets/a (2).png");
+    expect(files.get("assets/a.png")?.content).toBe("QQ==");
+  });
+
+  it("tells the screen when an agent changes a file without changing the page", async () => {
+    const files = new Map([
+      ["DESIGN.md", { content: "one", encoding: "utf8" as const, updatedAt: 1 }],
+    ]);
+    const made = seam([], files);
+    const api = made.api as unknown as Files;
+    const changed: string[] = [];
+    api.files.onChanged((event) => changed.push(event.designId));
+    await made.poll();
+    await api.files.read("landing", "DESIGN.md");
+    await made.poll();
+    expect(changed).toEqual([]);
+    files.set("DESIGN.md", { content: "two", encoding: "utf8", updatedAt: 2 });
+    await made.poll();
+    expect(changed).toEqual(["landing"]);
+  });
+});
+
+describe("design systems", () => {
+  interface Systems {
+    designSystems: {
+      list(): Promise<{ id: string; builtin: boolean }[]>;
+      export(id: string): Promise<string>;
+    };
+  }
+
+  it("keeps the bundled systems in the library and downloads exports", async () => {
+    const calls: { operation: string; input: Record<string, unknown> }[] = [];
+    const api = seam(calls).api as unknown as Systems;
+    expect(await api.designSystems.list()).toMatchObject([{ id: "acme", builtin: true }]);
+    await api.designSystems.export("builtin:ibm");
+    expect(calls.find((call) => call.operation === "save")?.input).toEqual({
+      filename: "DESIGN.md",
+      content: "# Ours",
+    });
   });
 });
