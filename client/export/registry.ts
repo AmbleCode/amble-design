@@ -7,6 +7,7 @@ import {
   type RenderedPptx,
 } from "./capabilities";
 import { htmlExportFormat } from "./formats/html";
+import type { Delivery } from "../chat/handoff";
 import { ambleExportFormat } from "./formats/amble";
 import { streamDExportFormats } from "./slots/stream-d";
 
@@ -20,6 +21,8 @@ export interface ExportContext {
   platform: "ios" | "android" | "web";
   /** Show a short message in the studio's notice line. */
   notify(message: string): void;
+  /** Put a request in the workspace chat box. Absent where there is no chat to reach. */
+  send?(request: string): Promise<Delivery>;
   /**
    * Render the saved design to PNG or PDF on the computer that runs Amble. Undefined when that
    * computer has no Chromium-family browser. It renders the saved revision, not unsaved edits.
@@ -57,7 +60,7 @@ export interface ExportFormat {
  * change. Reserved ids and intended owners:
  *
  *   html      built in (this stream)
- *   lyre      copies an agent prompt that builds the design into the project; needs no DOM
+ *   lyre      asks an agent in chat to build the design into the project; needs no DOM
  *   markdown  stream D: client-side HTML to Markdown
  *   zip       stream D: client-side archive of the HTML and extracted assets
  *   pdf       stream D: the browser print dialog (a person saves the PDF there)

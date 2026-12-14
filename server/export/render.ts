@@ -193,8 +193,7 @@ export async function renderDesign(options: RenderOptions): Promise<Uint8Array> 
         diagnostics
           .split("\n")
           .map((line) => line.trim())
-          .filter(Boolean)
-          .at(-1) ?? "no output";
+          .findLast(Boolean) ?? "no output";
       throw new ExportError(
         "LYRE_DESIGN_EXPORT_FAILED",
         `${browser.name} did not produce a ${format.toUpperCase()} (${reason.slice(0, 200)}).`,

@@ -1,0 +1,113 @@
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+} from "react";
+import { useCodesignStore } from "../upstream/apps/desktop/src/renderer/src/store";
+import { sendDesignRequest } from "./workspace-brief";
+
+type InspectorAction = (() => void) | null;
+const InspectorContext = createContext<{
+  expandInspector: InspectorAction;
+  setExpandInspector: Dispatch<SetStateAction<InspectorAction>>;
+} | null>(null);
+
+export function PreviewInspectorActions({ children }: { children: ReactNode }) {
+  const [expandInspector, setExpandInspector] = useState<InspectorAction>(null);
+  const value = useMemo(() => ({ expandInspector, setExpandInspector }), [expandInspector]);
+  return <InspectorContext.Provider value={value}>{children}</InspectorContext.Provider>;
+}
+
+export function usePreviewInspector() {
+  const [collapsed, setCollapsed] = useState(true);
+  const register = useContext(InspectorContext)?.setExpandInspector;
+  useEffect(() => {
+    if (!register) return;
+    register(() => () => setCollapsed(false));
+    return () => register(null);
+  }, [register]);
+  return [collapsed, setCollapsed] as const;
+}
+
+export function PreviewActions({ children }: { children: ReactNode }) {
+  const expandInspector = useContext(InspectorContext)?.expandInspector;
+  const hasDesign = useCodesignStore((state) => state.currentDesignId !== null);
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const id = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    function dismissOutside(event: PointerEvent) {
+      if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
+    }
+    document.addEventListener("pointerdown", dismissOutside);
+    return () => document.removeEventListener("pointerdown", dismissOutside);
+  }, [open]);
+
+  return (
+    <div
+      ref={root}
+      className="amble-design-actions"
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !open) return;
+        event.stopPropagation();
+        setOpen(false);
+        trigger.current?.focus();
+      }}
+    >
+      <button
+        ref={trigger}
+        type="button"
+        className="amble-design-more codesign-preview-control"
+        aria-label="More preview actions"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen(!open)}
+      >
+        <span aria-hidden="true">⋯</span>
+      </button>
+      <div
+        id={id}
+        className="amble-design-action-list"
+        data-open={open}
+        onClick={(event) => {
+          if (!open || !(event.target instanceof Element)) return;
+          const button = event.target.closest("button");
+          if (button && !button.hasAttribute("aria-haspopup")) {
+            setOpen(false);
+            trigger.current?.focus();
+          }
+        }}
+      >
+        {expandInspector ? (
+          <button
+            type="button"
+            className="amble-design-inspector-action codesign-preview-control"
+            onClick={expandInspector}
+          >
+            Inspector
+          </button>
+        ) : null}
+        {hasDesign ? (
+          <button
+            type="button"
+            className="codesign-preview-control"
+            onClick={() => void sendDesignRequest()}
+          >
+            Send to chat
+          </button>
+        ) : null}
+        {children}
+      </div>
+    </div>
+  );
+}

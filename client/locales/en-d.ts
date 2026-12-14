@@ -2,7 +2,7 @@
 export const EN_STREAM_D: Readonly<Record<string, string>> = {
   // Export formats
   "export.lyre": "Export to Amble",
-  "export.lyre.hint": "Copy a prompt for an agent",
+  "export.lyre.hint": "Ask an agent to build it in your project",
   "export.lyre.copied":
     "Prompt copied. Paste it into an agent message to build this design into the project.",
   "export.lyre.unavailable": "Copy is unavailable on this client.",

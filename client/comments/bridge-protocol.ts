@@ -49,7 +49,9 @@ export type OutboundMessage =
   | { type: "focus"; id: string | null }
   | { type: "tweaks"; values: TweakValues }
   /** Ask the frame to report one element again (after an edit reloads the document). */
-  | { type: "inspect"; selector: string };
+  | { type: "inspect"; selector: string }
+  /** Start in-frame text editing on one element (the canvas toolbar's Text action). */
+  | { type: "inline-edit"; selector: string };
 
 export type InboundMessage =
   | { type: "ready" }
@@ -58,7 +60,18 @@ export type InboundMessage =
   | { type: "pins-state"; missing: string[]; total: number }
   | { type: "pick"; target: CommentTarget }
   | { type: "edit-select"; target: EditTarget }
-  | { type: "edit-gone"; selector: string };
+  | { type: "edit-gone"; selector: string }
+  /** Text committed by the frame's inline editor, still untrusted until the host validates it. */
+  | { type: "edit-text"; selector: string; tag: string; before: string; after: string }
+  /** One quick style action from the frame's floating toolbar. */
+  | { type: "edit-style"; selector: string; tag: string; property: string; value: string };
+
+/** The only properties the in-frame toolbar may set, and the values it may use. */
+export const TOOLBAR_STYLES: Readonly<Record<string, readonly string[]>> = {
+  "font-weight": ["400", "500", "600", "700"],
+  "text-align": ["left", "center", "right"],
+};
+const TEXT_MAX = 5000;
 
 export function isNonce(value: unknown): value is string {
   return typeof value === "string" && NONCE_PATTERN.test(value);
@@ -148,9 +161,38 @@ export function parseInbound(data: unknown, nonce: string): InboundMessage | nul
         data.selector.length <= COMMENT_MAX_SELECTOR
         ? { type: "edit-gone", selector: data.selector }
         : null;
+    case "edit-text": {
+      const selector = boundedSelector(data.selector);
+      if (!selector) return null;
+      if (typeof data.tag !== "string" || !TAG.test(data.tag)) return null;
+      if (typeof data.before !== "string" || typeof data.after !== "string") return null;
+      if (data.before.length > TEXT_MAX || data.after.length > TEXT_MAX) return null;
+      return { type: "edit-text", selector, tag: data.tag, before: data.before, after: data.after };
+    }
+    case "edit-style": {
+      const selector = boundedSelector(data.selector);
+      if (!selector) return null;
+      if (typeof data.tag !== "string" || !TAG.test(data.tag)) return null;
+      if (typeof data.property !== "string" || typeof data.value !== "string") return null;
+      const allowed = TOOLBAR_STYLES[data.property];
+      if (!allowed || !allowed.includes(data.value)) return null;
+      return {
+        type: "edit-style",
+        selector,
+        tag: data.tag,
+        property: data.property,
+        value: data.value,
+      };
+    }
     default:
       return null;
   }
+}
+
+function boundedSelector(value: unknown): string | null {
+  return typeof value === "string" && value.length > 0 && value.length <= COMMENT_MAX_SELECTOR
+    ? value
+    : null;
 }
 
 /** The pins to draw for the comments that point at an element. */

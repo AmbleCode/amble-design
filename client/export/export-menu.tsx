@@ -23,6 +23,7 @@ export function exportEntries(studio: StudioApi): MenuEntry[] {
         html: studio.draft.value || document.html,
         platform: studio.platform,
         notify: studio.actions.setNotice,
+        send: studio.handoff,
         renderBrowser: capabilities.browser,
         renderPptxOnServer: renderPptx
           ? () => renderPptx({ artifactId: document.artifact.id })

@@ -669,7 +669,7 @@ export function htmlToMarkdown(html: string, options: MarkdownOptions = {}): str
   const body = findFirst(root, "body") ?? root;
   const blocks = renderBlocks(body.children, { options, slides: { count: 0 } });
   const title = options.title?.trim();
-  if (title && !blocks.some((block) => /^# /u.test(block)))
+  if (title && !blocks.some((block) => block.startsWith("# ")))
     blocks.unshift(`# ${escapeText(title).replace(/\n/gu, " ")}`);
   const text = blocks
     .join("\n\n")

@@ -1,28 +1,32 @@
-# Amble (formerly Amble) Design
+# Amble Design
 
 Amble Design is an optional Amble add-on that turns a brief into an editable HTML
 design inside a workspace panel. Amble agents and the panel work on the same
 artifacts and share one revision history.
 
-It is bundled with the Amble desktop app. Enable it under Settings > Plugins and
-review the source first: add-ons run trusted code.
+It is downloaded on demand, not included in the Amble installer. Install it from the
+first-run Plugins step or Settings > Plugins, and review the source first: add-ons run
+trusted code.
 
 ## What it does
 
-- **Navigation panel.** **Design** sits in the sidebar next to Chords and Schedules.
-  It opens a full screen with a workspace picker and the same studio, so the
+- **Navigation panel.** **Design** sits in the sidebar next to Bots and Schedules.
+  It opens a full screen with a workspace picker and the same interface, so the
   design surface is reachable without opening a workspace first. The workspace
   panel stays available for editing in place.
 - **Brief to artifact.** You or an agent creates a design artifact: one
   self-contained HTML document with inline styles.
-- **Gallery.** Designs open on a thumbnail gallery (a list on phones). Each
-  thumbnail is the design's real HTML in a small, script-free frame. Search and
-  filter by kind, then open a design into a tab.
-- **Studio.** An open design gets the full stage. The toolbar has a
-  Preview / Code switch, a viewport menu (Desktop, Tablet 820x1180, Mobile
-  390x844), zoom, full screen, an Export menu and Save revision. On phones the
-  stage is full width with a back button and the extra controls sit in a More
-  menu.
+- **The interface.** Your designs, the open design with its preview, files,
+  comments and tweaks, in Open CoDesign's layout with Amble's colours. It works
+  on desktop and phone browsers.
+- **Chat stays in Amble.** There is no chat inside Design. A request, a comment
+  or a tools request goes into the workspace's current chat box with **Send to
+  chat**, after anything already typed there, and is not sent for you. With no
+  agent in the workspace it is copied to the clipboard.
+- **Design tools.** The title-bar button opens Amble's tools for the design:
+  source editing, element editing, viewports and breakpoints, history, variants,
+  design systems, accessibility checks, decks, exports, and the New design
+  dialog with starters, templates and markup import.
 - **Always current.** The panel re-reads the project when the window regains
   focus and every few seconds while visible, so an agent's edit shows up
   without reselecting the design. If you have unsaved source edits when an
@@ -30,6 +34,11 @@ review the source first: add-ons run trusted code.
   **Reload** or **Keep mine**.
 - **Edit in place.** Edit the source in Code view, or let an agent rewrite the
   whole document. Either path adds a revision.
+- **Edit on the canvas.** With the Edit panel open, click an element in Preview to
+  pick it: the frame outlines its margin, padding and content boxes, and a small
+  toolbar above the selection edits text in place (double-click also works),
+  toggles bold, or sets left, centre or right alignment. Those actions go through
+  the same validated patch and revision path as the panel fields.
 - **Shared history.** Undo and redo step through panel edits, agent edits,
   renames, deletions and creations in the order they happened.
 - **Export.** The Export menu downloads HTML, Markdown (a text outline) or a ZIP (HTML, extracted
@@ -73,8 +82,8 @@ they return if the host remounts the panel when a phone rotates.
 - Foundation SDK `>=0.11.2 <0.12.0` and Amble `>=0.1.9 <0.3.0`.
 - Owner access to the selected computer, with the Plugins execution switch on.
 - Agent tools need a host that advertises Amble extension tools.
-- The live preview needs Amble desktop or a browser. Native phone clients show an
-  availability state; source editing and agent tools still work.
+- Amble Design is for Amble desktop and the browser. The phone app does not show it;
+  agent tools on the host still work.
 
 ## Install
 
@@ -95,9 +104,10 @@ or **Open Amble Design** in Command Center.
    template or design system, then **Create**, or ask an agent to
    create a design. Agents in the chosen workspace discover the tools
    automatically; there is no per-agent setup.
-3. Open the design from the gallery and review the preview. Switch to **Code**
-   to edit the source and press **Save revision**.
-4. **Export > Download HTML** when the design is ready to hand off.
+3. Open the design and review the preview. Describe a change, or leave
+   comments, and **Send to chat**; then press send in the chat.
+4. **Design tools** has **Code** (edit the source, **Save revision**) and
+   **Export > Download HTML** for hand-off.
 
 To hand a design to an agent, open the attachment menu in the agent composer and
 choose **Design**. It lists the designs of the composer's workspace; the selected
@@ -109,10 +119,7 @@ the panel, and the project always comes from the host's workspace record.
 
 A design system kit becomes attachable this way after **Save as design**. The System
 panel's **Copy reference** and **Use in this workspace** actions are the kit
-equivalents when you do not want a new gallery item.
-
-**Copy agent brief** remains as a fallback: it puts a ready prompt on the
-clipboard. Paste it into a conversation and add your brief.
+equivalents when you do not want a new design.
 
 **Import markup** accepts work from another design tool. Use it for
 `<artifact>` blocks, or for a bare HTML document, then keep editing in Amble.
@@ -217,28 +224,29 @@ questions.
 The panel is split into modules, each with one job. Streams that add features
 extend registries instead of editing these modules; see `PARALLEL-WORK.md`.
 
-| Path                       | Responsibility                                                          |
-| -------------------------- | ----------------------------------------------------------------------- |
-| `client/panel.tsx`         | Workspace panel entry; resolves the project and hosts the studio.       |
-| `client/design-screen.tsx` | Sidebar screen: workspace picker around the same studio.                |
-| `client/studio/`           | Shell, header, tab strip and stage.                                     |
-| `client/state/`            | Queries, refresh loop, drafts, session (tabs, viewport, zoom), actions. |
-| `client/gallery/`          | Thumbnail cards, search and kind filters.                               |
-| `client/create/`           | New design dialog, preset pickers, markup import, create plan.          |
-| `client/preview/`          | Preview frame, stage sizing, viewport and zoom model.                   |
-| `client/source/`           | Code view.                                                              |
-| `client/inspector/`        | Rename, delete and stored metadata.                                     |
-| `client/toolbar/`          | Toolbar and its action registry.                                        |
-| `client/panels/`           | Side panel host and registry.                                           |
-| `client/export/`           | Export menu, format registry, formats, capability probe, print.         |
-| `client/system/`           | System side panel: brand card, tokens, kits, locales, baton.            |
-| `server/export/`           | Local-browser discovery and PNG/PDF rendering.                          |
-| `server/system/`           | Workspace DESIGN.md store.                                              |
-| `client/i18n.ts`           | `t()` and the English strings; `client/locales/` holds other tables.    |
-| `shared/actions.ts`        | Aggregates `shared/actions/<feature>.ts` RPC contracts.                 |
-| `shared/kit-export.ts`     | Kit file selection, README and ZIP for the System panel and kit tab.    |
-| `server/actions.ts`        | Aggregates `server/actions/<feature>.ts` RPC handlers.                  |
-| `server/presets/`          | Lazy file-backed `DesignPresetStore` over `presets/`.                   |
+| Path                       | Responsibility                                                       |
+| -------------------------- | -------------------------------------------------------------------- |
+| `client/panel.tsx`         | Workspace panel entry; resolves the project and hosts the interface. |
+| `client/design-screen.tsx` | Sidebar screen: workspace picker around the same interface.          |
+| `client/codesign/`         | Mounts the built interface and answers it with Amble's operations.   |
+| `client/chat/`             | Puts requests in the workspace chat box.                             |
+| `client/studio/`           | The design tools view and its stage.                                 |
+| `client/state/`            | Queries, refresh loop, drafts, session (viewport, zoom), actions.    |
+| `client/create/`           | New design dialog, preset pickers, markup import, create plan.       |
+| `client/preview/`          | Preview frame, stage sizing, viewport and zoom model.                |
+| `client/source/`           | Code view.                                                           |
+| `client/inspector/`        | Rename, delete and stored metadata.                                  |
+| `client/toolbar/`          | Toolbar and its action registry.                                     |
+| `client/panels/`           | Side panel host and registry.                                        |
+| `client/export/`           | Export menu, format registry, formats, capability probe, print.      |
+| `client/system/`           | System side panel: brand card, tokens, kits, locales, baton.         |
+| `server/export/`           | Local-browser discovery and PNG/PDF rendering.                       |
+| `server/system/`           | Workspace DESIGN.md store.                                           |
+| `client/i18n.ts`           | `t()` and the English strings; `client/locales/` holds other tables. |
+| `shared/actions.ts`        | Aggregates `shared/actions/<feature>.ts` RPC contracts.              |
+| `shared/kit-export.ts`     | Kit file selection, README and ZIP for the System panel and kit tab. |
+| `server/actions.ts`        | Aggregates `server/actions/<feature>.ts` RPC handlers.               |
+| `server/presets/`          | Lazy file-backed `DesignPresetStore` over `presets/`.                |
 
 ## Comment mode and tweaks (stream B)
 
@@ -385,7 +393,7 @@ with a system selects that system.
 Original Amble code throughout; nothing is ported for these features, so
 NOTICE.md is unchanged. The validator's rules follow their public conventions only.
 
-### Revisions, tabs, gallery order and deck mode
+### Revisions, order and deck mode
 
 - **Revisions.** The store keeps the newest 40 revisions of each design (and the 30-step shared undo).
   The **Revisions** side panel lists them (time, size, origin: created, edited, restored from rN,
@@ -396,11 +404,8 @@ NOTICE.md is unchanged. The validator's rules follow their public conventions on
   revision or any other. Restore adds a new revision; nothing is deleted and Undo steps back over it.
   Origins live in `artifacts/<id>/revisions.json` beside the revision files; a missing or damaged
   file falls back to the files' own timestamps.
-- **Duplicate and order.** Gallery cards have Duplicate, Earlier and Later; the **Tab** menu has the
-  same plus tab moves (view state only), close others and next/previous (Ctrl+Alt+Right/Left). Four or
-  more open tabs add an **All tabs** menu. Order is an optional `order` number on each artifact:
-  stores without it keep newest-first; a reorder numbers every design, and a design created later
-  appears first until it is placed.
+- **Duplicate and order.** Duplicate is on the design's menu in the interface. Order is an optional
+  `order` number on each artifact, set by agents with `reorder_design_artifacts`.
 - **Deck convention** (`shared/deck.ts`). For designs of kind `deck`, slides are the outermost elements
   with class `slide`, `deck-slide`, `ppt-slide` or `slide-frame`; else top-level `<section>`s; else
   elements with `data-screen-label`. Speaker notes come from `data-notes` on the slide, an
@@ -415,3 +420,14 @@ NOTICE.md is unchanged. The validator's rules follow their public conventions on
   `N` notes, `F` fullscreen, `Esc` leaves. `set_design_slide_notes` writes to the notes source the slide
   already uses, or a new `data-notes` attribute, checks that the result reads back exactly, and otherwise
   fails with `LYRE_DESIGN_NOTES_UNSAFE`.
+
+## The interface build
+
+The screens in `client/codesign/generated/` are built from Open CoDesign (MIT) and are not committed.
+The plugin release builds them from the commit in `tools/codesign-ui/upstream.json` before packaging.
+To run the add-on from a checkout, build them once:
+
+```
+cd tools/codesign-ui && npm install --ignore-scripts
+cd ../.. && node tools/codesign-ui/build.mjs --upstream <checkout of that commit> --esbuild <esbuild main.js>
+```

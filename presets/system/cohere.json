@@ -3,7 +3,7 @@
   "id": "cohere",
   "kind": "system",
   "name": "Cohere",
-  "summary": "Bundled OpenDesign package for Cohere, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Cohere, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "AI & LLM",
   "fileCount": 41,

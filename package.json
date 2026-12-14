@@ -27,7 +27,10 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "presets:stamp": "node scripts/stamp-preset-provenance.mjs",
+    "presets:check": "node scripts/stamp-preset-provenance.mjs --check",
+    "presets:marketplace": "node scripts/import-marketplace-templates.mjs"
   },
   "devDependencies": {
     "@amble/plugin": "0.16.1",

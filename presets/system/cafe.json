@@ -3,7 +3,7 @@
   "id": "cafe",
   "kind": "system",
   "name": "Cafe",
-  "summary": "Bundled OpenDesign package for Cafe, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Cafe, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Creative & Artistic",
   "fileCount": 24,

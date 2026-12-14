@@ -22,7 +22,10 @@ const HTML = `<!doctype html><html><head><style>h1{color:#000}</style></head><bo
 
 let dataDirectory: string;
 let service: DesignService;
-let call: (input: unknown) => Promise<any>;
+type PatchedState = ReturnType<typeof patchDesignElements.output.parse> & {
+  document: NonNullable<ReturnType<typeof patchDesignElements.output.parse>["document"]>;
+};
+let call: (input: unknown) => Promise<PatchedState>;
 
 beforeEach(async () => {
   dataDirectory = await mkdtemp(path.join(tmpdir(), "amble-design-edit-"));
@@ -40,7 +43,7 @@ beforeEach(async () => {
   const handler = handlers.get("patch_design_elements")!;
   call = async (input) => {
     // Handlers receive input the host has already validated against the contract.
-    return handler(patchDesignElements.input.parse(input), context);
+    return handler(patchDesignElements.input.parse(input), context) as PatchedState;
   };
 });
 

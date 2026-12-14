@@ -1,6 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRpc } from "@amble/plugin/client";
-import { copyText } from "@amble/plugin/client/react-native";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { patchDesignTweaks } from "../../shared/actions";
@@ -12,6 +11,7 @@ import {
 } from "../../shared/tweaks";
 import { previewBridge } from "../comments/bridge";
 import { useBridgeSnapshot } from "../comments/use-bridge";
+import { useHandoff } from "../chat/handoff";
 import { t } from "../i18n";
 import type { StudioPanel } from "../panels/registry";
 import { useStudio } from "../state/studio-context";
@@ -101,6 +101,7 @@ function ControlRow({
 
 function TweaksBody() {
   const { styles, data, draft, actions, session } = useStudio();
+  const handoff = useHandoff();
   const queryClient = useQueryClient();
   const patch = useRpc(patchDesignTweaks);
   const document = data.document;
@@ -140,6 +141,25 @@ function TweaksBody() {
     [],
   );
 
+  const copyBrief = document
+    ? t("tweaks.request", { title: document.artifact.title, id: document.artifact.id })
+    : "";
+  const copyButton = useMemo(
+    () => (
+      <Button
+        label={t("chat.send")}
+        onPress={() =>
+          void handoff(copyBrief)
+            .then((how) =>
+              actions.setNotice(t(how === "sent" ? "chat.sent" : "tweaks.requestCopied")),
+            )
+            .catch(() => actions.setNotice(t("notice.copyUnavailable")))
+        }
+      />
+    ),
+    [copyBrief, actions, handoff],
+  );
+
   if (!document || !session.activeDesignId) {
     return (
       <View style={{ padding: SPACE.md }}>
@@ -149,17 +169,6 @@ function TweaksBody() {
   }
 
   if (parsed.status !== "ok") {
-    const brief = t("tweaks.request", { title: document.artifact.title, id: document.artifact.id });
-    const copyButton = (
-      <Button
-        label={t("tweaks.copyRequest")}
-        onPress={() =>
-          void copyText(brief)
-            .then(() => actions.setNotice(t("tweaks.requestCopied")))
-            .catch(() => actions.setNotice(t("notice.copyUnavailable")))
-        }
-      />
-    );
     if (parsed.status === "invalid") {
       return (
         <ScrollView

@@ -3,7 +3,7 @@
   "id": "ant",
   "kind": "system",
   "name": "Ant",
-  "summary": "Bundled OpenDesign package for Ant, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Ant, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Professional & Corporate",
   "fileCount": 24,

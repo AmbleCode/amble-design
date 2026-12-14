@@ -385,7 +385,7 @@ export function createDesignService(options: {
     await mkdir(path.dirname(file), { recursive: true });
     await writeAtomic(file, html);
     const meta = await readRevisionMeta(directory, artifactId);
-    meta[String(revision)] = { at: now(), ...(note ?? {}) };
+    meta[String(revision)] = { at: now(), ...note };
     await writeAtomic(
       path.join(artifactDirectory(directory, artifactId), REVISION_META_FILE),
       JSON.stringify(meta),

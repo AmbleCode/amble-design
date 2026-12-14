@@ -1,5 +1,6 @@
 import type { PluginClientContext, PluginSidebarItemProps } from "@amble/plugin/client";
 import { SidebarRow } from "@amble/plugin/client/ui";
+import { Platform } from "react-native";
 import { DesignScreen } from "./client/design-screen";
 import { AmbleDesignPanel } from "./client/panel";
 import { designAttachments } from "./shared/attachments";
@@ -16,6 +17,8 @@ function DesignSidebarItem({ currentScreen, openScreen }: PluginSidebarItemProps
 }
 
 export default function contribute(client: PluginClientContext) {
+  // Design is a desktop and web add-on: the phone app gets no entry rather than an empty one.
+  if (Platform.OS !== "web") return () => {};
   client.addScreen({ id: "studio", title: "Design", Component: DesignScreen });
   client.addSidebarHeaderItem({
     id: "design",

@@ -117,12 +117,12 @@ export function createFilePresetStore(options: FilePresetStoreOptions = {}): Des
       } catch {
         continue;
       }
-      const index = JSON.parse(text) as PresetIndex;
-      const items = index.items
+      const presetIndex = JSON.parse(text) as PresetIndex;
+      const items = presetIndex.items
         .filter((item) => DESIGN_PRESET_KINDS.includes(item.kind))
         .map((item) => {
           const name = item.kind === "template" ? TEMPLATE_DISPLAY_NAMES[item.id] : undefined;
-          return name ? { ...item, name } : item;
+          return name ? Object.assign({}, item, { name }) : item;
         });
       const haystacks = items.map((item) =>
         `${item.id} ${item.name} ${item.category ?? ""} ${item.summary}`.toLowerCase(),

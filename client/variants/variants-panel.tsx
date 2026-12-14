@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { compareIds } from "../../shared/variants";
 import { t } from "../i18n";
@@ -14,6 +15,22 @@ function VariantsBody() {
   const document = data.document;
   const busy = variants.pending || Boolean(actions.busy);
   const comparing = session.state.compare !== null;
+  const members = useMemo(
+    () => (group ? [...(group.base ? [group.base] : []), ...group.variants] : []),
+    [group],
+  );
+  const leadingById = useMemo(
+    () =>
+      new Map(
+        members.map((member) => [
+          member.id,
+          <Text key={member.id} style={styles.caption}>
+            r{member.revision}
+          </Text>,
+        ]),
+      ),
+    [members, styles.caption],
+  );
 
   if (!document) {
     return (
@@ -23,7 +40,6 @@ function VariantsBody() {
     );
   }
 
-  const members = group ? [...(group.base ? [group.base] : []), ...group.variants] : [];
   return (
     <ScrollView
       style={{ flex: 1 }}
@@ -55,6 +71,7 @@ function VariantsBody() {
           const current = member.id === session.activeDesignId;
           const hasOpen = !current;
           const hasUse = !isBase && Boolean(group?.base);
+          const leading = leadingById.get(member.id);
           return (
             <View key={member.id}>
               <ListRow
@@ -62,7 +79,7 @@ function VariantsBody() {
                 meta={isBase ? t("variants.original") : t("variants.variant")}
                 selected={current}
                 accessibilityLabel={member.title}
-                leading={<Text style={styles.caption}>r{member.revision}</Text>}
+                leading={leading}
               />
               {hasOpen || hasUse ? (
                 <View

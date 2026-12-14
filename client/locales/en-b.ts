@@ -42,7 +42,6 @@ export const EN_STREAM_B: Readonly<Record<string, string>> = {
   "comments.resolution": "Resolved: {note}",
   "comments.byPerson": "Comment on revision {revision}",
   "comments.byAgent": "Agent comment on revision {revision}",
-  "comments.copyBrief": "Copy comment brief",
   "comments.briefCopied": "Comment brief copied. Paste it into an agent message.",
   "comments.copyUnavailable": "Copy is unavailable on this client; use the comment text directly.",
   "comments.brief.intro":
@@ -58,7 +57,6 @@ export const EN_STREAM_B: Readonly<Record<string, string>> = {
   "tweaks.noneHelp":
     "Tweaks are values a design declares for quick changes such as colours, sizes and toggles. Ask an agent to add them, then adjust them here.",
   "tweaks.invalid": "The tweak block in this design cannot be used: {reason}",
-  "tweaks.copyRequest": "Copy request for an agent",
   "tweaks.requestCopied": "Request copied. Paste it into an agent message.",
   "tweaks.request":
     "Add tweakable values to the Amble Design artifact “{title}” (id {id}). Call get_design_guide and follow its Tweaks section: declare an EDITMODE block with the colours, sizes and toggles worth adjusting, bind them to CSS custom properties, then save with update_design_artifact.",

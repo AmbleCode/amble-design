@@ -236,7 +236,7 @@ async function importSystems(source) {
     const read = await readPreset(dir, paths);
     const origin = manifest.source?.origin ?? "";
     const thirdParty =
-      /\(([^)]*\bMIT\b[^)]*)\)/u.test(origin) || /^https:\/\/github\.com\//u.test(origin);
+      /\(([^)]*\bMIT\b[^)]*)\)/u.test(origin) || origin.startsWith("https://github.com/");
     const design = read.files.find((file) => file.path === "DESIGN.md")?.content ?? "";
     const preset = {
       id,

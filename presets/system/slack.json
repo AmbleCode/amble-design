@@ -3,7 +3,7 @@
   "id": "slack",
   "kind": "system",
   "name": "Slack",
-  "summary": "Bundled OpenDesign package for Slack, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Slack, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Productivity & SaaS",
   "fileCount": 41,

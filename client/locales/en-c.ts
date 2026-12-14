@@ -1,4 +1,4 @@
-/** Stream C (revisions, tabs, decks) English strings. Keys are prefixed `revisions.`, `tabs.`, `ops.` or `deck.`. */
+/** Stream C (revisions, decks) English strings. Keys are prefixed `revisions.` or `deck.`. */
 export const EN_STREAM_C: Readonly<Record<string, string>> = {
   // Revision browser
   "revisions.title": "Revisions",
@@ -49,26 +49,6 @@ export const EN_STREAM_C: Readonly<Record<string, string>> = {
   "revisions.diff.more": "Show {count} more lines",
 
   // Tabs and gallery order
-  "tabs.menu": "Tab",
-  "tabs.all": "All tabs ({count})",
-  "tabs.moveLeft": "Move tab left",
-  "tabs.moveRight": "Move tab right",
-  "tabs.galleryEarlier": "Move earlier in the gallery",
-  "tabs.galleryLater": "Move later in the gallery",
-  "tabs.next": "Next tab",
-  "tabs.previous": "Previous tab",
-  "tabs.shortcut.next": "Ctrl+Alt+Right",
-  "tabs.shortcut.previous": "Ctrl+Alt+Left",
-  "tabs.closeThis": "Close tab",
-  "tabs.closeOthers": "Close other tabs",
-  "ops.duplicate": "Duplicate",
-  "ops.duplicateTitle": "Duplicate {title}",
-  "ops.duplicated": "Duplicated as {title}.",
-  "ops.earlier": "Earlier",
-  "ops.earlierTitle": "Move {title} earlier",
-  "ops.later": "Later",
-  "ops.laterTitle": "Move {title} later",
-  "ops.failed": "That did not work: {message}",
 
   // Deck mode
   "deck.stage": "Deck",

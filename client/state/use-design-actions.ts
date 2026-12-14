@@ -22,6 +22,7 @@ import {
 import { buildAgentBrief, buildCreatePlan, type CreateChoice } from "../create/create-model";
 import { downloadBytes, exportBrowser } from "../export/browser";
 import { exportFileName } from "../export/export-model";
+import { useHandoff } from "../chat/handoff";
 import { t } from "../i18n";
 import type { DesignData } from "./use-design-data";
 import type { DraftApi } from "./use-draft";
@@ -58,6 +59,7 @@ interface Deps {
 
 /** Write side of the studio. Every call runs through `run`, which owns busy and error state. */
 export function useDesignActions({ data, draft, session, busyRef }: Deps): DesignActions {
+  const handoff = useHandoff();
   const queryClient = useQueryClient();
   const create = useRpc(createDesignArtifact);
   const update = useRpc(updateDesignArtifact);
@@ -337,8 +339,8 @@ export function useDesignActions({ data, draft, session, busyRef }: Deps): Desig
       },
       copyBrief(choice) {
         const brief = buildAgentBrief(choice, data.systems, data.templates);
-        void copyText(brief)
-          .then(() => setNotice(t("notice.briefCopied")))
+        void handoff(brief)
+          .then((how) => setNotice(t(how === "sent" ? "chat.sent" : "notice.briefCopied")))
           .catch(() => setNotice(t("notice.copyUnavailable")));
       },
     }),
@@ -354,6 +356,7 @@ export function useDesignActions({ data, draft, session, busyRef }: Deps): Desig
       draft.value,
       error,
       getBaton,
+      handoff,
       importMarkup,
       notice,
       queryClient,

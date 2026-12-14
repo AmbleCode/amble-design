@@ -3,7 +3,7 @@
   "id": "html-ppt-tech-sharing",
   "kind": "template",
   "name": "html-ppt-tech-sharing",
-  "summary": "OpenDesign internals: how the agent stream, sandbox, and artifacts work — an engineering deep-dive talk. Built as a decision-grade AI literacy deck for engineers, dev community.",
+  "summary": "Design-agent internals: how the agent stream, sandbox, and artifacts work — an engineering deep-dive talk. Built as a decision-grade AI literacy deck for engineers, dev community.",
   "license": "Apache-2.0",
   "category": "AI",
   "fileCount": 2,
