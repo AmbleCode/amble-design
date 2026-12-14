@@ -116,6 +116,14 @@ const REWRITES = {
       "$1source ? 1 : 0",
     ],
   ],
+  // The editor always sends a list of map bindings, and an empty one must not stop an HTML page
+  // from being edited. Bindings that name anything are still refused for HTML.
+  "source-edit-instrumentation.ts": [
+    [
+      "if (plan.mapItemBindings !== undefined) {",
+      "if (plan.mapItemBindings?.length !== 0 && plan.mapItemBindings !== undefined) {",
+    ],
+  ],
   "App.tsx": [
     [/^import .*from '\.\/components\/(ChatSidebarFrame|Sidebar)';\r?\n/gm, ""],
     [/^import \{ useAgentStream \}.*\r?\n|^  useAgentStream\(\);\r?\n/gm, ""],
@@ -136,6 +144,8 @@ const REWRITES = {
   ],
   // Amble owns workspaces, so a design has no folder to choose.
   "NewDesignDialog.tsx": [
+    // Its subtitle only introduces the folder picker removed below.
+    [/ *<p [^\n]*>\r?\n *\{t\('canvas\.newDesignDialog\.subtitle'\)\}\r?\n *<\/p>\r?\n/, ""],
     [
       / {8}<div className="flex items-center gap-2 rounded-[^\n]*\n[\s\S]*?\n {8}<\/div>\n(?=\n {8}<div className="flex items-center justify-end)/,
       "",
@@ -162,6 +172,11 @@ const REWRITES = {
   "CommentBubble.tsx": [[/t\('commentBubble.sendToChat'\)/g, "'Save and send to chat'"]],
   "FilesTabView.tsx": [
     [/^import /, 'import { usePreviewInspector } from "./AmblePreviewActions";\nimport '],
+    // Amble owns the workspace, so there is no folder to change or open.
+    [
+      /\n( *)<div className="flex shrink-0 items-center gap-\[var\(--space-1\)\]">\r?\n *<button\r?\n *type="button"\r?\n *onClick=\{handlePickWorkspace\}[\s\S]*?\n\1<\/div>/,
+      "",
+    ],
     // Images, video and audio come from the design's own files; there is no workspace:// server.
     [
       /(function workspaceUrlForFile\([\s\S]*?\): string \| undefined \{)[\s\S]*?\n\}/,
@@ -294,15 +309,20 @@ const plugin = {
       loader: "js",
     }));
     b.onLoad({ filter: /.*/, namespace: "raw" }, (args) => loadRaw(args.path));
-    b.onLoad({ filter: /(?:\.tsx|[\\/](?:system-notifications|designs)\.ts)$/ }, (args) => {
-      if (!args.path.startsWith(upstream)) return null;
-      const source = rewrite(args.path, readFileSync(args.path, "utf8"));
-      return {
-        // Keep untrusted design HTML on a separate origin.
-        contents: source.replace(/sandbox="allow-[^"]*"/g, 'sandbox="allow-scripts allow-forms"'),
-        loader: args.path.endsWith(".tsx") ? "tsx" : "ts",
-      };
-    });
+    b.onLoad(
+      {
+        filter: /(?:\.tsx|[\\/](?:system-notifications|designs|source-edit-instrumentation)\.ts)$/,
+      },
+      (args) => {
+        if (!args.path.startsWith(upstream)) return null;
+        const source = rewrite(args.path, readFileSync(args.path, "utf8"));
+        return {
+          // Keep untrusted design HTML on a separate origin.
+          contents: source.replace(/sandbox="allow-[^"]*"/g, 'sandbox="allow-scripts allow-forms"'),
+          loader: args.path.endsWith(".tsx") ? "tsx" : "ts",
+        };
+      },
+    );
     b.onResolve({ filter: /^codesign:styles$/ }, () => ({ path: "styles", namespace: "styles" }));
     b.onLoad({ filter: /.*/, namespace: "styles" }, () => ({
       contents: "__CODESIGN_STYLES__",

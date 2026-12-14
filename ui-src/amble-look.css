@@ -35,6 +35,17 @@ nav button,
   padding-inline-start: var(--size-titlebar-pad-left);
 }
 
+/* Amble owns the model, but upstream's column for it still takes a share of the window's width,
+   which leaves the gallery tabs too little room in a pane and wraps them out of sight. */
+.codesign-topbar-model {
+  display: none;
+}
+
+.codesign-topbar-navigation nav {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+
 .amble-design-actions,
 .amble-design-action-list,
 .amble-design-zoom {
@@ -61,8 +72,7 @@ main:has(.amble-design-files) .amble-design-zoom {
   }
 
   .codesign-topbar[data-view="hub"] .codesign-topbar-brand,
-  .codesign-topbar-drag,
-  .codesign-topbar-model {
+  .codesign-topbar-drag {
     display: none;
   }
 
