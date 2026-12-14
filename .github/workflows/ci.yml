@@ -1,0 +1,137 @@
+name: CI
+
+# Builds, checks, packages and drives the add-on. The SDK, the packaging script and the isolated
+# test host come from AmbleCode/Amble at the commit pinned below. Uses no secrets, publishes
+# nothing, and runs the same way for pull requests from forks. Do not add a pull_request_target
+# trigger.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  AMBLE_COMMIT: fc6436f68a95171ee90faa0fea7635848d371557
+  NPM_VERSION: '11.18.0'
+
+jobs:
+  design:
+    name: Build, test, package and tour
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: addon
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: AmbleCode/Amble
+          ref: ${{ env.AMBLE_COMMIT }}
+          path: amble
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: amble/.nvmrc
+          cache: npm
+          cache-dependency-path: amble/app/package-lock.json
+      - name: Put this add-on into the Amble checkout
+        run: |
+          set -euo pipefail
+          rm -rf amble/app/extensions/amble-design
+          mkdir amble/app/extensions/amble-design
+          git -C addon archive HEAD | tar -x -C amble/app/extensions/amble-design
+          node addon/.github/package/use-product.mjs amble
+      - name: Pin npm
+        run: npm install --global npm@${{ env.NPM_VERSION }} --ignore-scripts --no-audit --no-fund
+      - name: Install
+        working-directory: amble/app
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run postinstall
+          node node_modules/esbuild/install.js
+          node packages/app/node_modules/esbuild/install.js
+          node packages/server/node_modules/esbuild/install.js
+      - name: Build the host and the web app's packages
+        working-directory: amble/app
+        env:
+          NODE_OPTIONS: '--max-old-space-size=6144'
+        run: |
+          set -euo pipefail
+          npm run build:server
+          npm run build:app-deps
+      - name: Build the interface from its pinned source
+        working-directory: amble
+        run: |
+          set -euo pipefail
+          tool=app/extensions/amble-design/tools/codesign-ui
+          repository="$(node -p "require('./$tool/upstream.json').repository")"
+          commit="$(node -p "require('./$tool/upstream.json').commit")"
+          git init --quiet "$RUNNER_TEMP/upstream"
+          git -C "$RUNNER_TEMP/upstream" fetch --quiet --depth 1 "https://github.com/$repository" "$commit"
+          git -C "$RUNNER_TEMP/upstream" checkout --quiet --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/upstream" rev-parse HEAD)" = "$commit"
+          npm ci --prefix "$tool" --workspaces=false --ignore-scripts --no-audit --no-fund
+          node "$tool/build.mjs" --upstream "$RUNNER_TEMP/upstream" --esbuild "$PWD/app/node_modules/esbuild/lib/main.js"
+      - name: Typecheck and test
+        working-directory: amble/app/extensions/amble-design
+        run: |
+          set -euo pipefail
+          npx --no-install tsc --noEmit -p tsconfig.json
+          npx --no-install vitest run --maxWorkers=1
+      - name: Package from the reviewed file list
+        working-directory: amble
+        run: |
+          set -euo pipefail
+          amble_version="$(node -p "require('./app/packages/desktop/package.json').version")"
+          status=0
+          python3 -B scripts/built-extension-delivery/delivery.py prepare --ids amble-design \
+            --amble-version "$amble_version" --output "$RUNNER_TEMP/delivery" || status=$?
+          # Exit 2 means some other product is held; this add-on must have no blocker and an archive.
+          [[ "$status" == 0 || "$status" == 2 ]] || exit "$status"
+          run="$(find "$RUNNER_TEMP/delivery" -mindepth 1 -maxdepth 1 -type d | sort | tail -n 1)"
+          node -e '
+            const report = require(process.argv[1]);
+            const product = report.products.find((entry) => entry.id === "amble-design");
+            if (!product) throw new Error("amble-design is not in the delivery report");
+            if (product.blockers.length) {
+              console.error(JSON.stringify(product.blockers, null, 2));
+              throw new Error("amble-design is held");
+            }
+          ' "$run/inventory.json"
+          mkdir "$RUNNER_TEMP/installed" "$RUNNER_TEMP/package"
+          unzip -q "$run"/amble-design-*.zip -d "$RUNNER_TEMP/installed"
+          cp "$run"/amble-design-*.zip* "$RUNNER_TEMP/package/"
+      - name: Keep the package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: amble-design-package
+          path: ${{ runner.temp }}/package
+          if-no-files-found: error
+          retention-days: 7
+      - name: Install the browser
+        working-directory: amble/app/packages/app
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Drive the packaged add-on in an isolated host
+        run: |
+          set -euo pipefail
+          cp addon/.github/tour/tour.spec.ts amble/app/packages/app/e2e/browser/zz-amble-design-tour.spec.ts
+          cd amble/app/packages/app
+          DESIGN_TOUR_OUT="$RUNNER_TEMP/tour" DESIGN_TOUR_PACKAGE="$RUNNER_TEMP/installed/amble-design" \
+            npx --no-install playwright test --project=browser \
+            e2e/browser/zz-amble-design-tour.spec.ts --retries=0 --reporter=list
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: amble-design-tour
+          path: ${{ runner.temp }}/tour
+          if-no-files-found: ignore
+          retention-days: 7
