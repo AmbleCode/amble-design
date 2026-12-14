@@ -234,8 +234,19 @@ test("Amble Design tour", async ({ page }) => {
             // under the inspector.
             return box ? { x: box.x + 24, y: box.y + box.height / 2 } : null;
           }, Promise.resolve(null));
-      await expect.poll(heading, { timeout: 30_000 }).not.toBeNull();
-      const point = (await heading())!;
+      // The preview reloads after the file tab opens: wait until the heading stays put.
+      let point = { x: 0, y: 0 };
+      await expect
+        .poll(
+          async () => {
+            const found = await heading();
+            const settled = found?.x === point.x && found?.y === point.y;
+            if (found) point = found;
+            return settled;
+          },
+          { timeout: 30_000, intervals: [1_000] },
+        )
+        .toBe(true);
       results.elementOnTop = await page.evaluate(({ x, y }) => {
         const node = document.elementFromPoint(x, y);
         return node ? `${node.tagName} ${node.getAttribute("class") ?? ""}` : null;
