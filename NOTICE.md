@@ -344,8 +344,24 @@ Its source is not in this repository. The plugin release fetches the commit reco
 `client/codesign/generated/ui.cjs`. That file ships in the released package with the licence texts of
 everything bundled in it (MIT, ISC and Apache-2.0) in `THIRD-PARTY-NOTICES.txt` beside it.
 
+The same build turns `core-src/` into `server/codesign/generated/`, the add-on's server side. Those
+files bundle Open CoDesign's own logic from that commit (MIT): the element source editor, the
+design-system library with its sample page and its IBM, Vercel and Stripe references, the demo packs'
+input files, the document previews, the editable PowerPoint writer and the design checks. They ship
+with the libraries they bundle, listed in the same `THIRD-PARTY-NOTICES.txt`. PptxGenJS is patched
+during the build with the patch Open CoDesign carries for it (`patches/pptxgenjs@4.0.1.patch`). The
+IBM, Vercel and Stripe references are Open CoDesign's copies of `VoltAgent/awesome-design-md`
+material (MIT, text in `LICENSE-open-design-sources`); Amble claims no affiliation with those brands.
+The one copy of `@babel/standalone` (MIT) that the interface and the server both use is written to
+`shared/codesign/generated/babel.cjs`; its licence is in the same `THIRD-PARTY-NOTICES.txt`.
+Two vendored frame files (`design-canvas.jsx`, `ios-frame.jsx`) are not bundled, because where they
+came from is unclear.
+
 The build changes upstream in these ways, all listed in `build.mjs`: the chat sidebar and agent
 stream are removed; requests and comments go to the Amble workspace chat box; settings, models,
 updates, permissions and reporting are Amble's; the preview toolbar collapses on narrow panes; the
-title bar opens Amble's design tools; upstream's product name is replaced by Amble Design; and design
-HTML runs in a sandbox without same-origin access.
+title bar opens Amble's design tools; upstream's product name is replaced by Amble Design; the files
+kept beside a design are written into its preview; workspace folder buttons are removed; and design
+HTML runs in a sandbox without same-origin access. The one exception is the preview of a development
+server the person points a design at, which keeps that server's own origin and is never given
+Amble's.

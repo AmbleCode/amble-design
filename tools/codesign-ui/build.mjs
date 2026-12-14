@@ -4,7 +4,8 @@
 // Upstream's source is not in this repository; point --upstream at a checkout of it.
 //
 //   node tools/codesign-ui/build.mjs --upstream <dir> [--esbuild <path to esbuild's main.js>]
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -44,6 +45,51 @@ const REPLACED = [
   ["store.ts", "./store/slices/theme", ui("scoped-theme.ts")],
 ];
 
+/** Two upstream frame files are left out for unclear provenance; they load as empty text. */
+const WITHHELD_RAW = new Set(["design-canvas.jsx", "ios-frame.jsx"]);
+/** Third-party code upstream vendors as files, which the module graph cannot report by itself. */
+const VENDORED = {
+  "babel.standalone.js": ["@babel/standalone (MIT)", "@babel/types"],
+  "react.umd.js": ["React UMD (MIT)", "react"],
+  "react-dom.umd.js": ["ReactDOM UMD (MIT)", "react"],
+};
+const vendoredUsed = new Set();
+function loadRaw(file) {
+  const name = path.basename(file);
+  if (VENDORED[name]) vendoredUsed.add(name);
+  const withheld = WITHHELD_RAW.has(name) || !existsSync(file);
+  return { contents: withheld ? "" : readFileSync(file, "utf8"), loader: "text" };
+}
+
+/**
+ * Babel is 3 MB and both the interface and the server's preview documents need it, so the two share one
+ * copy. All three generated folders sit at the same depth, so one relative path works from each.
+ */
+const SHARED_BABEL = "../../../shared/codesign/generated/babel.cjs";
+const sharedBabel = (args) => {
+  if (!args.path.endsWith("babel.standalone.js?raw")) return null;
+  vendoredUsed.add("babel.standalone.js");
+  babelSource = path.resolve(args.resolveDir, args.path.slice(0, -4));
+  return { path: SHARED_BABEL, external: true };
+};
+let babelSource;
+
+/** Puppeteer only launches the browser already on the computer, so its downloader is left out. */
+function withoutBrowserDownloads(b) {
+  b.onResolve({ filter: /^(proxy-agent|extract-zip|tar-fs|yargs|yargs\/helpers)$/ }, () => ({
+    path: "downloads",
+    namespace: "no-downloads",
+  }));
+  b.onLoad({ filter: /.*/, namespace: "no-downloads" }, () => ({
+    contents: [
+      'const unavailable = function () { throw new Error("Browser downloads are not part of this add-on"); };',
+      "module.exports = unavailable;",
+      "module.exports.ProxyAgent = unavailable;",
+    ].join("\n"),
+    loader: "js",
+  }));
+}
+
 function workspacePackage(specifier) {
   const [, name, ...rest] = specifier.split("/");
   const directory = path.join(upstream, "packages", name);
@@ -59,6 +105,9 @@ const rename = (text) =>
   text.replace(/Open ?CoDesign|open-codesign(?![:/])|\bCoDesign\b/g, "Amble Design");
 
 /** Small changes to upstream's source: Amble's shape and colours where upstream hardcodes them. */
+/** The one frame allowed its own origin: a development server's page, on another origin than Amble. */
+const DEV_SERVER_SANDBOX = "allow-forms allow-scripts allow-same-origin";
+
 const REWRITES = {
   // Focus the artifact tab when an existing design has a readable preview.
   "designs.ts": [
@@ -85,6 +134,17 @@ const REWRITES = {
     [/              \{isResizing && [^\n]*\n[\s\S]*?<\/ChatSidebarFrame>\n/, ""],
     ["Suspense, useCallback,", "Suspense,"],
   ],
+  // Amble owns workspaces, so a design has no folder to choose.
+  "NewDesignDialog.tsx": [
+    [
+      / {8}<div className="flex items-center gap-2 rounded-[^\n]*\n[\s\S]*?\n {8}<\/div>\n(?=\n {8}<div className="flex items-center justify-end)/,
+      "",
+    ],
+    [
+      / {10}<button\s+type="button"\s+onClick=\{\(\) => void handleCreate\(null\)\}[\s\S]*?<\/button>\n/,
+      "",
+    ],
+  ],
   "PreviewPane.tsx": [
     [/^import /, 'import { sendDesignRequest } from "./AmbleWorkspaceBrief";\nimport '],
     [/^  const queueCommentForPrompt = .*\r?\n/m, ""],
@@ -102,6 +162,17 @@ const REWRITES = {
   "CommentBubble.tsx": [[/t\('commentBubble.sendToChat'\)/g, "'Save and send to chat'"]],
   "FilesTabView.tsx": [
     [/^import /, 'import { usePreviewInspector } from "./AmblePreviewActions";\nimport '],
+    // Images, video and audio come from the design's own files; there is no workspace:// server.
+    [
+      /(function workspaceUrlForFile\([\s\S]*?\): string \| undefined \{)[\s\S]*?\n\}/,
+      "$1\n  return input.designId && input.filePath ? __amble.assetUrl(input.designId, input.filePath) : undefined;\n}",
+    ],
+    // A development server needs its own origin for its scripts to load. It never gets Amble's:
+    // an address on the app's own origin stays isolated.
+    [
+      'sandbox="allow-forms allow-modals allow-popups allow-same-origin allow-scripts"',
+      `sandbox={new URL(url, window.location.href).origin === window.location.origin ? "allow-scripts allow-forms" : "${DEV_SERVER_SANDBOX}"}`,
+    ],
     [
       "const [inspectorCollapsed, setInspectorCollapsed] = useState(false);",
       "const [inspectorCollapsed, setInspectorCollapsed] = usePreviewInspector();",
@@ -174,6 +245,8 @@ const plugin = {
   setup(b) {
     b.onResolve({ filter: /^@open-codesign\// }, (args) => {
       if (args.path.endsWith(".css")) return null;
+      // Amble writes a design's files into its preview documents; see ui-src/runtime.ts.
+      if (args.path === "@open-codesign/runtime") return { path: ui("runtime.ts") };
       if (args.path === "@open-codesign/ui" && path.basename(args.importer) === "TopBar.tsx") {
         return { path: ui("topbar-ui.tsx") };
       }
@@ -204,20 +277,23 @@ const plugin = {
       if (args.path.startsWith(".")) stylesheets.add(path.resolve(args.resolveDir, args.path));
       return { path: args.path, namespace: "empty" };
     });
-    b.onResolve({ filter: /\.(png|jpg)$/ }, (args) => ({ path: args.path, namespace: "empty" }));
-    b.onResolve({ filter: /\?raw$/ }, (args) => ({
-      path: path.resolve(args.resolveDir, args.path.slice(0, -4)),
-      namespace: "raw",
-    }));
+    // Only the built-in systems' sample thumbnails are kept; other images are brand material.
+    b.onResolve({ filter: /\.(png|jpg)$/ }, (args) =>
+      args.path.includes("assets/design-systems/") ? null : { path: args.path, namespace: "empty" },
+    );
+    b.onResolve(
+      { filter: /\?raw$/ },
+      (args) =>
+        sharedBabel(args) ?? {
+          path: path.resolve(args.resolveDir, args.path.slice(0, -4)),
+          namespace: "raw",
+        },
+    );
     b.onLoad({ filter: /.*/, namespace: "empty" }, (args) => ({
       contents: /\.(png|jpg)$/.test(args.path) ? 'export default "";' : "",
       loader: "js",
     }));
-    // Two upstream frame files are left out for unclear provenance; they load as empty text.
-    b.onLoad({ filter: /.*/, namespace: "raw" }, (args) => ({
-      contents: existsSync(args.path) ? readFileSync(args.path, "utf8") : "",
-      loader: "text",
-    }));
+    b.onLoad({ filter: /.*/, namespace: "raw" }, (args) => loadRaw(args.path));
     b.onLoad({ filter: /(?:\.tsx|[\\/](?:system-notifications|designs)\.ts)$/ }, (args) => {
       if (!args.path.startsWith(upstream)) return null;
       const source = rewrite(args.path, readFileSync(args.path, "utf8"));
@@ -231,6 +307,51 @@ const plugin = {
     b.onLoad({ filter: /.*/, namespace: "styles" }, () => ({
       contents: "__CODESIGN_STYLES__",
       loader: "text",
+    }));
+  },
+};
+
+/** Upstream's main-process logic, bundled for the add-on's server: no Electron, no shared globals. */
+const serverPlugin = {
+  name: "codesign-server",
+  setup(b) {
+    // The core package's entry point is its whole agent runtime; the check tools need two constants.
+    b.onResolve({ filter: /^@open-codesign\/core$/ }, () => ({
+      path: "core",
+      namespace: "core-subset",
+    }));
+    b.onLoad({ filter: /.*/, namespace: "core-subset" }, () => ({
+      contents: [
+        'export { LAYOUT_WARNING_SOURCE } from "./tools/done";',
+        'export { MAX_LAYOUT_ISSUES } from "./tools/preview";',
+      ].join("\n"),
+      resolveDir: path.join(upstream, "packages/core/src"),
+      loader: "ts",
+    }));
+    b.onResolve({ filter: /^@open-codesign\// }, (args) => ({ path: workspacePackage(args.path) }));
+    b.onResolve({ filter: /^\.\.\/upstream\// }, (args) =>
+      b.resolve(`./${args.path.slice("../upstream/".length)}`, {
+        kind: args.kind,
+        resolveDir: upstream,
+      }),
+    );
+    b.onResolve(
+      { filter: /\?raw$/ },
+      (args) =>
+        sharedBabel(args) ?? {
+          path: path.resolve(args.resolveDir, args.path.slice(0, -4)),
+          namespace: "raw",
+        },
+    );
+    b.onLoad({ filter: /.*/, namespace: "raw" }, (args) => loadRaw(args.path));
+    withoutBrowserDownloads(b);
+    // Document previews only use Electron for thumbnails, which the add-on does not ask for.
+    b.onResolve({ filter: /(^|\/)electron-runtime$/ }, () => ({
+      path: path.join(here, "no-electron.js"),
+    }));
+    // Nothing in the server may reach Electron; a bundle that needs it fails here.
+    b.onResolve({ filter: /^electron$/ }, (args) => ({
+      errors: [{ text: `Electron is not available to the add-on server (from ${args.importer})` }],
     }));
   },
 };
@@ -326,6 +447,7 @@ const result = await build({
   legalComments: "eof",
   nodePaths: [modules],
   external: ["react", "react/jsx-runtime"],
+  loader: { ".png": "dataurl" },
   define: {
     "process.env.NODE_ENV": '"production"',
     // Each instance is loaded with its own bridge instead of sharing a global.
@@ -361,18 +483,24 @@ function notices(inputs) {
       `${manifest.name} ${manifest.version} (${manifest.license ?? "see below"})\n\n${licence(directory)}`,
     );
   }
+  for (const name of [...vendoredUsed].sort()) {
+    const [title, owner] = VENDORED[name];
+    const directory = path.join(modules, owner);
+    sections.push(`${title}, vendored by upstream as ${name}\n\n${licence(directory)}`);
+  }
   return `${sections.join(`\n\n${"-".repeat(72)}\n\n`)}\n`;
 }
 
-writeFileSync(
-  path.join(path.dirname(outfile), "THIRD-PARTY-NOTICES.txt"),
-  notices(result.metafile.inputs),
-);
 const css = scope(await compileStyles());
 const code = result.outputFiles[0].text.replace('"__CODESIGN_STYLES__"', () => JSON.stringify(css));
 if (code === result.outputFiles[0].text) throw new Error("Style placeholder was not found");
+// Only the development-server frame may keep its own origin, and only in that one place.
+const previewCode = code.split(DEV_SERVER_SANDBOX);
+if (previewCode.length !== 2) throw new Error("The development server preview was not rewritten");
 if (
-  /allow-same-origin(?! allow-)[^"']*allow-scripts|"allow-[^"]*allow-same-origin[^"]*"/.test(code)
+  /allow-same-origin(?! allow-)[^"']*allow-scripts|"allow-[^"]*allow-same-origin[^"]*"/.test(
+    previewCode.join(""),
+  )
 ) {
   throw new Error("A preview sandbox still grants same-origin");
 }
@@ -386,4 +514,91 @@ writeFileSync(
 );
 console.log(
   `ui.js ${(code.length / 1024).toFixed(0)} kB, styles ${(css.length / 1024).toFixed(0)} kB`,
+);
+
+/** The one copy of Babel that the interface and the server bundles require. */
+async function writeSharedBabel() {
+  if (!babelSource) throw new Error("No bundle asked for Babel, so the shared copy would be stale");
+  const transform = esbuild.transform ?? esbuild.default.transform;
+  const module = await transform(readFileSync(babelSource, "utf8"), {
+    loader: "text",
+    format: "cjs",
+    minify: true,
+  });
+  const directory = path.join(root, "shared/codesign/generated");
+  mkdirSync(directory, { recursive: true });
+  writeFileSync(
+    path.join(directory, "babel.cjs"),
+    `// Generated by tools/codesign-ui/build.mjs from @babel/standalone. Do not edit or commit.\n${module.code}`,
+  );
+}
+
+/** pptxgenjs ships with upstream's own fixes; apply the same patch before bundling it. */
+function patchPptxgenjs() {
+  const directory = path.join(modules, "pptxgenjs");
+  const patch = path.join(upstream, "patches/pptxgenjs@4.0.1.patch");
+  // Keep git from resolving the patch paths against an enclosing repository.
+  const env = { ...process.env, GIT_CEILING_DIRECTORIES: path.dirname(directory) };
+  const git = (...args) =>
+    execFileSync("git", ["apply", ...args, patch], { cwd: directory, env, stdio: "pipe" });
+  try {
+    git("--reverse", "--check");
+  } catch {
+    git();
+  }
+}
+
+/** The files in core-src/ become server/codesign/generated/core.cjs, built from upstream's own logic. */
+async function buildServer() {
+  patchPptxgenjs();
+  const sources = path.join(root, "core-src");
+  const out = path.join(root, "server/codesign/generated");
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(out, { recursive: true });
+  // One bundle, one namespace per file, so what they share is carried once.
+  const entry = readdirSync(sources)
+    .filter((name) => /^[\w-]+\.ts$/.test(name) && !name.endsWith(".d.ts"))
+    .map((name) => {
+      const file = name.slice(0, -3);
+      const namespace = file.replace(/-(\w)/g, (_, letter) => letter.toUpperCase());
+      return `export * as ${namespace} from "./${file}";`;
+    });
+  const built = await build({
+    stdin: { contents: entry.join("\n"), resolveDir: sources, loader: "ts" },
+    bundle: true,
+    write: false,
+    metafile: true,
+    format: "cjs",
+    platform: "node",
+    target: "node22",
+    minify: true,
+    legalComments: "eof",
+    nodePaths: [modules],
+    define: {
+      "process.env.NODE_ENV": '"production"',
+      // ws's optional native speed-ups are not shipped with the add-on.
+      "process.env.WS_NO_BUFFER_UTIL": '"1"',
+      "process.env.WS_NO_UTF_8_VALIDATE": '"1"',
+      // Vite replaces this at upstream's build time.
+      "import.meta.url": "__codesignModuleUrl",
+    },
+    // The host evaluates the add-on's bundle, where there may be no file name.
+    banner: {
+      js: 'const __codesignModuleUrl = require("node:url").pathToFileURL(typeof __filename === "string" ? __filename : process.execPath).href;',
+    },
+    plugins: [serverPlugin],
+  });
+  writeFileSync(
+    path.join(out, "core.cjs"),
+    `// Generated by tools/codesign-ui/build.mjs from Open CoDesign. Do not edit or commit.\n${built.outputFiles[0].text}`,
+  );
+  console.log(`server/core.cjs ${(built.outputFiles[0].text.length / 1024).toFixed(0)} kB`);
+  return built.metafile.inputs;
+}
+
+const serverInputs = await buildServer();
+await writeSharedBabel();
+writeFileSync(
+  path.join(path.dirname(outfile), "THIRD-PARTY-NOTICES.txt"),
+  notices({ ...result.metafile.inputs, ...serverInputs }),
 );
