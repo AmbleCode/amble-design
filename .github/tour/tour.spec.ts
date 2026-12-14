@@ -230,7 +230,9 @@ test("Amble Design tour", async ({ page }) => {
             const earlier = await found;
             if (earlier || !(await locator.isVisible().catch(() => false))) return earlier;
             const box = await locator.boundingBox();
-            return box ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : null;
+            // Near the left edge: a slide is wider than the preview, so its middle can sit
+            // under the inspector.
+            return box ? { x: box.x + 24, y: box.y + box.height / 2 } : null;
           }, Promise.resolve(null));
       await expect.poll(heading, { timeout: 30_000 }).not.toBeNull();
       const point = (await heading())!;
