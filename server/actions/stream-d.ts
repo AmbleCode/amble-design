@@ -9,7 +9,9 @@ import {
 } from "../../shared/actions/stream-d";
 import { validateDesignMd } from "../../shared/design-md";
 import { extractDesignTokens } from "../../shared/design-tokens";
+import { loadDesignFiles } from "../checks/design-files";
 import { createExportService, type ExportService } from "../export/service";
+import { createDesignFileStore } from "../files/store";
 import {
   createWorkspaceDesignSystemStore,
   type WorkspaceDesignSystemStore,
@@ -37,7 +39,15 @@ export function registerStreamDActions(
     return baton;
   }
   function exportService(): ExportService {
-    exports ??= createExportService({ dataDirectory: dataDirectory(), service: context.service });
+    if (!exports) {
+      const directory = dataDirectory();
+      const files = createDesignFileStore({ dataDirectory: directory, service: context.service });
+      exports = createExportService({
+        dataDirectory: directory,
+        service: context.service,
+        readFiles: (scope, host, artifactId) => loadDesignFiles(files, scope, host, artifactId),
+      });
+    }
     return exports;
   }
 
@@ -64,6 +74,9 @@ export function registerStreamDActions(
     }),
   );
   server.handle(exportDesignPptx, (input, host) =>
-    exportService().renderPptx(input, host, { artifactId: input.artifactId }),
+    exportService().renderPptx(input, host, {
+      artifactId: input.artifactId,
+      ...(input.editable ? { editable: true } : {}),
+    }),
   );
 }

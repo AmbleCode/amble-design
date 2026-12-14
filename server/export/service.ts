@@ -8,6 +8,7 @@ import { deckSlideDocument, parseDeck, DECK_DEFAULT_CANVAS } from "../../shared/
 import { createPptx } from "../../shared/pptx";
 import type { DesignService } from "../design-service";
 import { findBrowser, type BrowserInfo } from "./browser";
+import { renderEditablePptx } from "./pptx-native";
 import {
   ExportError,
   pruneExports,
@@ -40,13 +41,14 @@ export interface PptxResult {
   slides: number;
   path: string;
   base64: string;
+  warnings?: string[];
 }
 
 export interface ExportService {
   renderPptx(
     scope: { projectId: string; workspaceId: string },
     context: PluginHandlerContext,
-    input: { artifactId: string },
+    input: { artifactId: string; editable?: boolean },
   ): Promise<PptxResult>;
   capabilities(): Promise<ExportCapabilities>;
   render(
@@ -80,6 +82,13 @@ export function createExportService(options: {
   findBrowser?: () => Promise<BrowserInfo | null>;
   spawnProcess?: SpawnFn;
   now?: () => number;
+  /** The design's supporting files, inlined into an editable presentation. */
+  readFiles?: (
+    scope: { projectId: string; workspaceId: string },
+    context: PluginHandlerContext,
+    artifactId: string,
+  ) => Promise<Map<string, Uint8Array>>;
+  renderEditable?: typeof renderEditablePptx;
 }): ExportService {
   const locate = options.findBrowser ?? (() => findBrowser());
   const now = options.now ?? (() => Date.now());
@@ -103,6 +112,32 @@ export function createExportService(options: {
     return run;
   }
 
+  async function keepPptx(title: string, bytes: Uint8Array, slides: number) {
+    if (bytes.length > PPTX_EXPORT_MAX_BYTES) {
+      throw new ExportError(
+        "LYRE_DESIGN_EXPORT_TOO_LARGE",
+        "The presentation is too large to return.",
+      );
+    }
+    const stamp = new Date(now())
+      .toISOString()
+      .replace(/[-:T.Z]/gu, "")
+      .slice(0, 14);
+    const base = slug(title);
+    const stored = path.join(exportsDirectory, `${base}-${stamp}-${randomUUID().slice(0, 8)}.pptx`);
+    await mkdir(exportsDirectory, { recursive: true });
+    await writeFile(stored, bytes);
+    await pruneExports(exportsDirectory, now());
+    return {
+      fileName: `${base}.pptx`,
+      mediaType: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      bytes: bytes.length,
+      slides,
+      path: stored,
+      base64: encodeBase64(bytes),
+    };
+  }
+
   return {
     async capabilities() {
       const found = await browser();
@@ -123,6 +158,21 @@ export function createExportService(options: {
         );
       }
       const document = await options.service.read(scope, context, input.artifactId);
+      if (input.editable) {
+        const files = await options.readFiles?.(scope, context, input.artifactId);
+        return enqueue(async () => {
+          const result = await (options.renderEditable ?? renderEditablePptx)({
+            executable: found.executable,
+            html: document.html,
+            title: document.artifact.title,
+            ...(files ? { files } : {}),
+          });
+          return {
+            ...(await keepPptx(document.artifact.title, result.bytes, result.slides)),
+            warnings: result.warnings,
+          };
+        });
+      }
       return enqueue(async () => {
         const deck = parseDeck(document.html);
         const size = deck.slides.length > 0 ? deck.canvas : DECK_DEFAULT_CANVAS;
@@ -157,32 +207,7 @@ export function createExportService(options: {
           title: document.artifact.title,
           now: new Date(now()),
         });
-        if (bytes.length > PPTX_EXPORT_MAX_BYTES) {
-          throw new ExportError(
-            "LYRE_DESIGN_EXPORT_TOO_LARGE",
-            "The presentation is too large to return.",
-          );
-        }
-        const stamp = new Date(now())
-          .toISOString()
-          .replace(/[-:T.Z]/gu, "")
-          .slice(0, 14);
-        const base = slug(document.artifact.title);
-        const stored = path.join(
-          exportsDirectory,
-          `${base}-${stamp}-${randomUUID().slice(0, 8)}.pptx`,
-        );
-        await mkdir(exportsDirectory, { recursive: true });
-        await writeFile(stored, bytes);
-        await pruneExports(exportsDirectory, now());
-        return {
-          fileName: `${base}.pptx`,
-          mediaType: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-          bytes: bytes.length,
-          slides: slides.length,
-          path: stored,
-          base64: encodeBase64(bytes),
-        };
+        return keepPptx(document.artifact.title, bytes, slides.length);
       });
     },
 

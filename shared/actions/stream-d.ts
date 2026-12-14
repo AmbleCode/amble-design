@@ -189,7 +189,13 @@ export const exportDesign = defineRpc({
 /** UI only: one picture per slide (or one for a page that is not a deck). Carries file bytes. */
 export const exportDesignPptx = defineRpc({
   name: "export_design_pptx",
-  input: designScopeSchema.extend({ artifactId: designArtifactIdSchema }).strict(),
+  input: designScopeSchema
+    .extend({
+      artifactId: designArtifactIdSchema,
+      /** Text, shapes and tables stay editable instead of one picture per slide. */
+      editable: z.boolean().optional(),
+    })
+    .strict(),
   output: z
     .strictObject({
       fileName: z.string().min(1).max(120),
@@ -198,6 +204,7 @@ export const exportDesignPptx = defineRpc({
       slides: z.number().int().min(1).max(200),
       path: z.string().max(1_000),
       base64: z.string().max(Math.ceil((PPTX_EXPORT_MAX_BYTES * 4) / 3) + 8),
+      warnings: z.array(z.string().max(400)).max(40).optional(),
     })
     .strict(),
 });

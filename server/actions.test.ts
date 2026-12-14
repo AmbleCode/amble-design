@@ -5,6 +5,13 @@ import {
   tokenExportOperationNames,
   variantOperationNames,
   a11yOperationNames,
+  filesOperationNames,
+  previewOperationNames,
+  previewPanelOperationNames,
+  designSystemOperationNames,
+  designSystemPanelOperationNames,
+  sourceEditOperationNames,
+  checkOperationNames,
   streamBOperationNames,
   streamBPanelOperationNames,
   streamCOperationNames,
@@ -36,6 +43,11 @@ const EXPECTED_AGENT_OPERATIONS = [
   ...tokenExportOperationNames,
   ...variantOperationNames,
   ...a11yOperationNames,
+  // Multi-file designs, preview sources and the design-system library.
+  ...filesOperationNames,
+  ...previewOperationNames,
+  ...designSystemOperationNames,
+  ...checkOperationNames,
 ];
 
 describe("RPC aggregators", () => {
@@ -54,6 +66,9 @@ describe("RPC aggregators", () => {
         ...EXPECTED_AGENT_OPERATIONS,
         ...streamBPanelOperationNames,
         ...streamDPanelOperationNames,
+        ...previewPanelOperationNames,
+        ...designSystemPanelOperationNames,
+        ...sourceEditOperationNames,
         "search_design_attachments",
       ].sort(),
     );

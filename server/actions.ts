@@ -5,6 +5,11 @@ import type { DesignActionContext } from "./actions/context";
 import { registerDirectEditActions } from "./actions/direct-edit";
 import { registerTokenExportActions } from "./actions/token-export";
 import { registerA11yActions } from "./actions/a11y";
+import { registerFilesActions } from "./actions/files";
+import { registerPreviewActions } from "./actions/preview";
+import { registerSourceEditActions } from "./actions/source-edits";
+import { registerDesignSystemActions } from "./actions/design-systems";
+import { registerCheckActions } from "./actions/checks";
 import { registerVariantActions } from "./actions/variants";
 import { registerGuideActions } from "./actions/guide";
 import { registerPresetActions } from "./actions/presets";
@@ -39,4 +44,9 @@ export function registerDesignActions(
   registerTokenExportActions(server, context);
   registerVariantActions(server, context);
   registerA11yActions(server, context);
+  registerFilesActions(server, context);
+  registerPreviewActions(server, context);
+  registerSourceEditActions(server, context);
+  registerDesignSystemActions(server, context);
+  registerCheckActions(server, context);
 }
