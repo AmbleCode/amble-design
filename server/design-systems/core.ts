@@ -1,5 +1,6 @@
 /** The parts of the generated library bundle that the add-on server uses. */
 export interface LibrarySystem {
+  schemaVersion: 1;
   id: string;
   name: string;
   description: string;

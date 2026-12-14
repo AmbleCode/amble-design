@@ -13,6 +13,7 @@ const sourceTextSchema = z.string().max(4_200_000);
 
 export const designSystemSchema = z
   .strictObject({
+    schemaVersion: z.literal(1),
     id: designSystemIdSchema,
     name: z.string(),
     description: z.string(),
