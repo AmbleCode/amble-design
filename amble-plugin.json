@@ -7,7 +7,7 @@
   },
   "description": "Turn a brief into an editable HTML design in the workspace panel while Amble agents edit the same artifacts.",
   "icon": "assets/icon.png",
-  "category": "addon",
+  "category": "plugin",
   "demo": {
     "title": "Create and revise HTML designs",
     "summary": "A sample HTML design open in Amble Design, captured from the interface in a browser fixture.",
