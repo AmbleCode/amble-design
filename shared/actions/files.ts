@@ -5,9 +5,9 @@ import { designScopeSchema } from "./scope";
 
 /** The design's own page. It is revisioned by the artifact operations, never written here. */
 export const DESIGN_ENTRY_PATH = "index.html";
-export const DESIGN_FILE_MAX_BYTES = 1024 * 1024;
+export const DESIGN_FILE_MAX_BYTES = 10 * 1024 * 1024;
 export const DESIGN_FILES_MAX = 60;
-export const DESIGN_FILES_MAX_BYTES = 8 * 1024 * 1024;
+export const DESIGN_FILES_MAX_BYTES = 40 * 1024 * 1024;
 
 /** Relative, forward-slash paths of ordinary names; no traversal, hidden entries or drive letters. */
 export const designFilePathSchema = z

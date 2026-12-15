@@ -125,6 +125,22 @@ test("Amble Design tour", async ({ page }) => {
         "DESIGN.md",
         "data/sales.csv",
       ]);
+      // A photo-sized attachment, as large as upstream takes them.
+      const large = Buffer.alloc(5 * 1024 * 1024, 7).toString("base64");
+      await client.invokePluginRpc("amble-design", "write_design_file", {
+        ...scope,
+        ...target,
+        path: "photo.png",
+        content: large,
+        encoding: "base64",
+      });
+      const stored = (await client.invokePluginRpc("amble-design", "read_design_file", {
+        ...scope,
+        ...target,
+        path: "photo.png",
+      })) as { content: string };
+      expect(stored.content.length).toBe(large.length);
+      await call("delete_design_file", { ...target, path: "photo.png" });
       const preview = await call("preview_design_file", { ...target, path: "data/sales.csv" });
       expect(preview.fileName).toBe("sales.csv");
     });

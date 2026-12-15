@@ -133,7 +133,7 @@ export function createDesignFileStore(options: {
       const info = await lstat(target).catch(() => null);
       if (!info?.isFile()) fail("LYRE_DESIGN_FILE_NOT_FOUND", "That file is not in this design.");
       if (info.size > DESIGN_FILE_MAX_BYTES) {
-        fail("LYRE_DESIGN_FILE_TOO_LARGE", "Design files are limited to 1 MB.");
+        fail("LYRE_DESIGN_FILE_TOO_LARGE", "Design files are limited to 10 MB.");
       }
       const encoding = isTextPath(file) ? "utf8" : "base64";
       return {
@@ -150,7 +150,7 @@ export function createDesignFileStore(options: {
         const target = await resolve(root, file);
         const bytes = Buffer.from(content, encoding ?? "utf8");
         if (bytes.byteLength > DESIGN_FILE_MAX_BYTES) {
-          fail("LYRE_DESIGN_FILE_TOO_LARGE", "Design files are limited to 1 MB.");
+          fail("LYRE_DESIGN_FILE_TOO_LARGE", "Design files are limited to 10 MB.");
         }
         const others = (await walk(root)).filter(
           (entry) => entry.path.toLowerCase() !== file.toLowerCase(),

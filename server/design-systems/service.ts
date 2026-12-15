@@ -447,7 +447,7 @@ export function createDesignSystemService(options: {
             fail("LYRE_DESIGN_FILE_EXISTS", `This design already has ${copy.path}.`);
           }
           if (copy.bytes.byteLength > DESIGN_FILE_MAX_BYTES) {
-            fail("LYRE_DESIGN_FILE_TOO_LARGE", `${copy.path} is larger than 1 MB.`);
+            fail("LYRE_DESIGN_FILE_TOO_LARGE", `${copy.path} is larger than 10 MB.`);
           }
         }
         for (const copy of copies) {
