@@ -239,6 +239,13 @@ test("Amble Design tour", async ({ page }) => {
         kind: "deck",
         html: '<!doctype html><html><body><section data-slide-id="growth"><h1>Growth</h1></section></body></html>',
       });
+      const tweakBase = await call("list_design_artifacts", {});
+      await call("create_design_artifact", {
+        expectedRevision: tweakBase.revision,
+        title: "Tweak page",
+        kind: "page",
+        html: '<!doctype html><html><body><h1>Tweakable</h1><p id="tweak">Tweak: first</p><script>const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{"label":"first"}/*EDITMODE-END*/;addEventListener("message", (event) => { if (event.data && event.data.type === "codesign:tweaks:update") document.getElementById("tweak").textContent = "Tweak: " + event.data.tokens.label; });</script></body></html>',
+      });
       const added = (await call("list_design_artifacts", {})).artifacts.find(
         (item: { title: string }) => item.title === "Research deck",
       );
@@ -360,7 +367,7 @@ test("Amble Design tour", async ({ page }) => {
         for (const frame of page.frames()) {
           const locator = frame.getByRole("heading", { name: "Quarterly review" });
           if (!(await locator.isVisible().catch(() => false))) continue;
-          const box = await locator.boundingBox();
+          const box = await locator.boundingBox().catch(() => null);
           if (box) return { x: box.x + 24, y: box.y + box.height / 2 };
         }
         return null;
@@ -402,7 +409,7 @@ test("Amble Design tour", async ({ page }) => {
           .reduce<Promise<{ x: number; y: number } | null>>(async (found, locator) => {
             const earlier = await found;
             if (earlier || !(await locator.isVisible().catch(() => false))) return earlier;
-            const box = await locator.boundingBox();
+            const box = await locator.boundingBox().catch(() => null);
             // Near the left edge: a slide is wider than the preview, so its middle can sit
             // under the inspector.
             return box ? { x: box.x + 24, y: box.y + box.height / 2 } : null;
@@ -441,13 +448,6 @@ test("Amble Design tour", async ({ page }) => {
     });
 
     await screen("07-tweaks", async () => {
-      const made = await call("list_design_artifacts", {});
-      await call("create_design_artifact", {
-        expectedRevision: made.revision,
-        title: "Tweak page",
-        kind: "page",
-        html: '<!doctype html><html><body><h1>Tweakable</h1><p id="tweak">Tweak: first</p><script>const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{"label":"first"}/*EDITMODE-END*/;addEventListener("message", (event) => { if (event.data && event.data.type === "codesign:tweaks:update") document.getElementById("tweak").textContent = "Tweak: " + event.data.tokens.label; });</script></body></html>',
-      });
       const page2 = (await call("list_design_artifacts", {})).artifacts.find(
         (item: { title: string }) => item.title === "Tweak page",
       );
