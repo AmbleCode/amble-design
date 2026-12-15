@@ -41,8 +41,8 @@ trusted code.
   the same validated patch and revision path as the panel fields.
 - **Shared history.** Undo and redo step through panel edits, agent edits,
   renames, deletions and creations in the order they happened.
-- **Export.** The Export menu downloads HTML, Markdown (a text outline) or a ZIP (HTML, extracted
-  images, README), and opens the browser print dialog for PDF. When the computer running Amble has
+- **Export.** The Export menu downloads HTML, Markdown (a text outline) or a ZIP (HTML, the
+  design's files, DESIGN.md, manifest), and opens the browser print dialog for PDF. When the computer running Amble has
   Chrome, Edge, Chromium or Brave it also offers a PNG and a PDF file. See the stream D section below.
 - **System page.** The System panel shows a design system's brand card, tokens, light and dark kit,
   preview pages, sample artifacts and translations, and can start a design from it. The kit can be
@@ -182,8 +182,7 @@ source checkouts.
 The preview frame uses `sandbox="allow-scripts"` with no same-origin grant, so a
 design cannot read the Amble app, its storage or your session. Designs may load
 remote images and fonts; the package makes no network request of its own. The optional PNG and PDF
-export starts a local browser that fetches the remote images and fonts the design links to (never
-scripts; see stream D below).
+export starts a local browser that runs the design's scripts with no network access (see stream D below).
 
 Panel source editing and agent tools are ordinary plugin RPC under the existing
 host permission boundary. Neither the panel nor the agent gains filesystem or
@@ -298,13 +297,13 @@ a revision in the shared undo history. `read_design_tweaks` is agent-visible.
 | Menu entry                           | Where it runs | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | ------------------------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Export to Amble                      | client        | Copies an agent prompt (`shared/amble-export-prompt.ts`) naming the design's project, workspace and artifact ids. The agent reads it with `read_design_artifact` and builds it into the project in the project's own framework; the prompt holds no HTML, so it stays short and picks up later edits. Needs only the clipboard, so every client lists it. The host SDK cannot start an agent with the person's provider, so the person pastes it. |
-| Download HTML                        | client        | Unchanged.                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Download HTML | host computer | One file that runs on its own: the design's files are written into it and a JSX source is wrapped with its runtime (upstream's standalone document). Built from the source on screen. |
 | Download Markdown                    | client        | `shared/html-to-markdown.ts`: headings, text, lists, links, tables, code, quotes. A text outline, not a visual copy; data: images become `*[image: alt]*`. Decks put `---` between slides.                                                                                                                                                                                                                                                        |
-| Download ZIP                         | client        | `shared/zip.ts` is a STORE-only writer with CRC-32. Holds `index.html`, base64 and percent-encoded `data:` assets moved to `assets/`, and `README.txt`. Remote images, fonts and scripts stay linked; the archive makes no request.                                                                                                                                                                                                               |
+| Download ZIP | host computer | `index.html`, the design's own files at their paths, `DESIGN.md` (the design's, else the workspace's), `source/`, `manifest.json`, `data:` assets moved to `assets/`, and `README.txt`. Remote images, fonts and scripts stay linked; the archive makes no request. |
 | Print or save as PDF                 | client        | Loads the design in an off-screen frame (`sandbox="allow-scripts allow-modals"`, no same-origin) and calls `print()`: the browser shows its own print dialog and the person chooses Save as PDF. It is not a silent export.                                                                                                                                                                                                                       |
 | Download PNG / PDF file / PowerPoint | host computer | Only listed when the host has a Chromium-family browser (see the spike below).                                                                                                                                                                                                                                                                                                                                                                    |
 
-Every client format is hidden unless the client has a DOM (native phone clients list nothing). Server
+Every format but Export to Amble is hidden unless the client has a DOM (native phone clients list nothing). Server
 formats are also hidden until `get_export_capabilities` reports a browser. Download PowerPoint (one picture per slide) follows the same rule.
 
 ### Feasibility spike: server-rendered PNG, PDF and PPTX
@@ -318,40 +317,32 @@ request timeout (`REQUEST_TIMEOUT_MS`). It can spawn processes and write files. 
 earlier verdict is right about those exporters (they depend on `@open-codesign/runtime`,
 a browser driver package and pptxgenjs) and wrong as a statement about what a plugin may spawn.
 
-Measured on this machine (Chrome 156 and Edge 156, Windows): `chrome --headless=new --screenshot=...` and
-`--print-to-pdf=...` each finish in 1 to 3 seconds with a throwaway `--user-data-dir`, with no dependency
-and no DevTools socket. Findings that shaped the code:
+The first version ran the browser from the command line with scripts blocked and captured only the
+first screen. Exports now run the design's scripts and use upstream's own PNG and PDF exporters, driven
+over a DevTools pipe by the same isolated browser as the design checks (`server/checks/browser.ts`): no
+network at all (including loopback), a throwaway profile, the Chrome sandbox on, downloads refused.
+The design's files are written into the page first, so nothing is read from disk. **Remote images, styles
+and fonts therefore do not appear in PNG, PDF or PowerPoint files**; keep them beside the design.
 
-- `--blink-settings=scriptEnabled=false` breaks the screenshot flow (no file, mojo errors). Scripts
-  are blocked instead by a Content-Security-Policy meta placed first in a copy of the document
-  (`script-src 'none'`, `frame-src 'none'`, `object-src 'none'`; images, fonts and styles limited to
-  `data:`, `https:` and `http:`, so `file:` loads fail). A `<meta http-equiv=refresh>` is stripped
-  because a refresh could navigate the renderer to a local file. Verified: a script that rewrites the
-  heading and a `file:` image both stayed inert in the PNG.
-- The browser exits 0 even when the page failed to load, so the output file (and its PNG or `%PDF`
-  magic bytes) is the only proof of success.
-- Remote web fonts only appear with `--virtual-time-budget=5000`; without it the fallback font renders.
-- `--screenshot` captures the first viewport at `--window-size`, not the whole page. PNG export
-  therefore renders the stage size (desktop 1280x800, decks 1280x720, tablet 820x1180, mobile
-  390x844). Full-page capture needs DevTools (possible over `--remote-debugging-pipe` without a
-  WebSocket dependency) and is not built.
-- PDF page size and breaks follow the design's own print CSS, not the viewport.
+- PNG is the whole page at twice the stage width's scale, with a one-slide-at-a-time deck stacked in order.
+- PDF keeps the design's print CSS, and a deck gets one page per slide.
 
 Implemented in `server/export/`: discovery (`LYRE_DESIGN_BROWSER` first, then the standard Chrome, Edge,
-Chromium and Brave locations, or `PATH` on Linux), one render at a time, a 22 second kill (`taskkill /T`
-on Windows), a 6 MiB output cap, scratch folder removed afterwards, the kept copy under
+Chromium and Brave locations, or `PATH` on Linux), one render at a time, a 22 second deadline that kills
+the browser, a 16 MiB output cap for PNG and PDF, scratch folder removed afterwards, the kept copy under
 `<dataDirectory>/exports` (newest 20, none older than two days), never project files. The panel-only RPCs
 `get_export_capabilities` and `export_design { artifactId, format: "png" | "pdf", viewport? }` read the
 saved revision (no `expectedRevision`; unsaved edits are not rendered) and re-check the workspace scope.
+`export_design_document { artifactId, format: "html" | "zip", source? }` builds the HTML and ZIP files and
+needs no browser.
 Error codes: `LYRE_DESIGN_EXPORT_NO_BROWSER`, `_BROWSER_FAILED`, `_TIMEOUT`, `_FAILED`, `_TOO_LARGE`.
-Limits: scripts do not run in server exports (a deck that depends on script shows its initial state);
-snap-packaged Chromium may be unable to write the output and fails with `_FAILED`; running as root on
-Linux fails because `--no-sandbox` is deliberately not passed. A real-browser smoke test exists but is off
-by default: `LYRE_DESIGN_BROWSER_TESTS=1 npx vitest run server/export/export.test.ts`.
+Limits: a page that opens a dialog such as `alert()` while loading times out; running as root on Linux
+fails because `--no-sandbox` is deliberately not passed. A real-browser smoke test exists but is off by
+default: `LYRE_DESIGN_BROWSER_TESTS=1 npx vitest run server/export/export.test.ts`.
 
 PPTX is picture-per-slide. `export_design_pptx` (panel only) renders each slide of a saved deck through the
-same headless browser (`deckSlideDocument(..., "isolate")` at the deck's canvas size), or the whole page as one
-slide when no slides are detected, and `shared/pptx.ts` packages the PNGs with the ZIP writer. No dependency is
+same isolated browser (`deckSlideDocument(..., "isolate")` at the deck's canvas size), the slide elements of a
+rendered JSX deck, or the first screen as one slide when no slides are detected, and `shared/pptx.ts` packages the PNGs with the ZIP writer. No dependency is
 added. Slides are not editable shapes, fonts are not embedded and speaker notes are not written; the result is
 capped at 24 MiB.
 
