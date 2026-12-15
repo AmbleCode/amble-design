@@ -7234,8 +7234,8 @@
       "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
       "sourcePath": "apps/desktop/resources/templates/skills/motion-video.md",
       "files": ["LICENSE", "SKILL.md"],
-      "sha256": "6bc4802e13d90383ec415a848c27cae0676687c54add9979e71aa84e34088ed9",
-      "bytes": 7047
+      "sha256": "9a4fa403d41a2722a0c4e76b04450e30872033dbebcf4d1bb4d5b80c041e3e16",
+      "bytes": 6746
     },
     {
       "id": "output-skill",
@@ -8976,8 +8976,8 @@
       "id": "product-launch-video",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/video/product-launch-16-9.jsx"],
-      "sha256": "7b212ce052a44a9fb5e59027291e7607abc90f14062c83f8d06cdaa0e1507e62",
-      "bytes": 10799
+      "sha256": "966cffa0e5f678c0a2d82b839caf19d008417cd0a96abef59991ce8b671f3a71",
+      "bytes": 10689
     },
     {
       "id": "saas-sidebar-shell",
@@ -9011,8 +9011,8 @@
       "id": "social-reel-video",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/video/social-reel-9-16.jsx"],
-      "sha256": "d027bccb3c8a5bf2d7852a800d8ffcb421215ba74675fc6a976323aed63dca8f",
-      "bytes": 8648
+      "sha256": "ba77ed030bd42b2fc9af80144d6aef65bba17d8cc6231555c0b0c8de17074f37",
+      "bytes": 8538
     },
     {
       "id": "stepper",
