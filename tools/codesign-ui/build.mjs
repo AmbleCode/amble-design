@@ -40,6 +40,7 @@ const REPLACED = [
   ["App.tsx", "./hooks/useKeyboard", ui("scoped-keyboard.ts")],
   ["PreviewToolbar.tsx", "./AmblePreviewActions", ui("preview-actions.tsx")],
   ["FilesTabView.tsx", "./AmblePreviewActions", ui("preview-actions.tsx")],
+  ["Toast.tsx", "./AmbleText", ui("text.ts")],
   ["TopBar.tsx", "./ModelSwitcher", ui("stubs.tsx")],
   ["TopBar.tsx", "./LanguageToggle", ui("stubs.tsx")],
   ["TopBar.tsx", "./ThemeToggle", ui("stubs.tsx")],
@@ -245,6 +246,11 @@ const REWRITES = {
   // The log folder is on the computer running Amble and belongs to Amble, not to this screen.
   "DiagnosticsPanel.tsx": [
     [/<button\s+type="button"\s+onClick=\{\(\) => void onOpenLogFolder\(\)\}[\s\S]*?<\/button>/, ""],
+  ],
+  // The button opens details kept on this computer; nothing is reported anywhere.
+  "Toast.tsx": [
+    ["{t('toast.error.report')}", "{ambleText('errorDetails')}"],
+    [/^import /, 'import { ambleText } from "./AmbleText";\nimport '],
   ],
   "Button.tsx": [["rounded-[var(--radius-md)]", "rounded-full"]],
   "IconButton.tsx": [["rounded-[var(--radius-md)]", "rounded-full"]],

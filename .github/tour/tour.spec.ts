@@ -83,7 +83,11 @@ test("Amble Design tour", async ({ page }) => {
   const results: Record<string, unknown> = {};
   const pageErrors: string[] = [];
   results.pageErrors = pageErrors;
-  page.on("pageerror", (error) => pageErrors.push(error.message.slice(0, 300)));
+  // The harness's own setup script reads localStorage in every frame, sandboxed previews included.
+  const harnessNoise = "Failed to read the 'localStorage' property from 'Window'";
+  page.on("pageerror", (error) => {
+    if (!error.message.startsWith(harnessNoise)) pageErrors.push(error.message.slice(0, 300));
+  });
   const save = () => writeFile(`${OUT}/results.json`, JSON.stringify(results, null, 2));
   const scope = { projectId: workspace.projectId, workspaceId: workspace.workspaceId };
   /** An operation of the add-on, as an agent would call it. */
@@ -450,6 +454,9 @@ test("Amble Design tour", async ({ page }) => {
     await screen("06-design-systems", async () => {
       await openHub();
       await press("Design systems");
+      // The screen keeps the system that was open last.
+      const back = root.getByRole("button", { name: "Back to systems" });
+      if (await back.isVisible()) await back.click();
       await expect(root.getByText("Tour system", { exact: true }).first()).toBeVisible();
     });
     await screen("07-system-open", () =>

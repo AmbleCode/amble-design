@@ -122,6 +122,9 @@ jobs:
         working-directory: amble/app/packages/app
         run: npx --no-install playwright install --with-deps chromium
       - name: Drive the packaged add-on in an isolated host
+        env:
+          # The first web bundle takes about two minutes on this runner, which is the harness default.
+          E2E_METRO_WARMUP_TIMEOUT_MS: '600000'
         run: |
           set -euo pipefail
           cp addon/.github/tour/tour.spec.ts amble/app/packages/app/e2e/browser/zz-amble-design-tour.spec.ts
