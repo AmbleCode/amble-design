@@ -309,7 +309,9 @@ describe("provenance", () => {
 
   test("has no stray preset files outside the index", () => {
     for (const [kind] of groups) {
-      const onDisk = readdirSync(path.join(presets, kind)).map((file) =>
+      // The build leaves a gzipped copy beside each file.
+      const sources = readdirSync(path.join(presets, kind)).filter((file) => !file.endsWith(".gz"));
+      const onDisk = sources.map((file) =>
         file.replace(/\.json$/u, ""),
       );
       expect(onDisk.sort()).toEqual(

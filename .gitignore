@@ -7,3 +7,4 @@ upstream/
 client/codesign/generated/
 server/codesign/generated/
 shared/codesign/generated/
+presets/*/*.json.gz

@@ -286,7 +286,7 @@ test("Amble Design tour", async ({ page }) => {
         kind: "scaffold",
         id: "product-launch-video",
       });
-      const source = preset.preset.files[0].content;
+      const source = preset.file.content;
       const document = await standalone(
         "Launch video",
         source,
