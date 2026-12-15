@@ -39,6 +39,9 @@ interface Comment {
     tag: string;
     snippet: string;
     rect: { left: number; top: number; width: number; height: number };
+    sourcePath?: string;
+    outerHTML?: string;
+    parentOuterHTML?: string;
   };
 }
 interface Comments {
@@ -84,6 +87,96 @@ export function createSeam(backend: SeamBackend): Seam {
   let seen = new Map<string, number>();
   const loaded = new Map<string, { signature: string; assets: Map<string, DesignAsset> }>();
   const previews = new Map<string, Preview>();
+
+  interface Question {
+    requestId: string;
+    artifactId: string;
+    questions: unknown[];
+    rationale?: string;
+  }
+  const asked = {
+    request: new Set<(event: unknown) => void>(),
+    resolved: new Set<(event: unknown) => void>(),
+  };
+  /** Questions already shown, by id, so a new or a closed one is announced once. */
+  let open = new Map<string, { requestId: string; sessionId: string; designId: string }>();
+  async function questions() {
+    const { requests } = (await rpc("list_design_questions", { ...scope })) as {
+      requests?: Question[];
+    };
+    return (requests ?? []).map((entry) => ({
+      requestId: entry.requestId,
+      sessionId: entry.artifactId,
+      designId: entry.artifactId,
+      input: {
+        questions: entry.questions,
+        ...(entry.rationale ? { rationale: entry.rationale } : {}),
+      },
+    }));
+  }
+  async function pollQuestions() {
+    const pending = await questions();
+    const next = new Map(pending.map((entry) => [entry.requestId, entry]));
+    for (const [id, entry] of open) {
+      if (next.has(id)) continue;
+      const { requestId, sessionId, designId } = entry;
+      for (const listener of asked.resolved) {
+        listener({ requestId, sessionId, designId, status: "answered" });
+      }
+    }
+    for (const entry of pending) {
+      if (!open.has(entry.requestId)) for (const listener of asked.request) listener(entry);
+    }
+    open = next;
+  }
+  const subscribe = (set: Set<(event: unknown) => void>) => (listener: (event: unknown) => void) => {
+    set.add(listener);
+    return () => set.delete(listener);
+  };
+  interface Diagnostic {
+    id: number;
+    ts: number;
+    level: "info" | "warn" | "error";
+    code: string;
+    source: string;
+    message: string;
+    stack?: string;
+    count: number;
+  }
+  async function diagnosticRows() {
+    const { events } = (await rpc("list_design_diagnostics", { ...scope })) as {
+      events: Diagnostic[];
+    };
+    return events
+      .map(({ source, ...event }) => ({
+        ...event,
+        schemaVersion: 1 as const,
+        scope: source,
+        runId: undefined,
+        fingerprint: `${event.code}:${source}:${event.id}`,
+        transient: false,
+        context: undefined,
+      }))
+      .sort((a, b) => b.ts - a.ts);
+  }
+  async function record(input: {
+    level?: string;
+    code?: string;
+    scope: string;
+    message: string;
+    stack?: string;
+  }) {
+    const level = input.level === "info" || input.level === "warn" ? input.level : "error";
+    const { id } = (await rpc("record_design_diagnostic", {
+      ...scope,
+      level,
+      code: (input.code ?? "LOG").slice(0, 100),
+      source: input.scope.slice(0, 100),
+      message: input.message.slice(0, 2000),
+      ...(input.stack ? { stack: input.stack.slice(0, 8000) } : {}),
+    })) as { id: number };
+    return id;
+  }
 
   async function listing(): Promise<Listing> {
     return (await rpc("list_design_artifacts", { ...scope })) as Listing;
@@ -210,7 +303,9 @@ export function createSeam(backend: SeamBackend): Seam {
       kind: "edit" as const,
       selector: target?.selector ?? "body",
       tag: target?.tag ?? "body",
-      outerHTML: target?.snippet ?? "",
+      outerHTML: target?.outerHTML ?? target?.snippet ?? "",
+      ...(target?.parentOuterHTML ? { parentOuterHTML: target.parentOuterHTML } : {}),
+      ...(target?.sourcePath ? { sourcePath: target.sourcePath } : {}),
       rect: target?.rect ?? { left: 0, top: 0, width: 0, height: 0 },
       text: comment.text,
       status: comment.status === "resolved" ? ("applied" as const) : ("pending" as const),
@@ -278,7 +373,7 @@ export function createSeam(backend: SeamBackend): Seam {
     const [found, presets] = await Promise.all([
       library(),
       rpc("list_design_presets", { ...scope, kind: "system" }) as Promise<{
-        systems: { id: string; name: string; description?: string; license?: string }[];
+        systems: { id: string; name: string; summary?: string; license?: string }[];
       }>,
     ]);
     return [
@@ -287,7 +382,7 @@ export function createSeam(backend: SeamBackend): Seam {
         row({
           id: preset.id,
           name: preset.name,
-          description: preset.description ?? "",
+          description: preset.summary ?? "",
           builtin: true,
           status: "ready",
           source: { name: preset.name, ...(preset.license ? { license: preset.license } : {}) },
@@ -304,15 +399,20 @@ export function createSeam(backend: SeamBackend): Seam {
     }
     const found = (await systems()).find((item) => item.id === id);
     if (!found) throw new Error("Design system not found");
-    const preset = (await rpc("get_design_preset", { ...scope, kind: "system", id })) as {
-      files: { path: string; content: string }[];
-    };
-    const pick = (pattern: RegExp) =>
-      preset.files.find((entry) => pattern.test(entry.path))?.content ?? "";
+    // One file per call: DESIGN.md comes by default, the preview by its path.
+    const read = async (path?: string) =>
+      (await rpc("get_design_preset", {
+        ...scope,
+        kind: "system",
+        id,
+        ...(path ? { path } : {}),
+      })) as { preset: { files: string[] }; file: { content: string } | null };
+    const main = await read();
+    const kit = main.preset.files.find((path) => /(^|\/)(kit|components)\.html$/u.test(path));
     return {
       system: found,
-      designMd: pick(/DESIGN\.md$/u),
-      previewSource: pick(/(kit|components)\.html$/u),
+      designMd: main.file?.content ?? "",
+      previewSource: kit ? ((await read(kit)).file?.content ?? "") : "",
       fingerprint: id,
     };
   }
@@ -365,10 +465,48 @@ export function createSeam(backend: SeamBackend): Seam {
       get: async () => preferences,
       update: async (patch: Partial<typeof preferences>) => Object.assign(preferences, patch),
     },
+    ask: {
+      pending: questions,
+      history: async () => [],
+      onRequest: subscribe(asked.request),
+      onResolved: subscribe(asked.resolved),
+      onCancelled: () => () => {},
+      resolve: async (requestId: string, result: { status: string; answers: unknown[] }) => {
+        await rpc("answer_design_question", {
+          ...scope,
+          requestId,
+          status: result.status,
+          answers: result.answers,
+        });
+      },
+    },
+    memory: {
+      get: () => rpc("read_design_memory", { ...scope }),
+      save: (kind: "workspace" | "user", content: string) =>
+        rpc("write_design_memory", { ...scope, kind, content }),
+    },
+    // Kept with the workspace on this computer; nothing is sent anywhere.
     diagnostics: {
-      log: async () => {},
-      listEvents: async () => ({ schemaVersion: 1 as const, events: [], dbAvailable: true }),
-      recordRendererError: async () => ({ schemaVersion: 1 as const, eventId: null }),
+      log: async (entry: { level: string; scope: string; message: string; stack?: string }) => {
+        if (entry.level !== "info") await record(entry);
+      },
+      listEvents: async () => ({
+        schemaVersion: 1 as const,
+        events: await diagnosticRows(),
+        dbAvailable: true,
+      }),
+      recordRendererError: async (input: {
+        code: string;
+        scope: string;
+        message: string;
+        stack?: string;
+      }) => ({ schemaVersion: 1 as const, eventId: await record(input) }),
+      exportDiagnostics: async () => {
+        const name = "amble-design-diagnostics.json";
+        backend.saveText(name, JSON.stringify(await diagnosticRows(), null, 2));
+        return name;
+      },
+      showItemInFolder: async () => {},
       isFingerprintRecentlyReported: async () => ({ schemaVersion: 1 as const, reported: false }),
     },
     snapshots: {
@@ -563,6 +701,8 @@ export function createSeam(backend: SeamBackend): Seam {
         selector: string;
         tag: string;
         outerHTML: string;
+        parentOuterHTML?: string;
+        sourcePath?: string;
         text: string;
         rect: { left: number; top: number; width: number; height: number };
         scope?: string;
@@ -577,6 +717,11 @@ export function createSeam(backend: SeamBackend): Seam {
                   .replace(/<[^>]*>/gu, " ")
                   .trim()
                   .slice(0, 200),
+                outerHTML: input.outerHTML.slice(0, 4000),
+                ...(input.parentOuterHTML
+                  ? { parentOuterHTML: input.parentOuterHTML.slice(0, 4000) }
+                  : {}),
+                ...(input.sourcePath ? { sourcePath: input.sourcePath } : {}),
                 point: { x: 0.5, y: 0.5 },
                 rect: {
                   left: input.rect.left,
@@ -686,6 +831,15 @@ export function createSeam(backend: SeamBackend): Seam {
   };
 
   const single: Record<string, unknown> = {
+    /** Files the person picks, kept beside the design. */
+    addFiles: async (designId: string) => {
+      const picked = await backend.pickFiles("any");
+      if (!picked.length) return 0;
+      const added = await (groups.files!.importToWorkspace as (input: unknown) => Promise<unknown[]>)(
+        { designId, source: "composer", blobs: picked },
+      );
+      return added.length;
+    },
     generationStatus: async () => ({ schemaVersion: 1 as const, running: [] }),
     recoverRuns: async () => ({ schemaVersion: 1 as const, events: [] }),
     listActiveMessages: async () => [],
@@ -706,7 +860,10 @@ export function createSeam(backend: SeamBackend): Seam {
       return { status: "saved" as const };
     },
     openExternal: async (url: string) => {
-      if (url.startsWith("https://")) backend.openExternal(url);
+      // Plain HTTP only for a development server on this computer.
+      if (/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/iu.test(url)) {
+        backend.openExternal(url);
+      }
     },
   };
 
@@ -740,7 +897,7 @@ export function createSeam(backend: SeamBackend): Seam {
 
   const api = new Proxy({} as Record<string, unknown>, {
     get: (_target, name) => {
-      if (typeof name !== "string" || name === "then" || name === "ask") return undefined;
+      if (typeof name !== "string" || name === "then") return undefined;
       if (name in single) return single[name];
       if (/^on[A-Z]/u.test(name)) return unsubscribed;
       return once(`ns:${name}`, () =>
@@ -758,6 +915,7 @@ export function createSeam(backend: SeamBackend): Seam {
       return asset ? assetDataUrl(path, asset) : undefined;
     },
     async poll() {
+      await pollQuestions().catch(() => {});
       const next = await listing();
       const revised = next.artifacts.filter(
         (item) => seen.size > 0 && seen.get(item.id) !== item.revision,

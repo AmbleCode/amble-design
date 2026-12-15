@@ -176,3 +176,14 @@ main:has(.amble-design-files) .amble-design-zoom {
 .codesign-workspace-summary > :first-child > :last-child {
   display: none;
 }
+
+/* An agent's question floats over whichever view is open. */
+.amble-design-ask {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 50;
+  width: min(420px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  overflow: auto;
+}

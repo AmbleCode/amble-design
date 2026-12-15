@@ -54,7 +54,16 @@ function seam(
         return preview;
       }
       if (operation === "list_design_systems") return { systems: [] };
-      if (operation === "list_design_presets") return { systems: [{ id: "acme", name: "Acme" }] };
+      if (operation === "list_design_presets") {
+        return { systems: [{ id: "acme", name: "Acme", summary: "Plain and square." }] };
+      }
+      if (operation === "get_design_preset") {
+        const path = String(input.path ?? "DESIGN.md");
+        return {
+          preset: { files: ["DESIGN.md", "components.html"] },
+          file: { path, mediaType: "text/plain", content: `content of ${path}` },
+        };
+      }
       if (operation === "export_design_system") return { filename: "DESIGN.md", content: "# Ours" };
       if (operation === "list_design_artifacts") return { revision: 7, artifacts: [artifact] };
       if (operation === "read_design_artifact") return { artifact, html };
@@ -234,5 +243,23 @@ describe("design systems", () => {
       filename: "DESIGN.md",
       content: "# Ours",
     });
+  });
+});
+
+describe("bundled design systems", () => {
+  it("opens one with its spec and its preview", async () => {
+    const api = seam().api as unknown as {
+      designSystems: {
+        get(id: string): Promise<{
+          system: { description: string };
+          designMd: string;
+          previewSource: string;
+        }>;
+      };
+    };
+    const found = await api.designSystems.get("acme");
+    expect(found.system.description).toBe("Plain and square.");
+    expect(found.designMd).toBe("content of DESIGN.md");
+    expect(found.previewSource).toBe("content of components.html");
   });
 });

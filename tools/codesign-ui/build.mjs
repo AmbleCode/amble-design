@@ -241,6 +241,10 @@ const REWRITES = {
   ],
   "EmptyState.tsx": [['alt="Open CoDesign"', 'alt=""']],
   "system-notifications.ts": [["'Open CoDesign'", "'Amble Design'"]],
+  // The log folder is on the computer running Amble and belongs to Amble, not to this screen.
+  "DiagnosticsPanel.tsx": [
+    [/<button\s+type="button"\s+onClick=\{\(\) => void onOpenLogFolder\(\)\}[\s\S]*?<\/button>/, ""],
+  ],
   "Button.tsx": [["rounded-[var(--radius-md)]", "rounded-full"]],
   "IconButton.tsx": [["rounded-[var(--radius-md)]", "rounded-full"]],
 };

@@ -12,6 +12,20 @@ import {
 } from "react";
 import { useCodesignStore } from "../upstream/apps/desktop/src/renderer/src/store";
 import { sendDesignRequest } from "./workspace-brief";
+import { ambleText } from "./text";
+
+/** Adds files the person picks to the open design, as a drop on the preview does. */
+async function addFiles(): Promise<void> {
+  const { currentDesignId, pushToast } = useCodesignStore.getState();
+  if (!currentDesignId) return;
+  try {
+    const api = __amble.api as { addFiles(designId: string): Promise<number> };
+    const added = await api.addFiles(currentDesignId);
+    if (added) pushToast({ variant: "success", title: ambleText("filesAdded") });
+  } catch (cause) {
+    pushToast({ variant: "error", title: cause instanceof Error ? cause.message : String(cause) });
+  }
+}
 
 type InspectorAction = (() => void) | null;
 const InspectorContext = createContext<{
@@ -98,13 +112,18 @@ export function PreviewActions({ children }: { children: ReactNode }) {
           </button>
         ) : null}
         {hasDesign ? (
-          <button
-            type="button"
-            className="codesign-preview-control"
-            onClick={() => void sendDesignRequest()}
-          >
-            Send to chat
-          </button>
+          <>
+            <button type="button" className="codesign-preview-control" onClick={() => void addFiles()}>
+              {ambleText("addFiles")}
+            </button>
+            <button
+              type="button"
+              className="codesign-preview-control"
+              onClick={() => void sendDesignRequest()}
+            >
+              {ambleText("sendToChat")}
+            </button>
+          </>
         ) : null}
         {children}
       </div>

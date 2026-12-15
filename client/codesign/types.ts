@@ -14,7 +14,7 @@ export interface SeamBackend {
   exportDesign(format: string, designId: string, html: string): Promise<void>;
   openExternal(url: string): void;
   /** Lets the person choose files; empty when they cancel. */
-  pickFiles(): Promise<{ name: string; dataBase64: string }[]>;
+  pickFiles(kind?: "any"): Promise<{ name: string; dataBase64: string }[]>;
   /** Saves a text file where the browser keeps downloads. */
   saveText(filename: string, content: string): void;
 }

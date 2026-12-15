@@ -10,6 +10,7 @@ import { registerPreviewActions } from "./actions/preview";
 import { registerSourceEditActions } from "./actions/source-edits";
 import { registerDesignSystemActions } from "./actions/design-systems";
 import { registerCheckActions } from "./actions/checks";
+import { registerStudioStateActions } from "./actions/studio-state";
 import { registerVariantActions } from "./actions/variants";
 import { registerGuideActions } from "./actions/guide";
 import { registerPresetActions } from "./actions/presets";
@@ -49,4 +50,5 @@ export function registerDesignActions(
   registerSourceEditActions(server, context);
   registerDesignSystemActions(server, context);
   registerCheckActions(server, context);
+  registerStudioStateActions(server, context);
 }

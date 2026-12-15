@@ -45,6 +45,12 @@ import {
   removeDesignSystem,
   exportDesignSystem,
   openDesignSystemEditor,
+  readDesignMemory,
+  writeDesignMemory,
+  listDesignQuestions,
+  answerDesignQuestion,
+  recordDesignDiagnostic,
+  listDesignDiagnostics,
 } from "../../shared/actions";
 import {
   exportDesign,
@@ -88,13 +94,15 @@ interface PickerBrowser {
   };
 }
 
-function pickFiles(): Promise<{ name: string; dataBase64: string }[]> {
+function pickFiles(kind?: "any"): Promise<{ name: string; dataBase64: string }[]> {
   const page = globalThis as unknown as PickerBrowser;
   return new Promise((resolve) => {
     const input = page.document.createElement("input");
     input.type = "file";
     input.multiple = true;
-    input.accept = ".md,.markdown,.css,.svg,.png,.jpg,.jpeg,.gif,.webp,.woff,.woff2,.ttf,.otf";
+    // Attachments may be anything; a design system is a document with its images and fonts.
+    input.accept =
+      kind === "any" ? "" : ".md,.markdown,.css,.svg,.png,.jpg,.jpeg,.gif,.webp,.woff,.woff2,.ttf,.otf";
     input.addEventListener("cancel", () => resolve([]));
     input.addEventListener("change", () => {
       const read = (file: { name: string }) =>
@@ -153,6 +161,12 @@ function useDesignRpc(): DesignRpc {
     delete_design_system: useRpc(removeDesignSystem),
     export_design_system: useRpc(exportDesignSystem),
     open_design_system_editor: useRpc(openDesignSystemEditor),
+    read_design_memory: useRpc(readDesignMemory),
+    write_design_memory: useRpc(writeDesignMemory),
+    list_design_questions: useRpc(listDesignQuestions),
+    answer_design_question: useRpc(answerDesignQuestion),
+    record_design_diagnostic: useRpc(recordDesignDiagnostic),
+    list_design_diagnostics: useRpc(listDesignDiagnostics),
   } as Record<string, (input: never) => Promise<unknown>>;
   const ref = useRef(calls);
   ref.current = calls;

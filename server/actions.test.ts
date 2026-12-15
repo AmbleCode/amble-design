@@ -17,6 +17,8 @@ import {
   streamCOperationNames,
   streamDOperationNames,
   streamDPanelOperationNames,
+  studioStateOperationNames,
+  studioStatePanelOperationNames,
 } from "../shared/actions";
 import { registerDesignActions } from "./actions";
 import type { DesignService } from "./design-service";
@@ -48,6 +50,7 @@ const EXPECTED_AGENT_OPERATIONS = [
   ...previewOperationNames,
   ...designSystemOperationNames,
   ...checkOperationNames,
+  ...studioStateOperationNames,
 ];
 
 describe("RPC aggregators", () => {
@@ -69,6 +72,7 @@ describe("RPC aggregators", () => {
         ...previewPanelOperationNames,
         ...designSystemPanelOperationNames,
         ...sourceEditOperationNames,
+        ...studioStatePanelOperationNames,
         "search_design_attachments",
       ].sort(),
     );

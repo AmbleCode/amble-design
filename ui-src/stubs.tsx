@@ -1,20 +1,19 @@
 import { FilePlus2, Wrench } from "lucide-react";
+import { AskModal } from "../upstream/apps/desktop/src/renderer/src/components/AskModal";
 import { IconButton } from "../upstream/packages/ui/src/components/IconButton";
 import { useCodesignStore } from "../upstream/apps/desktop/src/renderer/src/store";
 
-// Screens Amble owns itself: providers, settings, updates, permissions and reporting.
-export const Settings = () => (
-  <div className="h-full overflow-auto p-[var(--space-8)]">
-    <h2 className="text-[var(--text-lg)] font-semibold">Settings are in Amble</h2>
-    <p className="mt-[var(--space-2)] text-[var(--text-sm)] text-[var(--color-text-secondary)]">
-      Choose providers, models, language and permissions in Amble&apos;s Settings. Use your Amble
-      workspace conversation to ask for design edits.
-    </p>
+// Providers, models, updates and permissions belong to Amble, so none of them appear here.
+export { Settings } from "./settings";
+export { ReportEventDialog } from "./error-details";
+export const UpdateBanner = () => null;
+// Upstream shows an agent's questions in its chat column; here they float over the design. This
+// takes the place of upstream's permission dialog, which is mounted for every view.
+export const PermissionDialog = () => (
+  <div className="amble-design-ask">
+    <AskModal />
   </div>
 );
-export const UpdateBanner = () => null;
-export const PermissionDialog = () => null;
-export const ReportEventDialog = () => null;
 export const ModelSwitcher = () => null;
 export const LanguageToggle = () => null;
 // Light and dark follow Amble's theme, so its place in the title bar opens Amble's design tools:
