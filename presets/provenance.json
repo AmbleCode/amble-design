@@ -55,10 +55,16 @@
     {
       "name": "Open CoDesign",
       "repository": "https://github.com/OpenCoworkAI/open-codesign",
-      "commit": "5daa34e6c07103f45a40201a4ffefb5c3855562b",
+      "commit": "8895609c92847365aae88983b121415430072366",
       "license": "MIT",
       "importedAt": "2026-11-02",
-      "catalogue": ["apps/desktop/resources/templates/scaffolds"]
+      "catalogue": [
+        "apps/desktop/resources/templates/scaffolds",
+        "apps/desktop/resources/templates/frames",
+        "apps/desktop/resources/templates/design-skills",
+        "apps/desktop/resources/templates/skills",
+        "apps/desktop/resources/templates/brand-refs"
+      ]
     }
   ],
   "policy": {
@@ -81,7 +87,7 @@
     "skills": 169,
     "templates": 115,
     "craft": 13,
-    "scaffolds": 34
+    "scaffolds": 48
   },
   "skippedSkills": [
     {
@@ -1350,6 +1356,281 @@
       "droppedOversize": [],
       "sha256": "5aad06cb3d126b31935230e48c38a786c246dfb945d2935bccb423dd2a42275a",
       "bytes": 147807
+    },
+    {
+      "id": "brand-airbnb",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "upstreamOrigin": "https://github.com/VoltAgent/awesome-design-md",
+      "derivation": "Open CoDesign brand reference; its footer says the tokens come from public brand materials and the structure from VoltAgent/awesome-design-md (MIT)",
+      "sourcePath": "apps/desktop/resources/templates/brand-refs/airbnb/DESIGN.md",
+      "files": ["DESIGN.md"],
+      "sha256": "a038897f57a7cc2d5270c35f9ec7c404a0445619a103feaf00ae78189419457b",
+      "bytes": 6759
+    },
+    {
+      "id": "brand-apple",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "upstreamOrigin": "https://github.com/VoltAgent/awesome-design-md",
+      "derivation": "Open CoDesign brand reference; its footer says the tokens come from public brand materials and the structure from VoltAgent/awesome-design-md (MIT)",
+      "sourcePath": "apps/desktop/resources/templates/brand-refs/apple/DESIGN.md",
+      "files": ["DESIGN.md"],
+      "sha256": "6d7eecb113cbec6f238c339d981c6e0e85fe78a7be070be41f13eacb0c4af15d",
+      "bytes": 7064
+    },
+    {
+      "id": "brand-cal-com",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "upstreamOrigin": "https://github.com/VoltAgent/awesome-design-md",
+      "derivation": "Open CoDesign brand reference; its footer says the tokens come from public brand materials and the structure from VoltAgent/awesome-design-md (MIT)",
+      "sourcePath": "apps/desktop/resources/templates/brand-refs/cal-com/DESIGN.md",
+      "files": ["DESIGN.md"],
+      "sha256": "b1d62d8a9ec97b8a82c53c5b275f996c47a042762dcf25853f290a890b52cd43",
+      "bytes": 6744
+    },
+    {
+      "id": "brand-coinbase",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "upstreamOrigin": "https://github.com/VoltAgent/awesome-design-md",
+      "derivation": "Open CoDesign brand reference; its footer says the tokens come from public brand materials and the structure from VoltAgent/awesome-design-md (MIT)",
+      "sourcePath": "apps/desktop/resources/templates/brand-refs/coinbase/DESIGN.md",
+      "files": ["DESIGN.md"],
+      "sha256": "a10647b10f51a6b558d889e691e32b393d5b819fdb497c03381178144c9bc07d",
+      "bytes": 6659
+    },
+    {
+      "id": "brand-cursor",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "upstreamOrigin": "https://github.com/VoltAgent/awesome-design-md",
+      "derivation": "Open CoDesign brand reference; its footer says the tokens come from public brand materials and the structure from VoltAgent/awesome-design-md (MIT)",
+      "sourcePath": "apps/desktop/resources/templates/brand-refs/cursor/DESIGN.md",
+      "files": ["DESIGN.md"],
+      "sha256": "4593601906176af537a13fe73cd67969ddfeece3eb8904542ae789017c84db70",
+      "bytes": 6759
+    },
+    {
+      "id": "brand-elevenlabs",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "upstreamOrigin": "https://github.com/VoltAgent/awesome-design-md",
+      "derivation": "Open CoDesign brand reference; its footer says the tokens come from public brand materials and the structure from VoltAgent/awesome-design-md (MIT)",
+      "sourcePath": "apps/desktop/resources/templates/brand-refs/elevenlabs/DESIGN.md",
+      "files": ["DESIGN.md"],
+      "sha256": "0462d13da861e265826613eb11fab92805b3b434050bc00c89585d8e1ba1e844",
+      "bytes": 6353
+    },
+    {
+      "id": "brand-ferrari",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "upstreamOrigin": "https://github.com/VoltAgent/awesome-design-md",
+      "derivation": "Open CoDesign brand reference; its footer says the tokens come from public brand materials and the structure from VoltAgent/awesome-design-md (MIT)",
+      "sourcePath": "apps/desktop/resources/templates/brand-refs/ferrari/DESIGN.md",
+      "files": ["DESIGN.md"],
+      "sha256": "1b640d2a6194fd661a8b1e564ea7ce476f81a13e7aeebdf645c247e4c1eb2c49",
+      "bytes": 6865
+    },
+    {
+      "id": "brand-figma",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "upstreamOrigin": "https://github.com/VoltAgent/awesome-design-md",
+      "derivation": "Open CoDesign brand reference; its footer says the tokens come from public brand materials and the structure from VoltAgent/awesome-design-md (MIT)",
+      "sourcePath": "apps/desktop/resources/templates/brand-refs/figma/DESIGN.md",
+      "files": ["DESIGN.md"],
+      "sha256": "1cff9ff1fd9652cb11f11a1dee7e1dc54d0c2495d9811066d8d4ff334bdb40ee",
+      "bytes": 6935
+    },
+    {
+      "id": "brand-framer",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "upstreamOrigin": "https://github.com/VoltAgent/awesome-design-md",
+      "derivation": "Open CoDesign brand reference; its footer says the tokens come from public brand materials and the structure from VoltAgent/awesome-design-md (MIT)",
+      "sourcePath": "apps/desktop/resources/templates/brand-refs/framer/DESIGN.md",
+      "files": ["DESIGN.md"],
+      "sha256": "a9b19a5921482c3fe87f5dfecf68a8aa57693028ca394636e4e6da6def667345",
+      "bytes": 6700
+    },
+    {
+      "id": "brand-ibm",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "upstreamOrigin": "https://github.com/VoltAgent/awesome-design-md",
+      "derivation": "Open CoDesign brand reference; its footer says the tokens come from public brand materials and the structure from VoltAgent/awesome-design-md (MIT)",
+      "sourcePath": "apps/desktop/resources/templates/brand-refs/ibm/DESIGN.md",
+      "files": ["DESIGN.md"],
+      "sha256": "f33c4304adc21c485f1c920c3d9d6d921ca0ff905067c36ed5676051a4ae03af",
+      "bytes": 7089
+    },
+    {
+      "id": "brand-linear",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "upstreamOrigin": "https://github.com/VoltAgent/awesome-design-md",
+      "derivation": "Open CoDesign brand reference; its footer says the tokens come from public brand materials and the structure from VoltAgent/awesome-design-md (MIT)",
+      "sourcePath": "apps/desktop/resources/templates/brand-refs/linear/DESIGN.md",
+      "files": ["DESIGN.md"],
+      "sha256": "826127cde82d7bbb580e2312183e8341ba40538a5fb8f8ab4874c9646422c83b",
+      "bytes": 6956
+    },
+    {
+      "id": "brand-mistral",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "upstreamOrigin": "https://github.com/VoltAgent/awesome-design-md",
+      "derivation": "Open CoDesign brand reference; its footer says the tokens come from public brand materials and the structure from VoltAgent/awesome-design-md (MIT)",
+      "sourcePath": "apps/desktop/resources/templates/brand-refs/mistral/DESIGN.md",
+      "files": ["DESIGN.md"],
+      "sha256": "7dd9a8030c15d5ef9c23d16daeb110703f081ea757643f216cde17aed9124ffa",
+      "bytes": 6360
+    },
+    {
+      "id": "brand-nike",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "upstreamOrigin": "https://github.com/VoltAgent/awesome-design-md",
+      "derivation": "Open CoDesign brand reference; its footer says the tokens come from public brand materials and the structure from VoltAgent/awesome-design-md (MIT)",
+      "sourcePath": "apps/desktop/resources/templates/brand-refs/nike/DESIGN.md",
+      "files": ["DESIGN.md"],
+      "sha256": "1ee959f9cd6869ea4a1fc56c3918252ad5b71ddd5e292f35c0bb36bdf1dc53b8",
+      "bytes": 6741
+    },
+    {
+      "id": "brand-notion",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "upstreamOrigin": "https://github.com/VoltAgent/awesome-design-md",
+      "derivation": "Open CoDesign brand reference; its footer says the tokens come from public brand materials and the structure from VoltAgent/awesome-design-md (MIT)",
+      "sourcePath": "apps/desktop/resources/templates/brand-refs/notion/DESIGN.md",
+      "files": ["DESIGN.md"],
+      "sha256": "4ef4efc7bf20a2890d369d9b56a99070d09dbd85c8b684b8f3cbc004a83b43b2",
+      "bytes": 6913
+    },
+    {
+      "id": "brand-posthog",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "upstreamOrigin": "https://github.com/VoltAgent/awesome-design-md",
+      "derivation": "Open CoDesign brand reference; its footer says the tokens come from public brand materials and the structure from VoltAgent/awesome-design-md (MIT)",
+      "sourcePath": "apps/desktop/resources/templates/brand-refs/posthog/DESIGN.md",
+      "files": ["DESIGN.md"],
+      "sha256": "3850c466491240422ae182a270086cc6b6c355e676c625923adf35309d714b5a",
+      "bytes": 6862
+    },
+    {
+      "id": "brand-raycast",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "upstreamOrigin": "https://github.com/VoltAgent/awesome-design-md",
+      "derivation": "Open CoDesign brand reference; its footer says the tokens come from public brand materials and the structure from VoltAgent/awesome-design-md (MIT)",
+      "sourcePath": "apps/desktop/resources/templates/brand-refs/raycast/DESIGN.md",
+      "files": ["DESIGN.md"],
+      "sha256": "dd596f57db1b6ad8873f0986f40027676ffcec60fb058ca4757534d8101fc33b",
+      "bytes": 6876
+    },
+    {
+      "id": "brand-revolut",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "upstreamOrigin": "https://github.com/VoltAgent/awesome-design-md",
+      "derivation": "Open CoDesign brand reference; its footer says the tokens come from public brand materials and the structure from VoltAgent/awesome-design-md (MIT)",
+      "sourcePath": "apps/desktop/resources/templates/brand-refs/revolut/DESIGN.md",
+      "files": ["DESIGN.md"],
+      "sha256": "fbda542c26a97c5efec4f25e747d2b33af55e90342972f96f0d5df87a84edbee",
+      "bytes": 6754
+    },
+    {
+      "id": "brand-runwayml",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "upstreamOrigin": "https://github.com/VoltAgent/awesome-design-md",
+      "derivation": "Open CoDesign brand reference; its footer says the tokens come from public brand materials and the structure from VoltAgent/awesome-design-md (MIT)",
+      "sourcePath": "apps/desktop/resources/templates/brand-refs/runwayml/DESIGN.md",
+      "files": ["DESIGN.md"],
+      "sha256": "e6c13d5133552c65d37d79891d67670007fa5ebe569ffb361951bf7c7109a1a9",
+      "bytes": 6398
+    },
+    {
+      "id": "brand-shopify",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "upstreamOrigin": "https://github.com/VoltAgent/awesome-design-md",
+      "derivation": "Open CoDesign brand reference; its footer says the tokens come from public brand materials and the structure from VoltAgent/awesome-design-md (MIT)",
+      "sourcePath": "apps/desktop/resources/templates/brand-refs/shopify/DESIGN.md",
+      "files": ["DESIGN.md"],
+      "sha256": "1e98e4669a36d25d5b13763fc290549ab01e418f83117456d82ea7313bae3088",
+      "bytes": 6988
+    },
+    {
+      "id": "brand-spacex",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "upstreamOrigin": "https://github.com/VoltAgent/awesome-design-md",
+      "derivation": "Open CoDesign brand reference; its footer says the tokens come from public brand materials and the structure from VoltAgent/awesome-design-md (MIT)",
+      "sourcePath": "apps/desktop/resources/templates/brand-refs/spacex/DESIGN.md",
+      "files": ["DESIGN.md"],
+      "sha256": "54b3e4433b69ca9535034a7f3d71405d64bc5ec5480fc11d86ba25011725d0c3",
+      "bytes": 6802
+    },
+    {
+      "id": "brand-spotify",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "upstreamOrigin": "https://github.com/VoltAgent/awesome-design-md",
+      "derivation": "Open CoDesign brand reference; its footer says the tokens come from public brand materials and the structure from VoltAgent/awesome-design-md (MIT)",
+      "sourcePath": "apps/desktop/resources/templates/brand-refs/spotify/DESIGN.md",
+      "files": ["DESIGN.md"],
+      "sha256": "c8171db92ab49ecf9797c5c235b8659de6f4d3c2052a9af2b5a6450c1f8273a3",
+      "bytes": 6875
+    },
+    {
+      "id": "brand-starbucks",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "upstreamOrigin": "https://github.com/VoltAgent/awesome-design-md",
+      "derivation": "Open CoDesign brand reference; its footer says the tokens come from public brand materials and the structure from VoltAgent/awesome-design-md (MIT)",
+      "sourcePath": "apps/desktop/resources/templates/brand-refs/starbucks/DESIGN.md",
+      "files": ["DESIGN.md"],
+      "sha256": "c37eb4b492d939f5d173dc68acb77fca0c9be3a4d3665991819c762b07b88cf7",
+      "bytes": 6883
+    },
+    {
+      "id": "brand-stripe",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "upstreamOrigin": "https://github.com/VoltAgent/awesome-design-md",
+      "derivation": "Open CoDesign brand reference; its footer says the tokens come from public brand materials and the structure from VoltAgent/awesome-design-md (MIT)",
+      "sourcePath": "apps/desktop/resources/templates/brand-refs/stripe/DESIGN.md",
+      "files": ["DESIGN.md"],
+      "sha256": "d22162894c53ebf5b32568fc5f217db364da48fb03f41a4789628589adef96b6",
+      "bytes": 6947
+    },
+    {
+      "id": "brand-supabase",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "upstreamOrigin": "https://github.com/VoltAgent/awesome-design-md",
+      "derivation": "Open CoDesign brand reference; its footer says the tokens come from public brand materials and the structure from VoltAgent/awesome-design-md (MIT)",
+      "sourcePath": "apps/desktop/resources/templates/brand-refs/supabase/DESIGN.md",
+      "files": ["DESIGN.md"],
+      "sha256": "b624236c423e4fb1d7721375aa2a28f90c8608abc1e2d2490a9de6da388c89d7",
+      "bytes": 6697
+    },
+    {
+      "id": "brand-vercel",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "upstreamOrigin": "https://github.com/VoltAgent/awesome-design-md",
+      "derivation": "Open CoDesign brand reference; its footer says the tokens come from public brand materials and the structure from VoltAgent/awesome-design-md (MIT)",
+      "sourcePath": "apps/desktop/resources/templates/brand-refs/vercel/DESIGN.md",
+      "files": ["DESIGN.md"],
+      "sha256": "3e6bbccd41a6c97dcb485dcb1d1e0334b3c89b75d0ae46e506ae83c3ce891a1f",
+      "bytes": 7041
     },
     {
       "id": "brutalism",
@@ -6626,6 +6907,15 @@
   ],
   "skills": [
     {
+      "id": "accessibility-states",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "sourcePath": "apps/desktop/resources/templates/skills/accessibility-states.md",
+      "files": ["LICENSE", "SKILL.md"],
+      "sha256": "cf7675a7ca92215a3094266d61070f026e512a4e7e6d65d944a3b5cfcc942d4f",
+      "bytes": 5389
+    },
+    {
       "id": "animate",
       "license": "MIT",
       "copyright": "Copyright (c) 2026 Emil Kowalski",
@@ -6633,6 +6923,24 @@
       "droppedBinary": [],
       "sha256": "77114c1e6da21e7875b1d239e41d88223c8e11888d1c1ec478d8865e210d78d1",
       "bytes": 24092
+    },
+    {
+      "id": "app-shell-navigation",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "sourcePath": "apps/desktop/resources/templates/skills/app-shell-navigation.md",
+      "files": ["LICENSE", "SKILL.md"],
+      "sha256": "ba9e34fd9184ed5c34478e42164155f02a4aaaf303fee6224244c3180b8cc9f7",
+      "bytes": 5184
+    },
+    {
+      "id": "artifact-composition",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "sourcePath": "apps/desktop/resources/templates/skills/artifact-composition.md",
+      "files": ["LICENSE", "SKILL.md"],
+      "sha256": "1a090e7c21cbef7b0aaebf9d072eb82836c03f1c9520213618ac16f6156db5b2",
+      "bytes": 5072
     },
     {
       "id": "brandkit",
@@ -6653,12 +6961,48 @@
       "bytes": 11311
     },
     {
+      "id": "chart-rendering",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "sourcePath": "apps/desktop/resources/templates/skills/chart-rendering.md",
+      "files": ["LICENSE", "SKILL.md"],
+      "sha256": "b1fd92cb21b4605eb97b1a5b886cac0fed54a65931e916471881169a01a8c4f4",
+      "bytes": 7439
+    },
+    {
+      "id": "cjk-typography",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "sourcePath": "apps/desktop/resources/templates/skills/cjk-typography.md",
+      "files": ["LICENSE", "SKILL.md"],
+      "sha256": "6deb60283d4bbbcb2bd2f569319870d0c75d98fe53d9f7775f710aa9d8f06271",
+      "bytes": 7529
+    },
+    {
+      "id": "craft-polish",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "sourcePath": "apps/desktop/resources/templates/skills/craft-polish.md",
+      "files": ["LICENSE", "SKILL.md"],
+      "sha256": "da52d264cf2a69cfaa37bde1ff5c124a7e851cc566b6a8d1d1f1acc242975985",
+      "bytes": 7615
+    },
+    {
       "id": "creative-director",
       "license": "Apache-2.0",
       "files": ["SKILL.md"],
       "droppedBinary": [],
       "sha256": "75f8be9889dbb7c74207e4f35b04233ae8062609db697dfcc621989931ec2b4c",
       "bytes": 3869
+    },
+    {
+      "id": "data-viz-recharts",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "sourcePath": "apps/desktop/resources/templates/skills/data-viz-recharts.md",
+      "files": ["LICENSE", "SKILL.md"],
+      "sha256": "a78a7875e06d3f3c4e4a131c19b42680206ec86da4765233cf3c04cd5c0f6cdd",
+      "bytes": 6276
     },
     {
       "id": "design-brief",
@@ -6677,12 +7021,30 @@
       "bytes": 2034
     },
     {
+      "id": "design-reference-to-html",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "sourcePath": "apps/desktop/resources/templates/skills/design-reference-to-html.md",
+      "files": ["LICENSE", "SKILL.md"],
+      "sha256": "362792236cd68554c7de3302cacb3515db43be220b60c9965e909874850f5f4d",
+      "bytes": 10985
+    },
+    {
       "id": "design-review",
       "license": "Apache-2.0",
       "files": ["SKILL.md"],
       "droppedBinary": [],
       "sha256": "73e7cad4c16484f1ebce3ea7188ddb6eb27aac3294831d8ee35d671fac384f2d",
       "bytes": 2095
+    },
+    {
+      "id": "design-system-baton",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "sourcePath": "apps/desktop/resources/templates/skills/design-system-baton.md",
+      "files": ["LICENSE", "SKILL.md"],
+      "sha256": "2d0fb5fd352f4b998737b02543ada6a488aa9ba231f6ca9f84a668103d349c7a",
+      "bytes": 9554
     },
     {
       "id": "emil-design-eng",
@@ -6694,6 +7056,24 @@
       "bytes": 30921
     },
     {
+      "id": "empty-states",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "sourcePath": "apps/desktop/resources/templates/skills/empty-states.md",
+      "files": ["LICENSE", "SKILL.md"],
+      "sha256": "d56e0f943a5822c6833b7077389987477b3213b0c47fe4c743badda028c9ebb0",
+      "bytes": 6656
+    },
+    {
+      "id": "form-layout",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "sourcePath": "apps/desktop/resources/templates/skills/form-layout.md",
+      "files": ["LICENSE", "SKILL.md"],
+      "sha256": "51c7048ff348f2d854d5191f69554fcb06c355a2200137ffa78df6c578e5c172",
+      "bytes": 6953
+    },
+    {
       "id": "frontend-design",
       "license": "Apache-2.0",
       "copyright": "copyright notice that is included in or attached to the work",
@@ -6701,6 +7081,15 @@
       "droppedBinary": [],
       "sha256": "70e74a254ae26fd5c11f322d42b0e555f09229c78c96bedbea561ea15cd48a8a",
       "bytes": 16800
+    },
+    {
+      "id": "frontend-design-anti-slop",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "sourcePath": "apps/desktop/resources/templates/skills/frontend-design-anti-slop.md",
+      "files": ["LICENSE", "SKILL.md"],
+      "sha256": "f265ab197d9468137cff7d6994e2513c44be4a32c35b75ce6c622cf72c43c05b",
+      "bytes": 4631
     },
     {
       "id": "gpt-tasteskill",
@@ -6813,6 +7202,15 @@
       "bytes": 40711
     },
     {
+      "id": "loading-skeleton",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "sourcePath": "apps/desktop/resources/templates/skills/loading-skeleton.md",
+      "files": ["LICENSE", "SKILL.md"],
+      "sha256": "fbb0abd549f47d86a540a09d6c29e624730c08ce329b9d580ef36774ddb5cb04",
+      "bytes": 6466
+    },
+    {
       "id": "minimalist-skill",
       "license": "MIT",
       "copyright": "Copyright (c) 2026 Leonxlnx",
@@ -6820,6 +7218,24 @@
       "droppedBinary": [],
       "sha256": "7692b7fb14259e8f294016ea86f8499bc2300595343e5c7a790d9f4cbed94520",
       "bytes": 10641
+    },
+    {
+      "id": "mobile-mock",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "sourcePath": "apps/desktop/resources/templates/skills/mobile-mock.md",
+      "files": ["LICENSE", "SKILL.md"],
+      "sha256": "057b226a7d24afb8becb69fe247923acbda38192d462487261e7de45aaf072e1",
+      "bytes": 4789
+    },
+    {
+      "id": "motion-video",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "sourcePath": "apps/desktop/resources/templates/skills/motion-video.md",
+      "files": ["LICENSE", "SKILL.md"],
+      "sha256": "6bc4802e13d90383ec415a848c27cae0676687c54add9979e71aa84e34088ed9",
+      "bytes": 7047
     },
     {
       "id": "output-skill",
@@ -6831,6 +7247,15 @@
       "bytes": 5304
     },
     {
+      "id": "pitch-deck",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "sourcePath": "apps/desktop/resources/templates/skills/pitch-deck.md",
+      "files": ["LICENSE", "SKILL.md"],
+      "sha256": "c42eab927dec910b8f1e8bc01273db1fa7ce3d1c853b80afc26e33cf2171a16c",
+      "bytes": 5360
+    },
+    {
       "id": "redesign-skill",
       "license": "MIT",
       "copyright": "Copyright (c) 2026 Leonxlnx",
@@ -6838,6 +7263,15 @@
       "droppedBinary": [],
       "sha256": "6eee64c2a776ed01a633ae34674a14d30b5fa383baf23eaa14b501594f4bd47e",
       "bytes": 18037
+    },
+    {
+      "id": "responsive-layout",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "sourcePath": "apps/desktop/resources/templates/skills/responsive-layout.md",
+      "files": ["LICENSE", "SKILL.md"],
+      "sha256": "5edb263e83788d12e47bb8aab5fd90dc2b86f87f0ce3d34680a4351d70d05507",
+      "bytes": 5381
     },
     {
       "id": "review-animations",
@@ -6856,6 +7290,15 @@
       "droppedBinary": [],
       "sha256": "fecd5422b924bf9993d169372700d55e39344d2a19ea67502a07db23c922beee",
       "bytes": 13392
+    },
+    {
+      "id": "surface-elevation",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 OpenCoworkAI Contributors",
+      "sourcePath": "apps/desktop/resources/templates/skills/surface-elevation.md",
+      "files": ["LICENSE", "SKILL.md"],
+      "sha256": "f0dea47280a48d70ad36c19d8a2676831c23b1cda52d4b2e13f372531c1102bb",
+      "bytes": 7262
     },
     {
       "id": "taste-skill",
@@ -8281,245 +8724,347 @@
       "id": "android-frame",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/frames/android.jsx"],
-      "sha256": "ed34c5c346554bd3931d3a4278a3e721700657ee7168d15d423643f4ddc5da87",
+      "sha256": "b049810f0a488b5c45cdbc66c96436a20f0e3ef3bf534a9bf361cb81496b77db",
       "bytes": 10616
     },
     {
       "id": "animated-gradient-bg",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/backgrounds/animated-gradient.css"],
-      "sha256": "81e7987603306bcb1b8701289e0b4b36dab73b6cf046eab989bbeedd95c7ce44",
+      "sha256": "e7c68f6cfaa0ff3a21243ae809b8f9a5d01407f147dff79374388e2b9fdf2f31",
       "bytes": 1368
     },
     {
       "id": "aurora-mesh-bg",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/backgrounds/aurora-mesh.css"],
-      "sha256": "b322bd8f19c5b615faaa510cfb84ec6cc1de5681c586a4e71c54261c822c8e7e",
+      "sha256": "eb2b62c3e8e5e1103ad00a69fe1cd46e167e4a421fb173211a8cc9c6942c99ba",
       "bytes": 1362
     },
     {
       "id": "bento-grid-bg",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/backgrounds/bento-grid.css"],
-      "sha256": "f652858ea11fd9727921253ac75bea8f03753cf42c52a84a1615dec0881515db",
+      "sha256": "e49d312a51dbb431a66d72c32638b7fe4ee90d429cb094354ab63289d049c67e",
       "bytes": 1556
     },
     {
       "id": "browser-arc",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/browser/arc.jsx"],
-      "sha256": "c850cacbfd089bc31d842fb1cd733bccab927df4f37d102ddc06b03750586d4e",
+      "sha256": "89521e1450d4bf878f81786b356b100ad2b7e9a2e811d96f04531d09424e0cdd",
       "bytes": 3155
     },
     {
       "id": "browser-chrome",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/browser/chrome.jsx"],
-      "sha256": "aa8215062b7b6ad393c6c099944ab8de4e09aee4274273caa64cc1f051226422",
-      "bytes": 3871
+      "sha256": "7a641b28ddd2944c62bbca372dbdd480cb9b524ba9d2c59acdb465c1cf2d9dd7",
+      "bytes": 3843
     },
     {
       "id": "browser-safari",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/browser/safari.jsx"],
-      "sha256": "4947fdc9246ad8151f25e6fbea1fdb1e6b576b42bb8138f3391f3bb4d679e7f4",
+      "sha256": "cfc2d3788041b5b4e42c8e2c62ce7d1dab05f053958fd0a78ce9f038427c618a",
       "bytes": 2961
+    },
+    {
+      "id": "calendar",
+      "license": "MIT",
+      "files": ["apps/desktop/resources/templates/design-skills/calendar.jsx"],
+      "sha256": "b9b4b8623e4ed53c74f1a911757fbb630087ded83f99bf72464af71dc87d52c6",
+      "bytes": 14701
+    },
+    {
+      "id": "chart-svg",
+      "license": "MIT",
+      "files": ["apps/desktop/resources/templates/design-skills/chart-svg.jsx"],
+      "sha256": "915d746097cd50a025aa0479bc1db033597ed8d602865d93419066d39dcd1cfd",
+      "bytes": 10905
+    },
+    {
+      "id": "chat-ui",
+      "license": "MIT",
+      "files": ["apps/desktop/resources/templates/design-skills/chat-ui.jsx"],
+      "sha256": "9b79209829f4e97cb50ca5e6442f5cd9e59bce9736f64472b62be4852f92f443",
+      "bytes": 17682
     },
     {
       "id": "cmdk-palette",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/ui-primitives/cmdk-palette.jsx"],
-      "sha256": "b3d422a4b8956e5caaa427a181e76335e15842ca1f935645de14fc8901a61a85",
+      "sha256": "e315a241d85d2d169a6c1a97b5925faedf04627a72a58c0414ddbf5a8bcbfb19",
       "bytes": 3737
+    },
+    {
+      "id": "dashboard",
+      "license": "MIT",
+      "files": ["apps/desktop/resources/templates/design-skills/dashboard.jsx"],
+      "sha256": "a136559e737f593a7b6e77bd80a73ac43aae50ec0e51537ffeb2566783c2704f",
+      "bytes": 21216
+    },
+    {
+      "id": "data-table",
+      "license": "MIT",
+      "files": ["apps/desktop/resources/templates/design-skills/data-table.jsx"],
+      "sha256": "70084cb80b71e4c77c1ea2bae17ada3a0ee00bdf5ea1b671a33fd8392195b9a7",
+      "bytes": 16543
     },
     {
       "id": "design-system-starter",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/design-systems/DESIGN.md"],
-      "sha256": "62576d5a4c252801fde6f2ca01c071228f5b41d03bcc8da32fc0304d699a3d8c",
-      "bytes": 3205
+      "sha256": "aae9705c0b8e11845d16f1161c5cbba488ea63df69ab2ab97c05409262063472",
+      "bytes": 3179
     },
     {
       "id": "dot-grid-bg",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/backgrounds/dot-grid.css"],
-      "sha256": "6bb0da121ebbefe4ad797fbe7c57c02979bed46f2f3cf078d1fd87c6760822cf",
+      "sha256": "73b261b1d4f5877f4eb3795e4572da62e89e407be4844c4690c98732cb9092db",
       "bytes": 1205
     },
     {
       "id": "drawer",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/ui-primitives/drawer.jsx"],
-      "sha256": "496af791dc1ab6018e04b1fe4c1dd9a265d0c07a7c6c4e790c5e3d355366675f",
+      "sha256": "b815d3ca941eb2f88af070f0aa56850fd0a6cbfee6c5c42f8f99fb076230680a",
       "bytes": 4266
+    },
+    {
+      "id": "editorial-typography",
+      "license": "MIT",
+      "files": ["apps/desktop/resources/templates/design-skills/editorial-typography.jsx"],
+      "sha256": "c198ea8d79c829545689a3690c9a8417c7a4b7150f7f7c279e2f1426ea5fbd2e",
+      "bytes": 12646
     },
     {
       "id": "empty-states",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/ui-primitives/empty-states.jsx"],
-      "sha256": "5deefaa1001059127325ee7e658749b0889d0bde5fadca7a269d3cd2c328c299",
+      "sha256": "00da1434c004c846572e4e4e5abb87f6ab29cefb408ec60b2fa83af3dae50c0e",
       "bytes": 2952
     },
     {
       "id": "executive-brief-report",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/reports/executive-brief.html"],
-      "sha256": "33b3dda3fd59338b40bbe473dfce15561fc651b98dadabc25979ad8275e57944",
-      "bytes": 7352
+      "sha256": "b1402d1c0d18eea38ffd3ca932bfcd1f59511b35e9fc28dd3c99dfa7caddedc5",
+      "bytes": 7326
     },
     {
       "id": "file-tree",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/ui-primitives/file-tree.jsx"],
-      "sha256": "b4c3b05dd45835545bb2aaa2933ffbb6d082feaf89d62594efc202fedd5a3e32",
+      "sha256": "fd02e6861b7d1368e8c67d68684a4ed0306f27339d8f0ed7432e74930ded7a7e",
       "bytes": 2710
     },
     {
       "id": "foldable-frame",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/device-frames/foldable.jsx"],
-      "sha256": "58cae50adc90032a082196932c44b93b03d20e9e0ea455c68186e073a11457ae",
+      "sha256": "0cccf6ce45fdedee1da57b8889b06aa094ef80e4304e48dc8f4989a14267fc42",
       "bytes": 2624
+    },
+    {
+      "id": "footers",
+      "license": "MIT",
+      "files": ["apps/desktop/resources/templates/design-skills/footers.jsx"],
+      "sha256": "af5dfe91f176c62368d7dfc38f3592d369deab5a67c212eb6d2ee3b15c26ee55",
+      "bytes": 15829
+    },
+    {
+      "id": "glassmorphism",
+      "license": "MIT",
+      "files": ["apps/desktop/resources/templates/design-skills/glassmorphism.jsx"],
+      "sha256": "7c4e0c65cd497ec13a8485051c239b844d2e29790d2c6f99f36df28e72bb94e2",
+      "bytes": 11058
     },
     {
       "id": "glassmorphism-bg",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/backgrounds/glassmorphism.css"],
-      "sha256": "77b55d3a754823242093a4c3532788148d82714e294f2732363a4c1ccf6b3cc5",
+      "sha256": "c7e9412d9910f0abd3f1fcae8292fdcbc0e679fc90dbf262e47ef3ec06550df8",
       "bytes": 1470
+    },
+    {
+      "id": "heroes",
+      "license": "MIT",
+      "files": ["apps/desktop/resources/templates/design-skills/heroes.jsx"],
+      "sha256": "92a33284d6f5bae31fce3731154fddaf2010f3e15c70dacb61144bea6d2c98b2",
+      "bytes": 20474
     },
     {
       "id": "ipad-frame",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/frames/ipad.jsx"],
-      "sha256": "b709a0e3932e687b681667bce4d0b7426856e22786a9cc2389fe7b9355b8d46d",
+      "sha256": "7a6e790d8b0c7ca3e21b148c0e6b5f57d48aff321dab85e83d1d583f9ba4ca1b",
       "bytes": 2888
     },
     {
       "id": "iphone-16-pro-frame",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/device-frames/iphone-16-pro.jsx"],
-      "sha256": "1be1c5198dd6b0ec916e1916cc464ed0940b92256f36bc710ae5ccdbab2a3c2f",
+      "sha256": "64dacacbda38b7d41e82751218eb21d22ca885096a2750c8435080bda5dec421",
       "bytes": 3324
     },
     {
       "id": "iphone-frame",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/frames/iphone.jsx"],
-      "sha256": "6a5e504d01ff4033c8ab361e2fa715dc5fcfe3a1c918aee514d2a128d58fad64",
+      "sha256": "64c786f679023dbad3036f22c9d8671d7e147a2bd4bf4ecd92bac42b52059dc1",
       "bytes": 2430
     },
     {
       "id": "kanban-board",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/ui-primitives/kanban-board.jsx"],
-      "sha256": "b54f78738b8c17856a8d54372895b8691b4554e08b3b286a735d543ccc2dace4",
+      "sha256": "30035aa2280ba0a513f85df92ae41ad7751b48e003ec51ae4c4e4e37c67b69ac",
       "bytes": 4835
     },
     {
       "id": "landing-hero",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/landing/hero.jsx"],
-      "sha256": "2c32d59cd7ba582898ea263ca5739f1633b5cbd54d210765740db79de1baa66d",
-      "bytes": 4151
+      "sha256": "548d962bfda005908d8ac217ced9fc4b5fd8f7280cc5051f17632e9a602c0f50",
+      "bytes": 4128
+    },
+    {
+      "id": "landing-page",
+      "license": "MIT",
+      "files": ["apps/desktop/resources/templates/design-skills/landing-page.jsx"],
+      "sha256": "aa7dece1abbfda8c0301839871ce3b7f1b0105bf0416a4691b3ad1af75e66976",
+      "bytes": 19072
     },
     {
       "id": "macbook-pro-16-2024-frame",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/device-frames/macbook-pro-16-2024.jsx"],
-      "sha256": "248046c8f4a8669db0de992df57e6bf570fe4300796f24f0ba183fa0512bf6dc",
+      "sha256": "d886d0bdb8756ece2ca1def6e32ce08c6ebda0a8c82a3f1e0f1ffaf1004afe05",
       "bytes": 3651
     },
     {
       "id": "macos-safari-frame",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/frames/macos-safari.jsx"],
-      "sha256": "08ff0942885108ea5e51900d15a325b789a18da9b428a4c8bdcf0d7009b300f2",
-      "bytes": 9606
+      "sha256": "cd19c478d0a2e37ca10aa199cb21be56d4d07e9b8d0b2f168a0584e9db8c7cb7",
+      "bytes": 9569
     },
     {
       "id": "neubrutalism-surface",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/surfaces/neubrutalism.css"],
-      "sha256": "564bd1bf9f6390c73381732feb328acd9eb333eeb8751f3d46d37fae3ea1e14e",
+      "sha256": "aef6a26c8c417f78cd343e9cf0b6c4af21e3525a1795e03e375f9a1f6dcbc116",
       "bytes": 2111
     },
     {
       "id": "noise-grain-bg",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/backgrounds/noise-grain.css"],
-      "sha256": "5cc80fe8115b4488af23f77fe8e425185109287ba30a590cf438a8193f0d4894",
+      "sha256": "ea80ac4209a63ec364ef64e550f3bdb48aad1bfe570deeee0148eb05e69b02ec",
       "bytes": 1607
+    },
+    {
+      "id": "pricing",
+      "license": "MIT",
+      "files": ["apps/desktop/resources/templates/design-skills/pricing.jsx"],
+      "sha256": "8f995751c6c50490422e23a9273d7b3487411f6838c334e1028390c42e1b590f",
+      "bytes": 22814
+    },
+    {
+      "id": "product-launch-video",
+      "license": "MIT",
+      "files": ["apps/desktop/resources/templates/scaffolds/video/product-launch-16-9.jsx"],
+      "sha256": "7b212ce052a44a9fb5e59027291e7607abc90f14062c83f8d06cdaa0e1507e62",
+      "bytes": 10799
     },
     {
       "id": "saas-sidebar-shell",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/app-shells/saas-sidebar.jsx"],
-      "sha256": "f1c06dd350375c630bf4db71a2304e01a94949cd40a2584b4008b7b4962616b2",
+      "sha256": "f1c356a04f42544bf27cbea9a8de0f33358e558d4aee25193c57879ec95706d7",
       "bytes": 11848
     },
     {
       "id": "skeleton-set",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/ui-primitives/skeleton-set.jsx"],
-      "sha256": "f980079cf9fe28f5d5444ea8bd6f06d51a22bd66e356da7c6fc3d9423d48ab26",
+      "sha256": "bd03c14649e2c185699079efbb7f65de68e44943cff9b3e149cd87da000c934e",
       "bytes": 3960
     },
     {
       "id": "slide-16-9-deck",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/decks/slide-16-9.html"],
-      "sha256": "2922127e6eb4d88b8cf3de09719c71a4658109458cc18a1e9db5dbcd66381179",
+      "sha256": "858008c5b48fcf5bb3a9a02283b214fe137b3adcd8a2b682d7f25abdff2a3112",
       "bytes": 11196
+    },
+    {
+      "id": "slide-deck",
+      "license": "MIT",
+      "files": ["apps/desktop/resources/templates/design-skills/slide-deck.jsx"],
+      "sha256": "ae2b39b8497b326144739d2d70002c0f239d8b78618e61784f09aaaa9a6972f8",
+      "bytes": 11504
+    },
+    {
+      "id": "social-reel-video",
+      "license": "MIT",
+      "files": ["apps/desktop/resources/templates/scaffolds/video/social-reel-9-16.jsx"],
+      "sha256": "d027bccb3c8a5bf2d7852a800d8ffcb421215ba74675fc6a976323aed63dca8f",
+      "bytes": 8648
     },
     {
       "id": "stepper",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/ui-primitives/stepper.jsx"],
-      "sha256": "1c5d1d0504557c4d74a969b17d22a24793b5d75c5b4bc9558d8479bdc2afed15",
+      "sha256": "e11b4ebdf5144d28be6ec4eb259c1524d49603f1b4543540719988a2f1132bcd",
       "bytes": 3370
     },
     {
       "id": "terminal",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/dev-mockups/terminal.html"],
-      "sha256": "b6401c5d41bcc40f18a347310e75fd8456de507e4ae814db5db5293fe5a2b0ad",
+      "sha256": "975eccbce3730b0d346e1a284c53127bb26c6033f03fe0fd9fb372f7db4517eb",
       "bytes": 4885
     },
     {
       "id": "toast",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/ui-primitives/toast.jsx"],
-      "sha256": "5d52c85bdfdc97991d204f96969fd64d7be10ac35a357322c3719241ec4706ef",
+      "sha256": "2384b7204ef88c85994469877b321cbc78e4da613088d8787693991b6ab7254d",
       "bytes": 4122
     },
     {
       "id": "vision-pro-frame",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/device-frames/vision-pro.jsx"],
-      "sha256": "3ebdb802252060655712d7f600a062a994212b22bb4ab1ab0ab659d3414f30ec",
+      "sha256": "029a176288d18a2341f0748e4296f473284fc4c1f2e094b44bb3e881a4c333e1",
       "bytes": 3000
     },
     {
       "id": "vscode",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/scaffolds/dev-mockups/vscode.jsx"],
-      "sha256": "e171115217323b72365f9a2d57195d8de46707b4282993451ae35cbf39628e0a",
+      "sha256": "e9b5af133a01e6e48abe815fffbf9b813902dcfebb359b37dc526d7314c570d4",
       "bytes": 4458
     },
     {
       "id": "watch-frame",
       "license": "MIT",
       "files": ["apps/desktop/resources/templates/frames/watch.jsx"],
-      "sha256": "ed207ba425c86e4ae1387475dddd0934f3ad44929d4353407463778b8613820a",
+      "sha256": "78e77f2607b197d121d8ff673caebb452d6c68a9a089af2ef276da94f384ca98",
       "bytes": 7504
     }
   ],
   "notImported": [
     {
-      "path": "open-codesign apps/desktop/resources/templates/{skills,brand-refs,design-skills}",
-      "reason": "method skills, brand references and JSX snippets are outside the scaffold and device-frame scope"
+      "path": "open-codesign apps/desktop/resources/templates/README.md",
+      "reason": "upstream maintainer notes about its own app-data folder and upgrade journal, not a resource agents load"
+    },
+    {
+      "path": "open-codesign apps/desktop/resources/templates/{scaffolds,brand-refs}/manifest.json",
+      "reason": "catalogue metadata; its names, categories and descriptions are read into the presets"
     }
   ],
   "marketplace": {

@@ -59,7 +59,7 @@ provenance file are original Amble work.
 | Source                                                                                                                                                                                                                                                                                                                           | Pinned commit                                                          | Licence                                                         | Where it applies                                                                      |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | [OpenDesign](https://github.com/nexu-io/open-design) (`nexu-io/open-design`), Copyright the OpenDesign contributors                                                                                                                                                                                                              | `12d970eacc8971150e3c76470d2a9afe16dc2ed1` (imported November 2, 2026) | Apache License 2.0, text in `LICENSE-open-design`               | Design systems, craft rulebooks, templates, and skills without their own licence file |
-| [Open CoDesign](https://github.com/OpenCoworkAI/open-codesign) (`OpenCoworkAI/open-codesign`), Copyright (c) 2026 OpenCoworkAI Contributors                                                                                                                                                                                      | `5daa34e6c07103f45a40201a4ffefb5c3855562b`                             | MIT, text in `LICENSE-open-codesign`                            | Scaffolds and device frames (`kind: scaffold`)                                        |
+| [Open CoDesign](https://github.com/OpenCoworkAI/open-codesign) (`OpenCoworkAI/open-codesign`), Copyright (c) 2026 OpenCoworkAI Contributors                                                                                                                                                                                      | `8895609c92847365aae88983b121415430072366`                             | MIT, text in `LICENSE-open-codesign`                            | Scaffolds, snippets, method skills and brand references                               |
 | Authors named in individual `LICENSE` files                                                                                                                                                                                                                                                                                      | as pinned for OpenDesign                                               | MIT or Apache-2.0; each file is kept inside its preset          | Bundled skills and templates that ship their own licence                              |
 | [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md), [bergside/awesome-design-skills](https://github.com/bergside/awesome-design-skills), [Tom-Opencart/tom-modern-html-style-rule](https://github.com/Tom-Opencart/tom-modern-html-style-rule), [cloudflare/kumo](https://github.com/cloudflare/kumo) | not pinned by Amble                                                    | MIT; texts and copyright lines in `LICENSE-open-design-sources` | The design-system library, as described below                                         |
 
@@ -79,7 +79,7 @@ reproduced.
 
 ### What is bundled
 
-- Design systems: all 152 (`claude`, `linear-app`, `stripe`, `vercel`, `notion`
+- Design systems: all 152 from OpenDesign (`claude`, `linear-app`, `stripe`, `vercel`, `notion`
   and `shadcn` shipped before). Every upstream text file is included:
   `DESIGN.md`, `USAGE.md`, `tokens.css`, `design-tokens.json`, `manifest.json`,
   component and system kits including the dark kit, preview pages, sample
@@ -100,10 +100,29 @@ reproduced.
   `minimalist-skill`, `output-skill`, `redesign-skill`, `soft-skill`,
   `taste-skill` and `taste-skill-v1` (Leonxlnx). Each keeps its `LICENSE` file
   inside the preset.
-- Scaffolds: the 34 text scaffolds and device frames of Open CoDesign's
-  `scaffolds/` folder (`kind: scaffold`), such as `iphone-frame`,
-  `browser-chrome` and `kanban-board`. Open CoDesign's manifest calls them
-  "MIT-internal"; they are covered by its MIT licence.
+- Open CoDesign, everything under `apps/desktop/resources/templates/` that
+  agents load (MIT, `LICENSE-open-codesign`):
+  - Scaffolds: the 36 entries of its `scaffolds/manifest.json` (`kind:
+    scaffold`), such as `iphone-frame`, `browser-chrome` and `kanban-board`,
+    including the five files of `frames/`. The manifest calls them
+    "MIT-internal"; they are covered by its MIT licence. The two video
+    scaffolds need a frame runtime (`useFrame`, `Sequence`, `spring`) that this
+    add-on does not include, and their summaries say so.
+  - Component snippets: the 12 JSX files of `design-skills/` (`kind: scaffold`,
+    category "Component snippets"). Company names in their sample copy are
+    upstream's placeholders; no logo, image or font file is included.
+  - Method skills: the 18 files of `skills/` (`kind: skill`), each stored as
+    `SKILL.md` beside upstream's `LICENSE`. Those written for upstream's agent
+    tools carry a short Amble Design note saying which tools stand in here.
+  - Brand references: the 25 files of `brand-refs/` (`kind: system`, ids
+    `brand-<name>`), added beside the OpenDesign systems of the same name,
+    which are unchanged. Each ends with upstream's footer: inspired by the
+    brand, tokens from public brand materials, not affiliated with the owner,
+    structure based on `VoltAgent/awesome-design-md` (MIT, text in
+    `LICENSE-open-design-sources`).
+  - Not copied: its `README.md` (maintainer notes about upstream's own app
+    data) and the two `manifest.json` files, whose names and descriptions are
+    read into the presets.
 - Template licences: a template that ships its own `LICENSE` is MIT and keeps
   that file. The 33 bundled ones are `guizang-ppt` (op7418) and 32
   `html-ppt-zhangzara-*` templates (Zara Zhang). The rest fall under the
@@ -177,14 +196,16 @@ them, still load from the network and are optional.
   `stitch-skill`, `imagegen-frontend-mobile`, `imagegen-frontend-web`,
   `web-design-guidelines`, `writing-guidelines`) are skipped. `motion-lab` is
   skipped because its MIT licence names no copyright holder.
-- From Open CoDesign: its method skills, brand references and JSX design
-  snippets. Only scaffolds and device frames are imported.
+- From Open CoDesign's templates folder: only its maintainer `README.md` and
+  manifests (listed above).
 
 ### Changes to the copied files
 
 The copied files are not modified, except that Windows line endings (CRLF) in a
 working copy are normalised to LF, which is how the upstream git blobs store
-them. Each preset file records this in its `modification` field and its
+them, and that in Open CoDesign resources the upstream product name and sample
+copy about that product are replaced (`codesign.local` becomes `amble.local`,
+for example) and the Amble Design notes described above are added. Each preset file records this in its `modification` field and its
 upstream path in `source`. Binary and oversize files are omitted, not edited.
 This is the notice Apache License 2.0 section 4(b) asks for where files differ
 from the source.
@@ -307,8 +328,10 @@ Both sources are now tracked reference upstreams (ADR-0345): the registry entry 
 `docs/architecture/vendored-upstreams.json`, the unmodified snapshots are on `vendor/open-codesign`
 and `vendor/open-design`, and the records (baseline, mapping, derived files and generated changes)
 are in `docs/architecture/upstreams/open-codesign/` and `docs/architecture/upstreams/open-design/`.
-The adaptation base is the import pin already in `presets/provenance.json`: Open CoDesign
-`5daa34e6c07103f45a40201a4ffefb5c3855562b` and OpenDesign
+The adaptation base for code is the preset pin of that review: Open CoDesign
+`5daa34e6c07103f45a40201a4ffefb5c3855562b` (the Open CoDesign presets have since been read again at
+`8895609c92847365aae88983b121415430072366`, which adds the two video scaffolds and the
+`motion-video` skill) and OpenDesign
 `12d970eacc8971150e3c76470d2a9afe16dc2ed1`.
 
 Open CoDesign `5daa34e6..c9b36cc9` (0.4.0): `packages/artifacts/src/parser.ts`,

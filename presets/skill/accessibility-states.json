@@ -1,0 +1,30 @@
+{
+  "schema": "amble-design-preset/1",
+  "id": "accessibility-states",
+  "kind": "skill",
+  "name": "accessibility-states",
+  "summary": "Makes interactive screens usable through semantics, keyboard focus, legible content, and reachable validation, empty, error, and success states. Use when implementing or changing forms, navigation, dialogs, or record actions.",
+  "license": "MIT",
+  "category": "Design method",
+  "fileCount": 2,
+  "entry": "SKILL.md",
+  "creatable": false,
+  "source": {
+    "repository": "https://github.com/OpenCoworkAI/open-codesign",
+    "commit": "8895609c92847365aae88983b121415430072366",
+    "path": "apps/desktop/resources/templates/skills/accessibility-states.md"
+  },
+  "modification": "The upstream file is stored as SKILL.md beside upstream's LICENSE. None. File contents are the upstream text with CRLF normalised to LF, stored as JSON strings; binary files and oversize files are omitted.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "mediaType": "text/plain",
+      "content": "MIT License\n\nCopyright (c) 2026 OpenCoworkAI Contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "path": "SKILL.md",
+      "mediaType": "text/markdown",
+      "content": "---\nschemaVersion: 1\nname: accessibility-states\ndescription: >\n  Makes interactive screens usable through semantics, keyboard focus,\n  legible content, and reachable validation, empty, error, and success states.\n  Use when implementing or changing forms, navigation, dialogs, or record actions.\naliases: [a11y, accessibility, states, keyboard, focus, wcag]\ndependencies: []\nvalidationHints:\n  - controls have accessible names and usable keyboard paths\n  - state transitions preserve input and move or restore focus appropriately\ntrigger:\n  providers: ['*']\n  scope: system\ndisable_model_invocation: false\nuser_invocable: true\n---\n\n## Semantics And Keyboard\n\nUse native buttons, links, inputs, selects, and form submission. Associate\nlabels with controls and give icon-only actions accessible names. Use\nlandmarks and meaningful heading levels; real tables help compare tabular\nrecords. Avoid click-only divs and fake links.\n\nKeep keyboard order aligned with reading order and provide a visible focus\nindicator. Expose current/selected/expanded states semantically as appropriate.\nDo not rely on color or hover alone for status or instructions.\n\n## Focus Is Part Of The Journey\n\nOn a screen change, move focus to a meaningful destination when the previous\ncontrol disappears; a focusable page heading is often suitable. Returning\nshould restore context rather than drop the user at an unrelated control.\n\nModal dialogs need an accessible name, initial focus, focus containment,\nEscape and visible close/cancel actions, and focus restoration. Prefer native\n`<dialog>` with `showModal()` where supported. If deletion removes the opener,\nrestore focus to the next useful action, not a detached element.\n\n## Reachable States\n\nImplement states the actual flow needs, not a disconnected state gallery:\n\n- Validation explains the field and fix, preserves input, and identifies the\n  first invalid control on submit.\n- Empty results explain the situation and offer a relevant action such as\n  clearing filters or creating the first record.\n- Errors offer a working recovery path; do not simulate a service failure\n  as though a real network request happened.\n- Success confirms the state change without blocking continued work.\n- Disabled controls explain what is needed. Loading belongs only to actual\n  waiting or an explicitly requested loading-state design.\n\n## Visual Access And Checks\n\nUse legible typography, sufficient contrast, wrapping, and comfortable touch\nareas. Respect reduced motion. Meaningful images need text alternatives;\ndecorative images should not add screen-reader noise.\n\nExercise the affected keyboard and focus path when supported by the available\ntools, including entry, submit/close, and return. Check focus in the actual\nartifact or report it as untested; visible markup and a clean console do not\nprove keyboard behavior or full accessibility conformance.\n\nIf page shortcuts exist, check them after pointer navigation has moved focus\nto controls, not only on initial load. Respect text entry and native control\nactivation rather than intercepting every key.\n"
+    }
+  ]
+}

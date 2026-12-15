@@ -58,7 +58,7 @@ export const listDesignPresets = defineRpc({
   agent: {
     title: "List design presets",
     description:
-      'List the bundled design systems, design skills, templates, craft rulebooks and device-frame scaffolds that ship with Amble Design. The catalogue is large (about 150 systems and 100 templates): filter with query and category, and page one kind with kind, limit and cursor instead of listing everything. Without kind you get systems, skills and templates; pass kind "craft" for the craft rulebooks (typography, colour, motion, accessibility) or "scaffold" for device frames and starter components. Each entry reports its category, file count, entry file, licence and whether it can seed a new artifact. Use an id with get_design_preset before writing a design that follows a known system or template.',
+      'List the bundled design systems, design skills, templates, craft rulebooks and device-frame scaffolds that ship with Amble Design. The catalogue is large (about 175 systems and 100 templates): filter with query and category, and page one kind with kind, limit and cursor instead of listing everything. Without kind you get systems, skills and templates; pass kind "craft" for the craft rulebooks (typography, colour, motion, accessibility) or "scaffold" for device frames, starter components and JSX component snippets. Design method skills (accessibility, charts, forms, responsive layout and so on) are in skills, and systems in the category "Brand references" (ids brand-<name>) describe public brand styling. Each entry reports its category, file count, entry file, licence and whether it can seed a new artifact. Use an id with get_design_preset before writing a design that follows a known system or template.',
   },
 });
 

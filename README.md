@@ -50,9 +50,10 @@ trusted code.
   reference or HTML, or downloaded as a ZIP with its tokens, docs and README.
 - **Import markup.** Paste `<artifact identifier type title>` blocks, or one
   HTML document, from another design tool and keep them as Amble designs.
-- **Design systems.** All 152 bundled systems ship with reference docs, token
+- **Design systems.** All 152 OpenDesign systems ship with reference docs, token
   stylesheets, component and system kits (light and dark), preview pages and
-  localized translations. Search them, narrow by category and preview one
+  localized translations. 25 short brand references (`brand-<name>`, from Open CoDesign) sit beside
+  them under the category "Brand references". Search them, narrow by category and preview one
   before you create a design; its tokens are copied into the starter. Or save the
   kit as a UI-kit design, use it as the workspace DESIGN.md, copy an agent reference,
   or download it as a ZIP for another project.
@@ -62,9 +63,11 @@ trusted code.
   design directly. The marketplace ones are MIT, each one HTML document that
   runs in the sandboxed preview frame; see the NOTICE for sources and changes.
 - **Skills, craft rules and scaffolds.** Agents can read 27 licence-checked
-  design skills, 13 craft rulebooks (typography, colour, motion,
-  accessibility) and 34 MIT-licensed scaffolds and device frames through
-  `list_design_presets` and `get_design_preset`.
+  design skills, 18 method skills, 13 craft rulebooks (typography, colour, motion,
+  accessibility) and 48 MIT-licensed scaffolds, device frames and JSX component
+  snippets through `list_design_presets` and `get_design_preset`. The two video
+  scaffolds and the `motion-video` skill need a frame runtime that the add-on does
+  not include.
 - **Starting points.** Blank page, landing page, deck and dashboard starters
   ship with the package. They are ordinary HTML you can replace.
 
@@ -207,7 +210,8 @@ The MIT text is in `LICENSE-open-codesign`; provenance is in
 `NOTICE.md`. No upstream images, exporters or app shell are included.
 
 The bundled presets are Apache-2.0 material by the OpenDesign contributors,
-plus MIT-licensed scaffolds
+plus MIT-licensed scaffolds,
+component snippets, method skills and brand references from Open CoDesign
 (see `NOTICE.md`). 152 design systems (every text file, including
 previews, kits and translations), 27 skills with verified licences, 108
 templates (text up to 150 KiB each) and 13 craft rulebooks are copied into

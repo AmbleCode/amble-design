@@ -11,7 +11,7 @@
   "creatable": false,
   "source": {
     "repository": "https://github.com/OpenCoworkAI/open-codesign",
-    "commit": "5daa34e6c07103f45a40201a4ffefb5c3855562b",
+    "commit": "8895609c92847365aae88983b121415430072366",
     "path": "apps/desktop/resources/templates/frames/ipad.jsx"
   },
   "modification": "None. File contents are the upstream text with CRLF normalised to LF, stored as JSON strings; binary files and oversize files are omitted.",

@@ -1,0 +1,30 @@
+{
+  "schema": "amble-design-preset/1",
+  "id": "app-shell-navigation",
+  "kind": "skill",
+  "name": "app-shell-navigation",
+  "summary": "Connects product navigation, shared records, work areas, and recovery paths. Use for app shells or changes that introduce a destination, detail view, or new entry point into an existing user journey.",
+  "license": "MIT",
+  "category": "Design method",
+  "fileCount": 2,
+  "entry": "SKILL.md",
+  "creatable": false,
+  "source": {
+    "repository": "https://github.com/OpenCoworkAI/open-codesign",
+    "commit": "8895609c92847365aae88983b121415430072366",
+    "path": "apps/desktop/resources/templates/skills/app-shell-navigation.md"
+  },
+  "modification": "The upstream file is stored as SKILL.md beside upstream's LICENSE. None. File contents are the upstream text with CRLF normalised to LF, stored as JSON strings; binary files and oversize files are omitted.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "mediaType": "text/plain",
+      "content": "MIT License\n\nCopyright (c) 2026 OpenCoworkAI Contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "path": "SKILL.md",
+      "mediaType": "text/markdown",
+      "content": "---\nschemaVersion: 1\nname: app-shell-navigation\ndescription: >\n  Connects product navigation, shared records, work areas, and recovery paths.\n  Use for app shells or changes that introduce a destination, detail view,\n  or new entry point into an existing user journey.\naliases: [app-shell, sidebar, navigation, dashboard-shell, admin-shell, ia]\ndependencies: [artifact-composition, responsive-layout, accessibility-states]\nvalidationHints:\n  - visible destinations reach implemented content and retain relevant record actions\n  - new entry paths preserve shared state and return or recovery paths\ntrigger:\n  providers: ['*']\n  scope: system\ndisable_model_invocation: false\nuser_invocable: true\n---\n\n## Task-Oriented Shell\n\nOrganize navigation around the user's work. Use concrete labels, a clear\nactive destination, and a visible page title/primary action. Make search,\nfilters, details, and status information available where the task needs them;\ndo not add account, notification, KPI, or chart modules just to complete a\nstandard shell anatomy.\n\nChoose sidebar, tabs, or compact mobile navigation based on available space.\nKeep the content hierarchy and selected destination clear as the viewport\nchanges. Stable widths and feedback should prevent accidental layout jumps.\n\n## Shared Records And Reachable Actions\n\nKeep domain records at the app root or another shared owner, with stable IDs.\nDerive lists, details, filters, and counts from the same source. Route/screen\nstate and selection should refer to those records rather than seed independent\ncopies on each page.\n\nTrace a new navigation control to its destination, relevant action, and return\npath. Real `#section-id` anchors are valid for single-page dashboards.\n`href=\"#\"`, an invented route, or a 404 is not an implemented destination.\nOmit unavailable destinations or disable them with a reason.\n\nWhen extending a journey, identify the affected entry points and the actions\nalready available on the record. Preserve access directly or through a\nworking detail link, not necessarily duplicate buttons on every screen.\n\nExample: a new My Bookings list with Reschedule must still provide access to\nCancel and booking details/confirmation. Cancellation reached from that list\nmust change the same booking status and return to a useful view. Testing only\nthe old confirmation screen misses this regression.\n\n## Focus And Continuity\n\nBack and close actions should restore useful list/filter context. Give newly\ndisplayed screens a meaningful heading and deliberate focus destination.\nDialogs contain focus while open and return it to a sensible control on close.\nKeep navigation action names consistent across entry points.\n\nUse existing handlers and components when possible. Batch the smallest\ncoherent changes and check the new entry path, mutation, dependent view, and\nrecovery. Do not expand a narrow visual revision into unrelated flow work.\n"
+    }
+  ]
+}

@@ -27,6 +27,7 @@ interface Entry {
   id: string;
   license: string;
   copyright?: string;
+  sourcePath?: string;
   files: string[];
   sha256: string;
   bytes: number;
@@ -133,20 +134,105 @@ const byKind = (kind: string) => index.items.filter((item) => item.kind === kind
 const MARKETPLACE_PREFIX = "marketplace-";
 const MARKETPLACE_COUNT = 37;
 const OPEN_DESIGN_TEMPLATES = 108;
+const OPEN_DESIGN_SYSTEMS = 152;
+/** Open CoDesign's templates folder: brand references, method skills, scaffolds and snippets. */
+const BRAND_PREFIX = "brand-";
+const BRAND_COUNT = 25;
+const METHOD_SKILLS = [
+  "accessibility-states",
+  "app-shell-navigation",
+  "artifact-composition",
+  "chart-rendering",
+  "cjk-typography",
+  "craft-polish",
+  "data-viz-recharts",
+  "design-reference-to-html",
+  "design-system-baton",
+  "empty-states",
+  "form-layout",
+  "frontend-design-anti-slop",
+  "loading-skeleton",
+  "mobile-mock",
+  "motion-video",
+  "pitch-deck",
+  "responsive-layout",
+  "surface-elevation",
+];
+const SNIPPETS = [
+  "calendar",
+  "chart-svg",
+  "chat-ui",
+  "dashboard",
+  "data-table",
+  "editorial-typography",
+  "footers",
+  "glassmorphism",
+  "heroes",
+  "landing-page",
+  "pricing",
+  "slide-deck",
+];
 
 describe("catalogue contents", () => {
   test("ships every OpenDesign system, the craft docs and the scaffolds", () => {
-    expect(byKind("system")).toHaveLength(152);
+    expect(byKind("system")).toHaveLength(OPEN_DESIGN_SYSTEMS + BRAND_COUNT);
     expect(byKind("craft")).toHaveLength(13);
-    expect(byKind("scaffold").length).toBeGreaterThanOrEqual(30);
+    expect(byKind("scaffold")).toHaveLength(48);
     expect(byKind("template")).toHaveLength(OPEN_DESIGN_TEMPLATES + MARKETPLACE_COUNT);
     expect(index.counts).toEqual({
-      system: 152,
+      system: OPEN_DESIGN_SYSTEMS + BRAND_COUNT,
       skill: byKind("skill").length,
       template: OPEN_DESIGN_TEMPLATES + MARKETPLACE_COUNT,
       craft: 13,
       scaffold: byKind("scaffold").length,
     });
+  });
+
+  test("ships every resource in Open CoDesign's templates folder", () => {
+    const ids = new Set(index.items.map((item) => `${item.kind}/${item.id}`));
+    for (const id of METHOD_SKILLS) expect(ids.has(`skill/${id}`)).toBe(true);
+    for (const id of SNIPPETS) expect(ids.has(`scaffold/${id}`)).toBe(true);
+    for (const id of ["product-launch-video", "social-reel-video"]) {
+      expect(ids.has(`scaffold/${id}`)).toBe(true);
+    }
+    for (const id of ["android", "ipad", "iphone", "macos-safari", "watch"]) {
+      expect(ids.has(`scaffold/${id}-frame`)).toBe(true);
+    }
+    expect(byKind("system").filter((item) => item.id.startsWith(BRAND_PREFIX))).toHaveLength(
+      BRAND_COUNT,
+    );
+    // Beside the OpenDesign systems of the same name, not instead of them.
+    for (const id of ["stripe", "vercel", "linear-app"]) expect(ids.has(`system/${id}`)).toBe(true);
+    for (const slug of ["stripe", "vercel", "linear"]) {
+      expect(ids.has(`system/brand-${slug}`)).toBe(true);
+    }
+  });
+
+  test("never shows upstream's product name in a preset", () => {
+    for (const item of index.items) {
+      const doc = JSON.parse(read(`presets/${item.kind}/${item.id}.json`)) as {
+        source?: { repository?: string };
+        files: { path: string; content: string }[];
+      };
+      if (!doc.source?.repository?.endsWith("/open-codesign")) continue;
+      expect(`${item.name} ${item.summary}`).not.toMatch(/open.?codesign/iu);
+      for (const file of doc.files) {
+        // The licence text names its copyright holder, which is not the product name.
+        if (file.path === "LICENSE") continue;
+        expect(file.content).not.toMatch(/open.?codesign|\bcodesign\./iu);
+      }
+    }
+  });
+
+  test("says when a resource needs a runtime the add-on does not have", () => {
+    for (const [kind, id] of [
+      ["scaffold", "product-launch-video"],
+      ["scaffold", "social-reel-video"],
+      ["skill", "motion-video"],
+    ]) {
+      const item = byKind(kind).find((candidate) => candidate.id === id)!;
+      expect(item.summary.startsWith("Needs a frame runtime")).toBe(true);
+    }
   });
 
   test("keeps the ids that shipped before", () => {
@@ -235,7 +321,10 @@ describe("provenance", () => {
   });
 
   test("accounts for every upstream skill and template", () => {
-    expect(provenance.skills.length + provenance.skippedSkills.length).toBe(
+    const openDesignSkills = provenance.skills.filter(
+      (entry) => !METHOD_SKILLS.includes(entry.id),
+    );
+    expect(openDesignSkills.length + provenance.skippedSkills.length).toBe(
       provenance.upstreamCounts.skills,
     );
     const openDesignTemplates = provenance.templates.filter(
@@ -244,7 +333,7 @@ describe("provenance", () => {
     expect(openDesignTemplates.length + provenance.skippedTemplates.length).toBe(
       provenance.upstreamCounts.templates,
     );
-    expect(provenance.upstreamCounts.systems).toBe(152);
+    expect(provenance.upstreamCounts.systems).toBe(OPEN_DESIGN_SYSTEMS);
     for (const skipped of provenance.skippedSkills) {
       expect(skipped.reason.length).toBeGreaterThan(10);
     }
@@ -309,7 +398,7 @@ describe("notices", () => {
 
   test("third-party systems keep their MIT label", () => {
     const mit = byKind("system")
-      .filter((item) => item.license === "MIT")
+      .filter((item) => item.license === "MIT" && !item.id.startsWith(BRAND_PREFIX))
       .map((item) => item.id);
     expect(mit.sort()).toEqual(["cloudflare-kumo", "tom-modern"]);
   });

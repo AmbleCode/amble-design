@@ -9,7 +9,7 @@ const store = createFilePresetStore();
 describe("file preset store", () => {
   test("lists the three original kinds without a query, as before", async () => {
     const page = await store.list();
-    expect(page.systems.length).toBe(152);
+    expect(page.systems.length).toBe(177);
     expect(page.skills.length).toBeGreaterThan(20);
     expect(page.templates.length).toBe(145);
     expect(page.nextCursor).toBeNull();

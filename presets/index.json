@@ -1,11 +1,11 @@
 {
   "schema": "amble-design-preset-index/1",
   "counts": {
-    "system": 152,
-    "skill": 27,
+    "system": 177,
+    "skill": 45,
     "template": 145,
     "craft": 13,
-    "scaffold": 34
+    "scaffold": 48
   },
   "categories": {
     "system": {
@@ -21,6 +21,7 @@
       "Fintech & Crypto": 7,
       "Automotive": 7,
       "Bold & Expressive": 8,
+      "Brand references": 25,
       "Backend & Data": 9,
       "AI & LLM": 15,
       "Morphism & Effects": 6,
@@ -33,6 +34,7 @@
       "Social & Messaging": 1
     },
     "skill": {
+      "Design method": 18,
       "Animation motion": 11,
       "Image generation": 1,
       "Creative direction": 9,
@@ -74,11 +76,13 @@
       "Device frames": 9,
       "Backgrounds": 6,
       "Browser chrome": 3,
+      "Component snippets": 12,
       "UI primitives": 8,
       "Design systems": 1,
       "Reports": 1,
       "Landing": 1,
       "Surfaces": 1,
+      "Video (needs a frame runtime)": 2,
       "App shells": 1,
       "Decks": 1,
       "Dev mockups": 2
@@ -252,6 +256,306 @@
       "entry": "system/kit.html",
       "creatable": false,
       "bytes": 147807
+    },
+    {
+      "id": "brand-airbnb",
+      "kind": "system",
+      "name": "Airbnb (brand reference)",
+      "summary": "Airbnb Consumer design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6759
+    },
+    {
+      "id": "brand-apple",
+      "kind": "system",
+      "name": "Apple (brand reference)",
+      "summary": "Apple Consumer design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 7064
+    },
+    {
+      "id": "brand-cal-com",
+      "kind": "system",
+      "name": "Cal.com (brand reference)",
+      "summary": "Cal.com SaaS design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6744
+    },
+    {
+      "id": "brand-coinbase",
+      "kind": "system",
+      "name": "Coinbase (brand reference)",
+      "summary": "Coinbase Fintech design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6659
+    },
+    {
+      "id": "brand-cursor",
+      "kind": "system",
+      "name": "Cursor (brand reference)",
+      "summary": "Cursor Dev Tools design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6759
+    },
+    {
+      "id": "brand-elevenlabs",
+      "kind": "system",
+      "name": "ElevenLabs (brand reference)",
+      "summary": "ElevenLabs AI design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6353
+    },
+    {
+      "id": "brand-ferrari",
+      "kind": "system",
+      "name": "Ferrari (brand reference)",
+      "summary": "Ferrari Luxury design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6865
+    },
+    {
+      "id": "brand-figma",
+      "kind": "system",
+      "name": "Figma (brand reference)",
+      "summary": "Figma Design Tools design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6935
+    },
+    {
+      "id": "brand-framer",
+      "kind": "system",
+      "name": "Framer (brand reference)",
+      "summary": "Framer Design Tools design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6700
+    },
+    {
+      "id": "brand-ibm",
+      "kind": "system",
+      "name": "IBM (brand reference)",
+      "summary": "IBM Enterprise design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 7089
+    },
+    {
+      "id": "brand-linear",
+      "kind": "system",
+      "name": "Linear (brand reference)",
+      "summary": "Linear Productivity design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6956
+    },
+    {
+      "id": "brand-mistral",
+      "kind": "system",
+      "name": "Mistral (brand reference)",
+      "summary": "Mistral AI design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6360
+    },
+    {
+      "id": "brand-nike",
+      "kind": "system",
+      "name": "Nike (brand reference)",
+      "summary": "Nike Retail design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6741
+    },
+    {
+      "id": "brand-notion",
+      "kind": "system",
+      "name": "Notion (brand reference)",
+      "summary": "Notion Productivity design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6913
+    },
+    {
+      "id": "brand-posthog",
+      "kind": "system",
+      "name": "PostHog (brand reference)",
+      "summary": "PostHog Dev Tools design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6862
+    },
+    {
+      "id": "brand-raycast",
+      "kind": "system",
+      "name": "Raycast (brand reference)",
+      "summary": "Raycast Productivity design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6876
+    },
+    {
+      "id": "brand-revolut",
+      "kind": "system",
+      "name": "Revolut (brand reference)",
+      "summary": "Revolut Fintech design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6754
+    },
+    {
+      "id": "brand-runwayml",
+      "kind": "system",
+      "name": "Runway (brand reference)",
+      "summary": "Runway AI design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6398
+    },
+    {
+      "id": "brand-shopify",
+      "kind": "system",
+      "name": "Shopify (brand reference)",
+      "summary": "Shopify E-commerce design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6988
+    },
+    {
+      "id": "brand-spacex",
+      "kind": "system",
+      "name": "SpaceX (brand reference)",
+      "summary": "SpaceX Tech design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6802
+    },
+    {
+      "id": "brand-spotify",
+      "kind": "system",
+      "name": "Spotify (brand reference)",
+      "summary": "Spotify Media design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6875
+    },
+    {
+      "id": "brand-starbucks",
+      "kind": "system",
+      "name": "Starbucks (brand reference)",
+      "summary": "Starbucks Retail design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6883
+    },
+    {
+      "id": "brand-stripe",
+      "kind": "system",
+      "name": "Stripe (brand reference)",
+      "summary": "Stripe Fintech design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6947
+    },
+    {
+      "id": "brand-supabase",
+      "kind": "system",
+      "name": "Supabase (brand reference)",
+      "summary": "Supabase Dev Tools design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6697
+    },
+    {
+      "id": "brand-vercel",
+      "kind": "system",
+      "name": "Vercel (brand reference)",
+      "summary": "Vercel Dev Tools design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 7041
     },
     {
       "id": "brutalism",
@@ -1910,6 +2214,18 @@
       "bytes": 166922
     },
     {
+      "id": "accessibility-states",
+      "kind": "skill",
+      "name": "accessibility-states",
+      "summary": "Makes interactive screens usable through semantics, keyboard focus, legible content, and reachable validation, empty, error, and success states. Use when implementing or changing forms, navigation, dialogs, or record actions.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 5389
+    },
+    {
       "id": "animate",
       "kind": "skill",
       "name": "animate",
@@ -1920,6 +2236,30 @@
       "entry": "SKILL.md",
       "creatable": false,
       "bytes": 24092
+    },
+    {
+      "id": "app-shell-navigation",
+      "kind": "skill",
+      "name": "app-shell-navigation",
+      "summary": "Connects product navigation, shared records, work areas, and recovery paths. Use for app shells or changes that introduce a destination, detail view, or new entry point into an existing user journey.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 5184
+    },
+    {
+      "id": "artifact-composition",
+      "kind": "skill",
+      "name": "artifact-composition",
+      "summary": "Chooses content structure and useful density for apps, landing pages, case studies, dashboards, pricing, reports, emails, and slides. Use when deciding what belongs in the artifact, not to add a fixed section or feature count.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 5072
     },
     {
       "id": "brandkit",
@@ -1946,6 +2286,42 @@
       "bytes": 11311
     },
     {
+      "id": "chart-rendering",
+      "kind": "skill",
+      "name": "chart-rendering",
+      "summary": "Renders real chart markup for dashboards, analytics, reports, case studies, metrics, graphs, plots, visualizations, 数据看板, or 图表. Use before writing any chart-shaped UI.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 7439
+    },
+    {
+      "id": "cjk-typography",
+      "kind": "skill",
+      "name": "cjk-typography",
+      "summary": "Sets typography for pages mixing Chinese, Japanese, or Korean with Latin text. Covers line-height, line-break rules, font stacks per locale, letter-spacing pitfalls, mixed-script spacing, body sizes, and vertical writing for editorial Japanese. Use when designing or coding any page whose audience reads zh / ja / ko.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 7529
+    },
+    {
+      "id": "craft-polish",
+      "kind": "skill",
+      "name": "craft-polish",
+      "summary": "Resolves concrete visual and interaction details and exposes meaningful source-backed design choices. Use for finishing a working artifact or implementing useful tweak controls, not automatic extra polish rounds.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 7615
+    },
+    {
       "id": "creative-director",
       "kind": "skill",
       "name": "creative-director",
@@ -1956,6 +2332,18 @@
       "entry": "SKILL.md",
       "creatable": false,
       "bytes": 3869
+    },
+    {
+      "id": "data-viz-recharts",
+      "kind": "skill",
+      "name": "data-viz-recharts",
+      "summary": "Guides Recharts-specific data visualization design. Use when the user explicitly asks for Recharts or an existing artifact already provides the Recharts library; otherwise prefer the chart-rendering skill and inline SVG. Enforces brand-consistent colors, readable axes, and accessible chart patterns.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 6276
     },
     {
       "id": "design-brief",
@@ -1982,6 +2370,18 @@
       "bytes": 2034
     },
     {
+      "id": "design-reference-to-html",
+      "kind": "skill",
+      "name": "design-reference-to-html",
+      "summary": "Recreates an existing visual reference, such as a UI screenshot, mockup export, Figma frame image, dashboard, SaaS screen, empty state, or landing-page capture, as high-quality HTML/CSS or App.jsx. Use only when the user provides a concrete visual reference, not for text-only page design.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 10985
+    },
+    {
       "id": "design-review",
       "kind": "skill",
       "name": "design-review",
@@ -1992,6 +2392,18 @@
       "entry": "SKILL.md",
       "creatable": false,
       "bytes": 2095
+    },
+    {
+      "id": "design-system-baton",
+      "kind": "skill",
+      "name": "design-system-baton",
+      "summary": "Clarifies when and how to create, repair, or update workspace DESIGN.md. Use for multi-screen work, brand adoption, reusable visual systems, componentized artifacts, or any task where colors, typography, spacing, radius, and component tokens must remain stable across outputs.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 9554
     },
     {
       "id": "emil-design-eng",
@@ -2006,6 +2418,30 @@
       "bytes": 30921
     },
     {
+      "id": "empty-states",
+      "kind": "skill",
+      "name": "empty-states",
+      "summary": "Designs empty-state screens for the three categories that matter: first-use (no records yet), no-results (filter/search returned nothing), and error (network/server failure). Use when a list, table, dashboard, or search surface might render with zero items, and to replace any generic \"No data\" placeholder.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 6656
+    },
+    {
+      "id": "form-layout",
+      "kind": "skill",
+      "name": "form-layout",
+      "summary": "Lays out forms, onboarding, checkout, settings, and any screen with 3+ input fields. Enforces single-column layouts, label-above-input, blur-time validation, multi-step wizards split at logical seams, and 44px touch targets. Use when designing or coding any form-bearing UI.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 6953
+    },
+    {
       "id": "frontend-design",
       "kind": "skill",
       "name": "frontend-design",
@@ -2016,6 +2452,18 @@
       "entry": "SKILL.md",
       "creatable": false,
       "bytes": 16800
+    },
+    {
+      "id": "frontend-design-anti-slop",
+      "kind": "skill",
+      "name": "frontend-design-anti-slop",
+      "summary": "Develops a coherent visual direction from the audience, content, and primary task. Use for original interface design or an explicitly requested redesign; preserve established choices during ordinary revisions.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 4631
     },
     {
       "id": "gpt-tasteskill",
@@ -2150,6 +2598,18 @@
       "bytes": 40711
     },
     {
+      "id": "loading-skeleton",
+      "kind": "skill",
+      "name": "loading-skeleton",
+      "summary": "Decides when to use skeleton loaders vs spinners vs progressive rendering, and shapes the skeleton to match the real content geometry. Use when loading async content into a list, card grid, table, dashboard, or any surface where perceived performance matters.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 6466
+    },
+    {
       "id": "minimalist-skill",
       "kind": "skill",
       "name": "minimalist-ui",
@@ -2160,6 +2620,30 @@
       "entry": "SKILL.md",
       "creatable": false,
       "bytes": 10641
+    },
+    {
+      "id": "mobile-mock",
+      "kind": "skill",
+      "name": "mobile-mock",
+      "summary": "Adapts app content, navigation, typography, and controls to phone-sized viewports. Use for mobile prototypes or responsive mobile layouts; include device chrome only when explicitly requested.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 4789
+    },
+    {
+      "id": "motion-video",
+      "kind": "skill",
+      "name": "motion-video",
+      "summary": "Needs a frame runtime (useFrame, Sequence, spring) that this add-on does not include. Authors deterministic frame-driven motion videos and animated reels in App.jsx that play smoothly in the preview timeline and export as self-contained playable HTML. Use when the user asks for a promo video, product launch reel, kinetic typography clip, animated social card, or code-to-video motion piece.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 7047
     },
     {
       "id": "output-skill",
@@ -2174,6 +2658,18 @@
       "bytes": 5304
     },
     {
+      "id": "pitch-deck",
+      "kind": "skill",
+      "name": "pitch-deck",
+      "summary": "Designs polished pitch deck slides and presentation layouts. Use when the user asks for a slide deck, investor pitch, presentation, or multi-slide narrative. Enforces slide structure, whitespace discipline, and one-claim-per-slide rule.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 5360
+    },
+    {
       "id": "redesign-skill",
       "kind": "skill",
       "name": "redesign-existing-projects",
@@ -2184,6 +2680,18 @@
       "entry": "SKILL.md",
       "creatable": false,
       "bytes": 18037
+    },
+    {
+      "id": "responsive-layout",
+      "kind": "skill",
+      "name": "responsive-layout",
+      "summary": "Designs layouts that hold across mobile, tablet, desktop, and fixed-format preview sizes. Use for landing pages, dashboards, reports, app shells, tables, card grids, browser/device mocks, and any artifact that should not overlap, clip, or collapse when resized.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 5381
     },
     {
       "id": "review-animations",
@@ -2208,6 +2716,18 @@
       "entry": "SKILL.md",
       "creatable": false,
       "bytes": 13392
+    },
+    {
+      "id": "surface-elevation",
+      "kind": "skill",
+      "name": "surface-elevation",
+      "summary": "Builds a coherent 4-tier surface system (base, raised, overlay, scrim) using lightness deltas and layered shadows instead of one big drop shadow. Replaces the older \"glassmorphism\" mental model — see body for alias note. Use when designing cards, modals, popovers, dropdowns, command palettes, or any layered UI.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 7262
     },
     {
       "id": "taste-skill",
@@ -4199,7 +4719,7 @@
       "fileCount": 1,
       "entry": "chrome.jsx",
       "creatable": false,
-      "bytes": 3871
+      "bytes": 3843
     },
     {
       "id": "browser-safari",
@@ -4214,6 +4734,42 @@
       "bytes": 2961
     },
     {
+      "id": "calendar",
+      "kind": "scaffold",
+      "name": "Calendar snippet",
+      "summary": "Month-view calendar with events. Includes prev/next/today navigation, weekday header, day cells with up to 2 inline events + \"more\" indicator, hover tooltips, and a selected-day detail panel. Use when the brief asks for \"calendar\", \"schedule\", \"month view\", or \"events\".",
+      "license": "MIT",
+      "category": "Component snippets",
+      "fileCount": 1,
+      "entry": "calendar.jsx",
+      "creatable": false,
+      "bytes": 14701
+    },
+    {
+      "id": "chart-svg",
+      "kind": "scaffold",
+      "name": "Chart svg snippet",
+      "summary": "Inline SVG charts — line, area, bar, donut, sparkline. No external chart libs. Pick the variant that matches the data shape (time-series → line/area, categorical → bar, share-of-total → donut, dense KPI inline → sparkline). All numerical labels render in DM Sans / mono with tabular figures, never italic.",
+      "license": "MIT",
+      "category": "Component snippets",
+      "fileCount": 1,
+      "entry": "chart-svg.jsx",
+      "creatable": false,
+      "bytes": 10905
+    },
+    {
+      "id": "chat-ui",
+      "kind": "scaffold",
+      "name": "Chat ui snippet",
+      "summary": "Conversational AI / chat interface. Includes user / assistant bubbles, animated thinking dots with collapsible reasoning, tool-call card with collapsible output, and streaming bubble with typewriter cursor. Use when the brief asks for \"chat\", \"conversation\", \"AI assistant\", \"agent UI\", or \"messaging\".",
+      "license": "MIT",
+      "category": "Component snippets",
+      "fileCount": 1,
+      "entry": "chat-ui.jsx",
+      "creatable": false,
+      "bytes": 17682
+    },
+    {
       "id": "cmdk-palette",
       "kind": "scaffold",
       "name": "Cmdk palette",
@@ -4226,6 +4782,30 @@
       "bytes": 3737
     },
     {
+      "id": "dashboard",
+      "kind": "scaffold",
+      "name": "Dashboard snippet",
+      "summary": "Internal data dashboards / admin consoles. Three variants: dark ops console with KPI strip + sparkline grid, light analytics with chart hero + breakdown tiles, and finance-style ledger with bold currency KPIs. Numbers always render in DM Sans bold or JetBrains Mono with tabular figures — never italic serif.",
+      "license": "MIT",
+      "category": "Component snippets",
+      "fileCount": 1,
+      "entry": "dashboard.jsx",
+      "creatable": false,
+      "bytes": 21216
+    },
+    {
+      "id": "data-table",
+      "kind": "scaffold",
+      "name": "Data table snippet",
+      "summary": "Admin / dashboard data table. Sortable columns, filter input, row selection with bulk actions, pagination, status badges, and inline usage bars. Use when the brief asks for \"users table\", \"admin panel\", \"data grid\", or \"list view\".",
+      "license": "MIT",
+      "category": "Component snippets",
+      "fileCount": 1,
+      "entry": "data-table.jsx",
+      "creatable": false,
+      "bytes": 16543
+    },
+    {
       "id": "design-system-starter",
       "kind": "scaffold",
       "name": "Design system starter",
@@ -4235,7 +4815,7 @@
       "fileCount": 1,
       "entry": "DESIGN.md",
       "creatable": false,
-      "bytes": 3205
+      "bytes": 3179
     },
     {
       "id": "dot-grid-bg",
@@ -4262,6 +4842,18 @@
       "bytes": 4266
     },
     {
+      "id": "editorial-typography",
+      "kind": "scaffold",
+      "name": "Editorial typography snippet",
+      "summary": "Editorial / long-form layout. Magazine-style typography for essays, journals, op-eds. Three variants: classical essay (drop cap, single column, pull quote), magazine spread (asymmetric two-column with sidebar), and minimal poetry layout (centered, generous whitespace, italic display). Numerical figures (read time, dates, page numbers) render in DM Sans / JetBrains Mono — never italic serif.",
+      "license": "MIT",
+      "category": "Component snippets",
+      "fileCount": 1,
+      "entry": "editorial-typography.jsx",
+      "creatable": false,
+      "bytes": 12646
+    },
+    {
       "id": "empty-states",
       "kind": "scaffold",
       "name": "Empty states",
@@ -4283,7 +4875,7 @@
       "fileCount": 1,
       "entry": "executive-brief.html",
       "creatable": false,
-      "bytes": 7352
+      "bytes": 7326
     },
     {
       "id": "file-tree",
@@ -4310,6 +4902,30 @@
       "bytes": 2624
     },
     {
+      "id": "footers",
+      "kind": "scaffold",
+      "name": "Footers snippet",
+      "summary": "Site / app footer sections. Four variants: mega 5-column with brand + social, ultra-minimal one-line, dense 6-column link grid, and brand block + newsletter signup. Pick the variant that matches the page weight (mega for marketing, minimal for app).",
+      "license": "MIT",
+      "category": "Component snippets",
+      "fileCount": 1,
+      "entry": "footers.jsx",
+      "creatable": false,
+      "bytes": 15829
+    },
+    {
+      "id": "glassmorphism",
+      "kind": "scaffold",
+      "name": "Glassmorphism snippet",
+      "summary": "Glassmorphism / liquid-glass surfaces (iOS 26 / visionOS feel). Three variants: now-playing card, settings panel with toggle rows, and notification stack. Pair with a vivid gradient background — the blur is what sells it. Use sparingly; glass on flat backgrounds looks muddy.",
+      "license": "MIT",
+      "category": "Component snippets",
+      "fileCount": 1,
+      "entry": "glassmorphism.jsx",
+      "creatable": false,
+      "bytes": 11058
+    },
+    {
       "id": "glassmorphism-bg",
       "kind": "scaffold",
       "name": "Glassmorphism bg",
@@ -4320,6 +4936,18 @@
       "entry": "glassmorphism.css",
       "creatable": false,
       "bytes": 1470
+    },
+    {
+      "id": "heroes",
+      "kind": "scaffold",
+      "name": "Heroes snippet",
+      "summary": "Marketing landing-page hero sections. Five variants: centered CTA with badge, left-aligned with image slot, split-screen, video / animated background, and minimal serif typography. Pick the variant that matches the brand voice; copy its function into your file and override the `tokens` prop to recolor.",
+      "license": "MIT",
+      "category": "Component snippets",
+      "fileCount": 1,
+      "entry": "heroes.jsx",
+      "creatable": false,
+      "bytes": 20474
     },
     {
       "id": "ipad-frame",
@@ -4379,7 +5007,19 @@
       "fileCount": 1,
       "entry": "hero.jsx",
       "creatable": false,
-      "bytes": 4151
+      "bytes": 4128
+    },
+    {
+      "id": "landing-page",
+      "kind": "scaffold",
+      "name": "Landing page snippet",
+      "summary": "Full marketing landing pages — hero + social proof + features + testimonial + CTA. Three variants: editorial-serif (Fraunces, generous whitespace), product-tech (dense feature grid, dark accents), and minimal- startup (single column, big type, single CTA). For just the hero section, use heroes.jsx instead.",
+      "license": "MIT",
+      "category": "Component snippets",
+      "fileCount": 1,
+      "entry": "landing-page.jsx",
+      "creatable": false,
+      "bytes": 19072
     },
     {
       "id": "macbook-pro-16-2024-frame",
@@ -4403,7 +5043,7 @@
       "fileCount": 1,
       "entry": "macos-safari.jsx",
       "creatable": false,
-      "bytes": 9606
+      "bytes": 9569
     },
     {
       "id": "neubrutalism-surface",
@@ -4428,6 +5068,30 @@
       "entry": "noise-grain.css",
       "creatable": false,
       "bytes": 1607
+    },
+    {
+      "id": "pricing",
+      "kind": "scaffold",
+      "name": "Pricing snippet",
+      "summary": "SaaS / product pricing sections. Four variants: 3-tier cards with highlighted plan, full feature comparison table, single-CTA flat-price hero, and freemium with monthly/annual toggle. Pick the variant that matches the pricing model.",
+      "license": "MIT",
+      "category": "Component snippets",
+      "fileCount": 1,
+      "entry": "pricing.jsx",
+      "creatable": false,
+      "bytes": 22814
+    },
+    {
+      "id": "product-launch-video",
+      "kind": "scaffold",
+      "name": "Product launch video",
+      "summary": "Needs a frame runtime (useFrame, Sequence, spring) that this add-on does not include. JSX 16:9 frame-driven product launch video starter (1280x720, 30fps, 3 scenes) with VIDEO_CONFIG, Sequence, spring motion, and TWEAK_DEFAULTS.",
+      "license": "MIT",
+      "category": "Video (needs a frame runtime)",
+      "fileCount": 1,
+      "entry": "product-launch-16-9.jsx",
+      "creatable": false,
+      "bytes": 10799
     },
     {
       "id": "saas-sidebar-shell",
@@ -4464,6 +5128,30 @@
       "entry": "slide-16-9.html",
       "creatable": false,
       "bytes": 11196
+    },
+    {
+      "id": "slide-deck",
+      "kind": "scaffold",
+      "name": "Slide deck snippet",
+      "summary": "16:9 pitch / keynote slides. Four variants: editorial title slide, section divider with chapter number, two-column body with visual, and big-number stat slide. Pick whichever frame fits the slide; copy its function into your artifact and swap the copy. Page number strip auto-renders.",
+      "license": "MIT",
+      "category": "Component snippets",
+      "fileCount": 1,
+      "entry": "slide-deck.jsx",
+      "creatable": false,
+      "bytes": 11504
+    },
+    {
+      "id": "social-reel-video",
+      "kind": "scaffold",
+      "name": "Social reel video",
+      "summary": "Needs a frame runtime (useFrame, Sequence, spring) that this add-on does not include. JSX 9:16 vertical frame-driven social reel starter (720x1280, 30fps, 3 scenes) with VIDEO_CONFIG, kinetic typography, and TWEAK_DEFAULTS.",
+      "license": "MIT",
+      "category": "Video (needs a frame runtime)",
+      "fileCount": 1,
+      "entry": "social-reel-9-16.jsx",
+      "creatable": false,
+      "bytes": 8648
     },
     {
       "id": "stepper",

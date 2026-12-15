@@ -1,0 +1,30 @@
+{
+  "schema": "amble-design-preset/1",
+  "id": "pitch-deck",
+  "kind": "skill",
+  "name": "pitch-deck",
+  "summary": "Designs polished pitch deck slides and presentation layouts. Use when the user asks for a slide deck, investor pitch, presentation, or multi-slide narrative. Enforces slide structure, whitespace discipline, and one-claim-per-slide rule.",
+  "license": "MIT",
+  "category": "Design method",
+  "fileCount": 2,
+  "entry": "SKILL.md",
+  "creatable": false,
+  "source": {
+    "repository": "https://github.com/OpenCoworkAI/open-codesign",
+    "commit": "8895609c92847365aae88983b121415430072366",
+    "path": "apps/desktop/resources/templates/skills/pitch-deck.md"
+  },
+  "modification": "The upstream file is stored as SKILL.md beside upstream's LICENSE. CRLF normalised to LF; an Amble Design note was added after the frontmatter. Nothing else is changed.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "mediaType": "text/plain",
+      "content": "MIT License\n\nCopyright (c) 2026 OpenCoworkAI Contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "path": "SKILL.md",
+      "mediaType": "text/markdown",
+      "content": "---\nschemaVersion: 1\nname: pitch-deck\ndescription: >\n  Designs polished pitch deck slides and presentation layouts. Use when the\n  user asks for a slide deck, investor pitch, presentation, or multi-slide\n  narrative. Enforces slide structure, whitespace discipline, and one-claim-per-slide rule.\ntrigger:\n  providers: ['*']\n  scope: system\ndisable_model_invocation: false\nuser_invocable: true\n---\n\n> Amble Design note: this method was written for an agent with another set of tools. Here, `skill(name)` is get_design_preset with kind \"skill\" (a `brand:<slug>` reference is kind \"system\", id `brand-<slug>`), `scaffold()` is get_design_preset with kind \"scaffold\", and there is no `done()` or `gen_image()`. Store the result with create_design_artifact or update_design_artifact.\n\n## Pitch Deck Design Principles\n\n### One Claim Per Slide\nEvery slide communicates exactly one idea. If you find yourself writing \"and also...\" you need two slides. The claim should be expressible in a single sentence of ≤ 12 words placed at the top of the slide.\n\n### Typographic Hierarchy\nUse a 3-tier scale: headline (56–72px), supporting statement (24–32px), body/caption (14–16px). Never mix more than two font families. Display font for headlines; neutral font for body. Tight letter-spacing (−0.02em to −0.04em) on large headlines reads as confidence.\n\n### Whitespace as Signal\nLeave at least 20% of each slide empty. Crowded slides signal a presenter who does not trust the audience. Generous margins (8–12% of slide width) and vertical padding between elements are non-negotiable.\n\n### Slide Ratio and Dimensions\nDefault to 16:9 (1920×1080px or 1280×720px). Avoid 4:3 — it looks dated. For mobile-first contexts (scrollable deck on phone) use 9:16.\n\n### Data Slides\nEvery chart needs: a headline that states the insight (not just the metric), axis labels in the same font as the slide body, and a clear color key. Never use 3-D charts or pie charts with more than 4 segments. Bar charts and area charts read fastest. Use a single accent color for the data series you want the audience to notice; grey out the rest.\n\nFor decks that may be exported as editable PPTX, preserve the data alongside each\nbar, line, or pie chart in a `data-pptx-chart` JSON attribute on its container.\nFollow `skill(\"chart-rendering\")` for the schema, and draw the visible chart from\nthe same data so the PPTX chart remains consistent with the preview.\n\n### Color Discipline\nLimit the palette to 3 colors: background, text, and one accent. If you need a second accent, make it a tint of the first. Every slide in the deck shares the same palette — do not introduce new colors mid-deck.\n\n### Opening and Closing Slides\nThe opening slide must make the problem viscerally clear in under 5 seconds of reading. The closing slide must state the single desired action (invest, partner, join) with contact information — not a generic \"Thank you\" or \"Q&A\".\n\n### Narrative Arc\nStructure: Problem → Insight → Solution → Evidence → Ask. Each section should be 1–3 slides. Do not spend more than 25% of the deck on product features.\n"
+    }
+  ]
+}
