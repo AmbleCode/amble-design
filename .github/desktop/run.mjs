@@ -479,11 +479,38 @@ try {
     const url = `http://127.0.0.1:${devServer.address().port}/`;
     await call("set_design_preview", { artifactId, mode: "connected-url", url });
     results.devServer = { url, saved: (await call("get_design_preview", { artifactId })).url === url };
-    // Back to the hub, then into the design whose preview was just changed.
-    await page.getByRole("button", { name: "Design", exact: true }).first().click().catch(() => {});
-    await root.getByText("Desktop design").first().click({ timeout: 20_000 }).catch(() => {});
+    // Into the design whose preview was just changed, from wherever the studio is now. Each step
+    // is recorded, so a failure says where it stopped.
+    const trail = [];
+    results.devServer.trail = trail;
+    const step = async (name, run) => {
+      try {
+        await run();
+        trail.push(`${name}: ok`);
+      } catch (error) {
+        trail.push(`${name}: ${String(error).split("\n")[0].slice(0, 120)}`);
+      }
+    };
+    await step("sidebar Design", () =>
+      page.getByRole("button", { name: "Design", exact: true }).first().click({ timeout: 10_000 }),
+    );
     await delay(1500);
-    await root.getByRole("button", { name: "Files", exact: true }).first().click({ timeout: 20_000 }).catch(() => {});
+    await page.screenshot({ path: path.join(out, "dev-1-hub.png") });
+    await step("open the design", () =>
+      root.getByText("Desktop design", { exact: true }).first().click({ timeout: 15_000 }),
+    );
+    await delay(2500);
+    await page.screenshot({ path: path.join(out, "dev-2-opened.png") });
+    await step("Files tab", () =>
+      root.getByRole("button", { name: "Files", exact: true }).first().click({ timeout: 15_000 }),
+    );
+    await delay(1500);
+    await page.screenshot({ path: path.join(out, "dev-3-files.png") });
+    results.devServer.buttons = await root
+      .getByRole("button")
+      .evaluateAll((nodes) => nodes.map((node) => node.textContent?.trim() || node.getAttribute("aria-label") || "").filter(Boolean).slice(0, 60))
+      .catch(() => []);
+    results.devServer.frames = page.frames().map((frame) => frame.url().slice(0, 80));
     await until("the dev server's page in the studio", async () => {
       for (const frame of page.frames()) {
         if (!frame.url().startsWith(url)) continue;
