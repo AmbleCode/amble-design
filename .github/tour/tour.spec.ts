@@ -4,7 +4,7 @@
  * its Amble checkout for the run.
  */
 import { execFileSync } from "node:child_process";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { expect, test, type Page } from "../support/fixtures";
 import { getE2EDaemonPort } from "../support/helpers/daemon-port";
@@ -51,6 +51,15 @@ async function isolate(page: Page) {
   );
 }
 
+const script = (body: string) =>
+  `<!doctype html><html><head><meta charset="utf-8"></head><body><div id="root"></div><script type="text/babel">${body}</script></body></html>`;
+const PHONE = script(
+  'ReactDOM.createRoot(document.getElementById("root")).render(<IOSDevice title="Inbox">Hello frame</IOSDevice>);',
+);
+const CANVAS = script(
+  'ReactDOM.createRoot(document.getElementById("root")).render(<DesignCanvas><DCSection title="Options"><DCArtboard label="Option A" width={320} height={200}>First board</DCArtboard></DCSection></DesignCanvas>);',
+);
+
 const DECK = `<!doctype html><html><head><meta charset="utf-8"><style>
 body{margin:0;font-family:Arial,sans-serif}section{width:1280px;height:720px;padding:80px;box-sizing:border-box;background:#fff;color:#111}
 h1{font-size:64px}.card{background:#c6613f;color:#fff;padding:24px;border-radius:12px;width:400px}
@@ -72,6 +81,9 @@ test("Amble Design tour", async ({ page }) => {
     server.listen(DEV_SERVER_PORT, "127.0.0.1", resolve);
   });
   const results: Record<string, unknown> = {};
+  const pageErrors: string[] = [];
+  results.pageErrors = pageErrors;
+  page.on("pageerror", (error) => pageErrors.push(error.message.slice(0, 300)));
   const save = () => writeFile(`${OUT}/results.json`, JSON.stringify(results, null, 2));
   const scope = { projectId: workspace.projectId, workspaceId: workspace.workspaceId };
   /** An operation of the add-on, as an agent would call it. */
@@ -163,6 +175,75 @@ test("Amble Design tour", async ({ page }) => {
       expect((await call("get_design_preview", target)).url).toBe(url);
       const found = await call("detect_design_preview", target);
       expect(JSON.stringify(found.candidates)).toContain(String(DEV_SERVER_PORT));
+    });
+
+    await test.step("design files in the project folder", async () => {
+      const saved = await call("save_design_to_project", target);
+      expect(saved.files).toContain("index.html");
+      const entry = `${workspace.repoPath}/${saved.folder}/index.html`;
+      await writeFile(entry, (await readFile(entry, "utf8")).replace("18 percent", "21 percent"));
+      const { revision } = await call("list_design_artifacts", {});
+      await call("load_design_from_project", { ...target, expectedRevision: revision });
+      expect((await call("read_design_artifact", target)).html).toContain("21 percent");
+    });
+
+    await test.step("design system from the project", async () => {
+      await writeFile(
+        `${workspace.repoPath}/tailwind.config.js`,
+        "module.exports = { theme: { extend: { colors: { brand: '#c6613f' } } } };\n",
+      );
+      const linked = await call("link_project_design_system", {});
+      expect(linked.colors.join(" ")).toContain("#c6613f");
+      expect((await call("read_design_memory", {})).designSystem.sourceFiles).toContain(
+        "tailwind.config.js",
+      );
+    });
+
+    /** Opens an exported page on its own, as someone who received the file would. */
+    async function standalone(name: string, html: string, text: string) {
+      const made = await call("list_design_artifacts", {});
+      await call("create_design_artifact", {
+        expectedRevision: made.revision,
+        title: name,
+        kind: "page",
+        html,
+      });
+      const added = (await call("list_design_artifacts", {})).artifacts.find(
+        (item: { title: string }) => item.title === name,
+      );
+      const exported = await call("export_design_document", {
+        artifactId: added.id,
+        format: "html",
+      });
+      const document = Buffer.from(exported.base64, "base64").toString("utf8");
+      const tab = await page.context().newPage();
+      try {
+        await tab.setContent(document);
+        await expect(tab.getByText(text).first()).toBeVisible({ timeout: 60_000 });
+        await tab.screenshot({ path: `${OUT}/export-${name.toLowerCase().replace(/ /gu, "-")}.png` });
+      } finally {
+        await tab.close();
+      }
+      return document;
+    }
+
+    await test.step("device frame and canvas components", async () => {
+      await standalone("Phone frame", PHONE, "Inbox");
+      await standalone("Canvas boards", CANVAS, "Option A");
+    });
+
+    await test.step("video plays in an exported page", async () => {
+      const preset = await call("get_design_preset", {
+        kind: "scaffold",
+        id: "product-launch-video",
+      });
+      const source = preset.preset.files[0].content;
+      const document = await standalone(
+        "Launch video",
+        source,
+        "Ship interactive prototypes",
+      );
+      expect(document).toContain("CODESIGN_VIDEO_STANDALONE_PLAYER");
     });
 
     const root = page.locator(".codesign-root").first();
@@ -265,6 +346,56 @@ test("Amble Design tour", async ({ page }) => {
           timeout: 20_000,
         })
         .toContain("Edited in the inspector");
+    });
+
+    await screen("10-question", async () => {
+      const asked = await call("ask_design_question", {
+        ...target,
+        questions: [
+          { id: "tone", type: "text-options", prompt: "Which tone?", options: ["Calm", "Bold"] },
+        ],
+      });
+      await expect(root.getByText("Which tone?")).toBeVisible({ timeout: 30_000 });
+      await page.screenshot({ path: `${OUT}/10-question-open.png` });
+      await root.getByText("Bold", { exact: true }).click();
+      await press("Answer");
+      await expect
+        .poll(
+          async () => (await call("read_design_answers", { requestId: asked.requestId })).status,
+          { timeout: 20_000 },
+        )
+        .toBe("answered");
+    });
+
+    await screen("11-project-buttons", async () => {
+      const save = root.getByRole("button", { name: "Save to project", exact: true }).first();
+      if (!(await save.isVisible())) await press("More preview actions");
+      await save.click({ timeout: 20_000 });
+      await expect(page.getByText(/Saved to designs\//u).first()).toBeVisible({ timeout: 20_000 });
+    });
+
+    await screen("12-settings", async () => {
+      await press("Settings");
+      await expect(root.getByText("Project design system")).toBeVisible();
+      await expect(root.getByTestId("linked-design-system")).toContainText("tailwind.config.js");
+      const memory = root.getByRole("textbox", { name: "This project" });
+      await memory.fill("# Kept from the screen");
+      await root.getByRole("button", { name: "Save", exact: true }).first().click();
+      await expect
+        .poll(async () => (await call("read_design_memory", {})).workspace, { timeout: 20_000 })
+        .toBe("# Kept from the screen");
+    });
+
+    await screen("13-bundled-system", async () => {
+      const bundled = await call("get_design_preset", { kind: "system", id: "claude" });
+      await openHub();
+      await press("Design systems");
+      await root
+        .getByText(bundled.preset.name, { exact: true })
+        .first()
+        .click({ timeout: 20_000 });
+      await expect(page.getByText(/LYRE_|invalid_/u)).toHaveCount(0);
+      expect(pageErrors).toEqual([]);
     });
 
     await screen("06-design-systems", async () => {
