@@ -108,6 +108,7 @@ export async function withBrowser<T>(
   const profile = await mkdtemp(path.join(tmpdir(), "amble-design-check-"));
   const stop = new AbortController();
   let browser: Browser | null = null;
+  let stage = "starting the browser";
   try {
     return await withDeadline(
       (async () => {
@@ -116,11 +117,18 @@ export async function withBrowser<T>(
           userDataDir: profile,
           signal: stop.signal,
         });
+        stage = "running the job in the browser";
         return run(browser);
       })(),
       input.timeoutMs,
       () => stop.abort(),
-    );
+    ).catch((error: unknown) => {
+      // Name where it stopped, so a timeout on one system can be told from a slow page.
+      if (error instanceof Error && error.message.startsWith("LYRE_DESIGN_CHECK_TIMEOUT")) {
+        throw new Error(`${error.message} It was ${stage}.`);
+      }
+      throw error;
+    });
   } finally {
     const open = browser as Browser | null;
     if (open) {

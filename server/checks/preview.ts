@@ -8,7 +8,7 @@ import type { ChecksCore, Finding, LayoutIssue, PageRequest, StepResult } from "
 
 export const PREVIEW_ORIGIN = "http://design.invalid";
 const DOCUMENT_URL = `${PREVIEW_ORIGIN}/index.html`;
-const RUN_TIMEOUT_MS = 45_000;
+const RUN_TIMEOUT_MS = 25_000;
 const LOAD_TIMEOUT_MS = 15_000;
 const SETTLE_MS = 1_200;
 const MAX_ENTRIES = 50;

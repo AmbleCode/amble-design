@@ -8,7 +8,7 @@ import { guardLaunch, withDeadline } from "../checks/browser";
 import { loadChecksCore, type ChecksCore } from "../checks/core";
 import { mimeType } from "../checks/preview";
 
-const RENDER_TIMEOUT_MS = 90_000;
+const RENDER_TIMEOUT_MS = 25_000;
 
 /** Replaces relative references to the design's own files with data URLs. */
 export function inlineDesignFiles(html: string, files: ReadonlyMap<string, Uint8Array>): string {
@@ -65,7 +65,7 @@ export async function renderEditablePptx(
       core.renderNativeSlides(inlineDesignFiles(input.html, input.files ?? new Map()), {
         chromePath: input.executable,
         injectTailwind: false,
-        renderTimeoutMs: 45_000,
+        renderTimeoutMs: 20_000,
         ...(selector ? { slideSelector: selector } : {}),
       }),
       RENDER_TIMEOUT_MS,
