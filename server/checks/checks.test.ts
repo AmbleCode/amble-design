@@ -20,7 +20,7 @@ function fakePuppeteer() {
 }
 
 describe("isolated browser launch", () => {
-  it("strips unsafe switches, uses a pipe and adds the isolation switches once", async () => {
+  it("strips unsafe switches, uses a pipe (not on Windows) and adds the isolation switches once", async () => {
     const { puppeteer, launched } = fakePuppeteer();
     const slot = guardLaunch(puppeteer);
     expect(guardLaunch(puppeteer)).toBe(slot);
@@ -29,7 +29,7 @@ describe("isolated browser launch", () => {
       args: ["--no-sandbox", "--remote-debugging-port=9222", "--disable-web-security", "--foo"],
     });
     expect(launched).toHaveLength(1);
-    expect(launched[0]).toMatchObject({ headless: true, pipe: true });
+    expect(launched[0]).toMatchObject({ headless: true, pipe: process.platform !== "win32" });
     expect(launched[0]!.args).toEqual(["--foo", ...ISOLATION_ARGS]);
   });
 
