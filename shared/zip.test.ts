@@ -162,6 +162,52 @@ describe("buildDesignArchive", () => {
     expect(new TextDecoder().decode(entries[0].data)).toContain("assets/images/asset-001.png");
   });
 
+  test("adds the design's files, DESIGN.md, the source and a manifest", () => {
+    const archive = buildDesignArchive({
+      title: "Launch page",
+      html: "function App() { return null }",
+      document: html(),
+      sourcePath: "App.jsx",
+      designMd: "# Brand",
+      files: new Map([
+        ["styles.css", new TextEncoder().encode("h1{color:red}")],
+        ["assets/images/asset-001.png", new Uint8Array([9])],
+        ["README.txt", new TextEncoder().encode("mine")],
+      ]),
+      now: new Date(2026, 10, 2, 9, 0, 0),
+    });
+    const entries = new Map(
+      readZip(archive.bytes).map((entry) => [entry.name, new TextDecoder().decode(entry.data)]),
+    );
+    expect([...entries.keys()].sort()).toEqual([
+      "DESIGN.md",
+      "README.txt",
+      "assets/images/asset-001.png",
+      "assets/images/asset-002.png",
+      "export-README.txt",
+      "index.html",
+      "manifest.json",
+      "source/App.jsx",
+      "styles.css",
+    ]);
+    expect(entries.get("README.txt")).toBe("mine");
+    expect(entries.get("index.html")).toContain("assets/images/asset-002.png");
+    expect(entries.get("source/App.jsx")).toBe("function App() { return null }");
+    expect(JSON.parse(entries.get("manifest.json")!).files).toEqual(
+      [...entries.keys()].sort((left, right) => left.localeCompare(right)),
+    );
+  });
+
+  test("keeps the design's own DESIGN.md over the workspace one", () => {
+    const archive = buildDesignArchive({
+      title: "Own",
+      html: "<h1>x</h1>",
+      designMd: "# Workspace",
+      files: new Map([["DESIGN.md", new TextEncoder().encode("# Design")]]),
+    });
+    expect(archive.files.filter((path) => path.endsWith("DESIGN.md"))).toEqual(["DESIGN.md"]);
+  });
+
   function html() {
     return `<body><img src="data:image/png;base64,${encodeBase64(new Uint8Array([1, 2, 3, 4]))}"></body>`;
   }

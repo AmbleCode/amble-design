@@ -133,3 +133,57 @@ export function inlineAssets(html: string, assets: DesignAssets, from = "index.h
       `${open}${inlineCss(css.replace(/&quot;/gu, "'"), from, assets).replace(/"/gu, "'")}${close}`,
   );
 }
+
+/** A data address that also survives an unquoted `url()` and a single-quoted string. */
+function embeddable(path: string, asset: DesignAsset): string {
+  return assetDataUrl(path, asset).replace(
+    /['()]/gu,
+    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+}
+
+/**
+ * `inlineAssets` for a file that leaves Amble. A JSX source writes its references inside script,
+ * where no tag is recognised, so every quoted `src`, `href`, `poster` and `srcset` and every
+ * `url()` that names a design file is replaced too. Only the reference is rewritten, so the
+ * quotes around it stay as written.
+ */
+export function inlineExportAssets(
+  source: string,
+  assets: DesignAssets,
+  from = "index.html",
+): string {
+  if (!assets.size) return source;
+  const address = (reference: string): string | null => {
+    const path = resolveAssetPath(reference, from);
+    const asset = path ? assets.get(path) : undefined;
+    return path && asset ? embeddable(path, asset) : null;
+  };
+  return inlineAssets(source, assets, from)
+    .replace(
+      /(\b(?:src|href|poster)\s*=\s*)(["'])([^"'\r\n]+)\2/giu,
+      (whole, name: string, quote: string, reference: string) => {
+        const url = address(reference);
+        return url ? `${name}${quote}${url}${quote}` : whole;
+      },
+    )
+    .replace(
+      /(\bsrcset\s*=\s*)(["'])([^"'\r\n]+)\2/giu,
+      (whole, name: string, quote: string, list: string) => {
+        // A data address holds commas, so one already in the list leaves it alone.
+        if (/data:/iu.test(list)) return whole;
+        const candidates = list.split(",").map((candidate) => {
+          const [reference = "", ...descriptor] = candidate.trim().split(/\s+/u);
+          return [address(reference) ?? reference, ...descriptor].join(" ");
+        });
+        return `${name}${quote}${candidates.join(", ")}${quote}`;
+      },
+    )
+    .replace(
+      /(url\(\s*["']?)([^"')\s][^"')]*?)(["']?\s*\))/gu,
+      (whole, open: string, reference: string, close: string) => {
+        const url = address(reference);
+        return url ? `${open}${url}${close}` : whole;
+      },
+    );
+}
