@@ -357,7 +357,7 @@ try {
     );
     results.tweakLive = "ok";
     await until("the saved tweak", async () =>
-      (await call("read_design_artifact", { artifactId })).html.includes('"label":"second"'),
+      /"label":\s*"second"/u.test((await call("read_design_artifact", { artifactId })).html),
     );
     results.tweaks = "ok";
   } catch (error) {

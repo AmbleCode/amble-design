@@ -483,7 +483,7 @@ test("Amble Design tour", async ({ page }) => {
         .poll(async () => (await call("read_design_artifact", { artifactId: page2.id })).html, {
           timeout: 20_000,
         })
-        .toContain('"label":"second"');
+        .toMatch(/"label":\s*"second"/u);
       await openHub();
       await root.getByText("Quarterly deck").first().click({ timeout: 20_000 });
     });
