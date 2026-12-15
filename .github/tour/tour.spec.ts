@@ -261,7 +261,7 @@ test("Amble Design tour", async ({ page }) => {
       await field.fill("Edited in the inspector");
       await field.press("Control+Enter");
       await expect
-        .poll(async () => (await call("read_design_artifact", target)).document.html, {
+        .poll(async () => (await call("read_design_artifact", target)).html, {
           timeout: 20_000,
         })
         .toContain("Edited in the inspector");
