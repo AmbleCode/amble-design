@@ -58,6 +58,14 @@ review the source first: add-ons run trusted code.
   colour, motion, accessibility) and 48 Open CoDesign scaffolds, device frames and JSX component
   snippets through `list_design_presets` and `get_design_preset`. The two video scaffolds and the
   `motion-video` skill play in the preview with upstream's frame runtime.
+- **Project files.** `save_design_to_project` and `load_design_from_project` move a design between
+  Amble and a folder of the project.
+- **Project design system.** `link_project_design_system` reads the project's style and theme files;
+  `read_design_memory` returns the result.
+- **Questions and memory.** `ask_design_question`, `read_design_answers`, `read_design_memory` and
+  `write_design_memory`.
+- **Research.** `record_research_source`, `record_research_evidence`, `link_research_slide`,
+  `export_research_sources` and `read_research_records` keep the evidence behind a deck.
 - **Starting points.** Blank page, landing page, deck and dashboard starters
   ship with the package. They are ordinary HTML you can replace.
 

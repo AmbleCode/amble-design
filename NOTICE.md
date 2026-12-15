@@ -377,6 +377,8 @@ IBM, Vercel and Stripe references are Open CoDesign's copies of `VoltAgent/aweso
 material (MIT, text in `LICENSE-open-design-sources`); Amble claims no affiliation with those brands.
 The one copy of `@babel/standalone` (MIT) that the interface and the server both use is written to
 `shared/codesign/generated/babel.cjs`; its licence is in the same `THIRD-PARTY-NOTICES.txt`.
+The research records (sources, evidence, slide links and `sources.md`) use upstream's
+`web-research-store` and slide reader; its web search is not included.
 Two vendored frame files (`design-canvas.jsx`, `ios-frame.jsx`) are not bundled, because where they
 came from is unclear. Amble Design's own files of those names in `ui-src/frames/` define the same
 components (`IOSDevice`, `DesignCanvas` and their parts) in their place.

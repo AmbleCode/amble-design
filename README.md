@@ -426,6 +426,14 @@ NOTICE.md is unchanged. The validator's rules follow their public conventions on
   another device.
 - **Design systems.** Create, import, copy, edit (with your agent), check, rename, delete and export
   your own systems, and start a design from one.
+- **Designs as project files.** Save a design into a folder of your project, edit the files with
+  anything, and load them back. A folder holding other files is never overwritten.
+- **Project design system.** Colours, fonts and spacing are read from the project's own style and
+  theme files, when you link them on the Settings screen or ask an agent to.
+- **Questions and memory.** An agent can show you a short questionnaire in the Design screen, and
+  keeps notes about the project and your taste that you can read, edit and clear.
+- **Research.** Agents keep the sources they read and the evidence drawn from them, link evidence to
+  slides and write `sources.md`. Searching the web uses the agent's own tools.
 - **Element editing** changes the page's source directly, with undo and redo.
 - **Editable PowerPoint** and the rendered checks need Chrome or Edge on the computer that runs Amble.
 
