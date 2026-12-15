@@ -491,24 +491,28 @@ try {
         trail.push(`${name}: ${String(error).split("\n")[0].slice(0, 120)}`);
       }
     };
-    await step("sidebar Design", () =>
-      page.getByRole("button", { name: "Design", exact: true }).first().click({ timeout: 10_000 }),
-    );
-    await delay(1500);
-    await page.screenshot({ path: path.join(out, "dev-1-hub.png") });
+    // More than one studio can be mounted by now; the one on screen is the one to use.
+    const live = () => page.locator(".codesign-root:visible").last();
+    results.devServer.roots = await page.locator(".codesign-root").count();
+    await page.screenshot({ path: path.join(out, "dev-1-before.png") });
     await step("open the design", () =>
-      root.getByText("Desktop design", { exact: true }).first().click({ timeout: 15_000 }),
+      live().getByText("Desktop design", { exact: true }).first().click({ timeout: 15_000 }),
     );
     await delay(2500);
     await page.screenshot({ path: path.join(out, "dev-2-opened.png") });
     await step("Files tab", () =>
-      root.getByRole("button", { name: "Files", exact: true }).first().click({ timeout: 15_000 }),
+      live().getByRole("button", { name: "Files", exact: true }).first().click({ timeout: 15_000 }),
     );
     await delay(1500);
     await page.screenshot({ path: path.join(out, "dev-3-files.png") });
-    results.devServer.buttons = await root
+    results.devServer.buttons = await live()
       .getByRole("button")
-      .evaluateAll((nodes) => nodes.map((node) => node.textContent?.trim() || node.getAttribute("aria-label") || "").filter(Boolean).slice(0, 60))
+      .evaluateAll((nodes) =>
+        nodes
+          .map((node) => node.textContent?.trim() || node.getAttribute("aria-label") || "")
+          .filter(Boolean)
+          .slice(0, 60),
+      )
       .catch(() => []);
     results.devServer.frames = page.frames().map((frame) => frame.url().slice(0, 80));
     await until("the dev server's page in the studio", async () => {
