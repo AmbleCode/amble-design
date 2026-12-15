@@ -1,5 +1,6 @@
 import {
   exportDesign,
+  exportDesignDocument,
   exportDesignPptx,
   extractDesignTokensRpc,
   getExportCapabilities,
@@ -46,6 +47,10 @@ export function registerStreamDActions(
         dataDirectory: directory,
         service: context.service,
         readFiles: (scope, host, artifactId) => loadDesignFiles(files, scope, host, artifactId),
+        readDesignMd: async (scope, host) => {
+          const stored = await batonStore().get(scope, host);
+          return stored.exists ? stored.content : null;
+        },
       });
     }
     return exports;
@@ -71,6 +76,13 @@ export function registerStreamDActions(
       artifactId: input.artifactId,
       format: input.format,
       viewport: input.viewport,
+    }),
+  );
+  server.handle(exportDesignDocument, (input, host) =>
+    exportService().document(input, host, {
+      artifactId: input.artifactId,
+      format: input.format,
+      ...(input.source === undefined ? {} : { source: input.source }),
     }),
   );
   server.handle(exportDesignPptx, (input, host) =>

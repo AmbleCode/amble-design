@@ -630,6 +630,7 @@
     "server/design-systems/service.ts",
     "server/direct-edit-service.ts",
     "server/export/browser.ts",
+    "server/export/documents.ts",
     "server/export/pptx-native.ts",
     "server/export/render.ts",
     "server/export/service.ts",

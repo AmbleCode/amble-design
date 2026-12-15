@@ -1,24 +1,21 @@
-import { EventEmitter } from "node:events";
-import { mkdtemp, readFile, readdir, rm, stat, utimes, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm, stat, utimes, writeFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { ChildProcess } from "node:child_process";
 import type { PluginHandlerContext } from "@amble/plugin/server";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import {
   exportDesign,
+  exportDesignDocument,
   exportDesignPptx,
   getExportCapabilities,
 } from "../../shared/actions/stream-d";
 import { decodeBase64 } from "../../shared/bytes";
+import { ISOLATION_ARGS } from "../checks/browser";
+import type { ChecksCore, ExporterOptions, LaunchOptions } from "../checks/core";
 import { browserCandidates, findBrowser, type BrowserInfo } from "./browser";
-import {
-  hardenForExport,
-  pruneExports,
-  renderArguments,
-  renderDesign,
-  type SpawnFn,
-} from "./render";
+import { pruneExports, renderDesign, renderSlideImages } from "./render";
 import { createExportService } from "./service";
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
@@ -29,44 +26,51 @@ interface FakeOptions {
   write?: Uint8Array | null;
   hang?: boolean;
   fail?: boolean;
-  seen?: { args: string[]; command: string }[];
+  /** What the rendered page reports as its slide boxes. */
+  boxes?: { x: number; y: number; width: number; height: number }[];
 }
 
-function fakeSpawn(options: FakeOptions = {}): SpawnFn {
-  return ((command: string, args: readonly string[]) => {
-    options.seen?.push({ command, args: [...args] });
-    const child = new EventEmitter() as EventEmitter & Partial<ChildProcess>;
-    const stderr = new EventEmitter();
-    (child as { stderr: unknown }).stderr = stderr;
-    (child as { exitCode: number | null }).exitCode = null;
-    (child as { pid: number }).pid = 4242;
-    (child as { kill: () => boolean }).kill = () => {
-      (child as { exitCode: number | null }).exitCode = 1;
-      setImmediate(() => child.emit("close", 1));
-      return true;
-    };
-    if (options.fail) {
-      setImmediate(() => child.emit("error", new Error("spawn ENOENT")));
-      return child as ChildProcess;
-    }
-    if (!options.hang) {
-      const target = args
-        .map((arg) => /^--(?:screenshot|print-to-pdf)=(.*)$/u.exec(arg)?.[1])
-        .find(Boolean);
-      setImmediate(async () => {
-        if (target && options.write !== null) {
-          await writeFile(target, options.write ?? (target.endsWith(".pdf") ? PDF : PNG));
-        } else
-          stderr.emit(
-            "data",
-            Buffer.from("[1:1:ERROR:headless] Page load failed: net::ERR_FILE_NOT_FOUND\n"),
-          );
-        (child as { exitCode: number | null }).exitCode = 0;
-        child.emit("close", 0);
+/** The bundled upstream logic, faked: exporters write bytes and every launch is recorded. */
+function fakeCore(options: FakeOptions = {}) {
+  const launches: LaunchOptions[] = [];
+  const exported: { source: string; options: ExporterOptions }[] = [];
+  const pages: string[] = [];
+  const core = {
+    puppeteer: {
+      launch: async (launch: LaunchOptions) => {
+        launches.push(launch);
+        return {
+          newPage: async () => ({
+            setViewport: async () => {},
+            setContent: async (html: string) => void pages.push(html),
+            evaluate: async (script: string) =>
+              script.includes("getBoundingClientRect") ? (options.boxes ?? []) : true,
+            screenshot: async () => PNG,
+          }),
+          close: async () => {},
+          process: () => null,
+        };
+      },
+    },
+    buildStandaloneDocument: (source: string) => `<!doctype html>${source}`,
+    findArtifactSourceReference: (source: string) =>
+      /artifact source lives in (\S+)/u.exec(source)?.[1] ?? null,
+    exportPng: exporter(PNG),
+    exportPdf: exporter(PDF),
+  };
+  function exporter(bytes: Uint8Array) {
+    return async (source: string, destination: string, exportOptions: ExporterOptions) => {
+      exported.push({ source, options: exportOptions });
+      if (options.fail) throw new Error("PNG export failed: Failed to launch the browser process");
+      await core.puppeteer.launch({
+        executablePath: exportOptions.chromePath,
+        args: ["--no-sandbox", "--remote-debugging-port=0", "--disable-web-security"],
       });
-    }
-    return child as ChildProcess;
-  }) as unknown as SpawnFn;
+      if (options.hang) await new Promise(() => {});
+      if (options.write !== null) await writeFile(destination, options.write ?? bytes);
+    };
+  }
+  return { core: core as unknown as ChecksCore, launches, exported, pages };
 }
 
 let directory: string;
@@ -112,93 +116,89 @@ describe("browser discovery", () => {
   });
 });
 
-describe("hardenForExport and renderArguments", () => {
-  test("puts the policy first, drops a refresh meta and keeps the design", () => {
-    const html = hardenForExport(
-      '\uFEFF<!DOCTYPE html><html><head><meta http-equiv="refresh" content="0;url=file:///etc/passwd"><script src="https://evil.test/x.js"></script></head><body>Hi</body></html>',
-    );
-    expect(html.startsWith('<!doctype html><meta http-equiv="Content-Security-Policy"')).toBe(true);
-    expect(html).toContain("script-src 'none'");
-    expect(html).toContain("frame-src 'none'");
-    expect(html).not.toMatch(/refresh/iu);
-    expect(html.match(/<!doctype/giu)).toHaveLength(1);
-    expect(html).toContain("<body>Hi</body>");
-  });
-
-  test("never asks for remote debugging, no-sandbox or web-security overrides", () => {
-    for (const format of ["png", "pdf"] as const) {
-      const args = renderArguments({
-        format,
-        profile: "/p",
-        output: "/o",
-        url: "file:///d.html",
-        viewport: { width: 800, height: 600 },
-      });
-      expect(args.join(" ")).not.toMatch(/remote-debugging|no-sandbox|disable-web-security/u);
-      expect(args.at(-1)).toBe("file:///d.html");
-      expect(args).toContain("--headless=new");
-      // A throwaway profile holds no secrets; on macOS it must not open the person's keychain.
-      expect(args).toContain("--use-mock-keychain");
-    }
-    expect(
-      renderArguments({
-        format: "png",
-        profile: "/p",
-        output: "/o.png",
-        url: "u",
-        viewport: { width: 800, height: 600 },
-      }),
-    ).toEqual(expect.arrayContaining(["--window-size=800,600", "--screenshot=/o.png"]));
-  });
-});
-
 describe("renderDesign", () => {
   const request = { browser, html: "<h1>Hi</h1>", viewport: { width: 1280, height: 800 } };
 
-  test("renders PNG and PDF through the launcher and cleans its scratch folder", async () => {
-    const seen: FakeOptions["seen"] = [];
-    const png = await renderDesign({
+  test("renders PNG and PDF through upstream's exporters and cleans its scratch folder", async () => {
+    const { core, launches, exported } = fakeCore();
+    const png = await renderDesign({ ...request, format: "png", workDirectory: directory, core });
+    expect(png).toEqual(PNG);
+    const pdf = await renderDesign({ ...request, format: "pdf", workDirectory: directory, core });
+    expect(new TextDecoder().decode(pdf.subarray(0, 4))).toBe("%PDF");
+    expect(exported[0].options).toMatchObject({
+      chromePath: "/fake/chrome",
+      injectTailwind: false,
+      viewport: { width: 1280, height: 800 },
+    });
+    expect(launches).toHaveLength(2);
+    expect(await readdir(directory)).toEqual([]);
+  });
+
+  test("isolates every launch and drops unsafe browser arguments", async () => {
+    const { core, launches } = fakeCore();
+    await renderDesign({ ...request, format: "png", workDirectory: directory, core });
+    expect(launches[0].args).toEqual(expect.arrayContaining([...ISOLATION_ARGS]));
+    expect(launches[0].args!.join(" ")).not.toMatch(
+      /remote-debugging|no-sandbox|disable-web-security/u,
+    );
+    expect(launches[0]).toMatchObject({ pipe: true, headless: true });
+  });
+
+  test("writes the design's files into the page it renders", async () => {
+    const { core, exported } = fakeCore();
+    await renderDesign({
       ...request,
       format: "png",
+      html: '<img src="img/a.png">',
+      files: new Map([["img/a.png", new Uint8Array([1, 2, 3])]]),
       workDirectory: directory,
-      spawnProcess: fakeSpawn({ seen }),
+      core,
     });
-    expect(png).toEqual(PNG);
-    const pdf = await renderDesign({
+    expect(exported[0].source).toBe('<img src="data:image/png;base64,AQID">');
+  });
+
+  test("renders the file a stub page points at", async () => {
+    const { core, exported } = fakeCore();
+    await renderDesign({
       ...request,
-      format: "pdf",
+      format: "png",
+      html: "<!-- artifact source lives in App.jsx -->",
+      files: new Map([["App.jsx", new TextEncoder().encode("function App() {}")]]),
       workDirectory: directory,
-      spawnProcess: fakeSpawn({ seen }),
+      core,
     });
-    expect(new TextDecoder().decode(pdf.subarray(0, 4))).toBe("%PDF");
-    expect(seen[0].command).toBe("/fake/chrome");
-    expect(await readdir(directory)).toEqual([]);
+    expect(exported[0].source).toBe("function App() {}");
   });
 
   test("fails with distinct codes for no output, bad output, oversize, timeout and launch errors", async () => {
     const base = { ...request, format: "png" as const, workDirectory: directory };
-    await expect(
-      renderDesign({ ...base, spawnProcess: fakeSpawn({ write: null }) }),
-    ).rejects.toThrow(/LYRE_DESIGN_EXPORT_FAILED.*Page load failed/u);
-    await expect(
-      renderDesign({
-        ...base,
-        spawnProcess: fakeSpawn({ write: new Uint8Array([1, 2, 3, 4, 5]) }),
-      }),
-    ).rejects.toThrow(/LYRE_DESIGN_EXPORT_FAILED.*not a valid PNG/u);
-    await expect(renderDesign({ ...base, maxBytes: 4, spawnProcess: fakeSpawn() })).rejects.toThrow(
-      /LYRE_DESIGN_EXPORT_TOO_LARGE/u,
+    const run = (options: FakeOptions, extra: { maxBytes?: number; timeoutMs?: number } = {}) =>
+      renderDesign({ ...base, ...extra, core: fakeCore(options).core });
+    await expect(run({ write: null })).rejects.toThrow(/LYRE_DESIGN_EXPORT_FAILED/u);
+    await expect(run({ write: new Uint8Array([1, 2, 3, 4, 5]) })).rejects.toThrow(
+      /LYRE_DESIGN_EXPORT_FAILED.*not a valid PNG/u,
     );
+    await expect(run({}, { maxBytes: 4 })).rejects.toThrow(/LYRE_DESIGN_EXPORT_TOO_LARGE/u);
+    await expect(run({ hang: true }, { timeoutMs: 20 })).rejects.toThrow(
+      /LYRE_DESIGN_EXPORT_TIMEOUT/u,
+    );
+    await expect(run({ fail: true })).rejects.toThrow(/LYRE_DESIGN_EXPORT_BROWSER_FAILED/u);
     await expect(
-      renderDesign({ ...base, timeoutMs: 20, spawnProcess: fakeSpawn({ hang: true }) }),
-    ).rejects.toThrow(/LYRE_DESIGN_EXPORT_TIMEOUT/u);
-    await expect(
-      renderDesign({ ...base, spawnProcess: fakeSpawn({ fail: true }) }),
-    ).rejects.toThrow(/LYRE_DESIGN_EXPORT_BROWSER_FAILED/u);
-    await expect(
-      renderDesign({ ...base, html: "x".repeat(2 * 1024 * 1024 + 1), spawnProcess: fakeSpawn() }),
+      renderDesign({ ...base, html: "x".repeat(2 * 1024 * 1024 + 1), core: fakeCore().core }),
     ).rejects.toThrow(/LYRE_DESIGN_DOCUMENT_TOO_LARGE/u);
     expect(await readdir(directory)).toEqual([]);
+  });
+
+  test("pictures each slide found in the page, or else the first screen", async () => {
+    const box = { x: 0, y: 0, width: 640, height: 360 };
+    const slides = { browser, documents: ["<p>a</p>"], viewport: box, maxBytes: 1_000 };
+    await expect(
+      renderSlideImages({ ...slides, findSlides: true, core: fakeCore({ boxes: [box, box] }).core }),
+    ).resolves.toHaveLength(2);
+    await expect(renderSlideImages({ ...slides, core: fakeCore().core })).resolves.toHaveLength(1);
+    await expect(
+      renderSlideImages({ ...slides, maxBytes: 4, core: fakeCore().core }),
+    ).rejects.toThrow(/LYRE_DESIGN_EXPORT_TOO_LARGE/u);
   });
 });
 
@@ -228,7 +228,7 @@ describe("export service", () => {
       dataDirectory: directory,
       service,
       findBrowser: async () => browser,
-      spawnProcess: fakeSpawn(),
+      core: () => fakeCore().core,
       now: () => Date.UTC(2026, 10, 2, 12, 0, 0),
     });
     expect(await exportService.capabilities()).toMatchObject({
@@ -272,17 +272,18 @@ describe("export service", () => {
         html: '<body><section class="slide"><h1>One</h1></section><section class="slide"><h1>Two</h1></section></body>',
       }),
     };
-    const seen: FakeOptions["seen"] = [];
+    const { core, pages, launches } = fakeCore();
     const exportService = createExportService({
       dataDirectory: directory,
       service: deckService,
       findBrowser: async () => browser,
-      spawnProcess: fakeSpawn({ seen }),
+      core: () => core,
       now: () => Date.UTC(2026, 10, 2, 12, 0, 0),
     });
     const result = await exportService.renderPptx(scope, context, { artifactId: "deck" });
     expect(result).toMatchObject({ fileName: "pitch-deck.pptx", slides: 2 });
-    expect(seen).toHaveLength(2);
+    expect(pages).toHaveLength(2);
+    expect(launches).toHaveLength(1);
     const bytes = decodeBase64(result.base64)!;
     const archive = new TextDecoder().decode(bytes);
     expect(archive).toContain("ppt/slides/slide2.xml");
@@ -301,7 +302,7 @@ describe("export service", () => {
       render: false,
       browser: null,
       formats: [],
-      maxBytes: 6 * 1024 * 1024,
+      maxBytes: 16 * 1024 * 1024,
     });
     await expect(
       exportService.render(scope, context, { artifactId: "landing", format: "pdf" }),
@@ -309,22 +310,70 @@ describe("export service", () => {
   });
 
   test("propagates a missing artifact before launching anything", async () => {
-    const seen: FakeOptions["seen"] = [];
+    const { core, launches } = fakeCore();
     const exportService = createExportService({
       dataDirectory: directory,
       service,
       findBrowser: async () => browser,
-      spawnProcess: fakeSpawn({ seen }),
+      core: () => core,
     });
     await expect(
       exportService.render(scope, context, { artifactId: "missing", format: "png" }),
     ).rejects.toThrow(/LYRE_DESIGN_ARTIFACT_NOT_FOUND/u);
-    expect(seen).toEqual([]);
+    expect(launches).toEqual([]);
+  });
+
+  const files = async () =>
+    new Map([
+      ["img/a.png", new Uint8Array([1, 2, 3])],
+      ["styles.css", new TextEncoder().encode("h1{color:red}")],
+    ]);
+
+  test("builds one HTML file with the design's files inside, from the source on screen", async () => {
+    const exportService = createExportService({
+      dataDirectory: directory,
+      service,
+      findBrowser: async () => null,
+      core: () => fakeCore().core,
+      readFiles: files,
+    });
+    const result = await exportService.document(scope, context, {
+      artifactId: "landing",
+      format: "html",
+      source: '<link rel="stylesheet" href="styles.css"><img src="img/a.png">',
+    });
+    expect(result).toMatchObject({ fileName: "landing-page.html", files: 1 });
+    expect(new TextDecoder().decode(decodeBase64(result.base64)!)).toBe(
+      '<!doctype html><style>h1{color:red}</style><img src="data:image/png;base64,AQID">',
+    );
+    expect(exportDesignDocument.output.safeParse(result).success).toBe(true);
+  });
+
+  test("builds a ZIP with the design's files and the workspace DESIGN.md", async () => {
+    const exportService = createExportService({
+      dataDirectory: directory,
+      service,
+      findBrowser: async () => null,
+      core: () => fakeCore().core,
+      readFiles: files,
+      readDesignMd: async () => "# Brand",
+    });
+    const result = await exportService.document(scope, context, {
+      artifactId: "landing",
+      format: "zip",
+    });
+    const archive = new TextDecoder().decode(decodeBase64(result.base64)!);
+    for (const name of ["index.html", "img/a.png", "styles.css", "DESIGN.md", "manifest.json"]) {
+      expect(archive).toContain(name);
+    }
+    expect(archive).toContain("source/index.html");
+    expect(result).toMatchObject({ fileName: "landing-page.zip", files: 7 });
+    expect(exportDesignDocument.output.safeParse(result).success).toBe(true);
   });
 
   test("prunes old and surplus exports but keeps non-export files", async () => {
     const folder = path.join(directory, "exports");
-    await import("node:fs/promises").then(({ mkdir }) => mkdir(folder, { recursive: true }));
+    await mkdir(folder, { recursive: true });
     const now = Date.now();
     for (let index = 0; index < 23; index += 1) {
       const file = path.join(folder, `f${String(index).padStart(2, "0")}.png`);
@@ -345,29 +394,36 @@ describe("export service", () => {
   });
 });
 
-// Real browser smoke test. Off by default; run it on a machine with Chrome or Edge:
+// Real browser smoke test. Off by default; run it on a machine with Chrome or Edge, after
+// tools/codesign-ui/build.mjs:
 //   LYRE_DESIGN_BROWSER_TESTS=1 npx vitest run server/export/export.test.ts
 describe.runIf(process.env.LYRE_DESIGN_BROWSER_TESTS === "1")("real browser", () => {
-  test("renders a PNG and a PDF and blocks script and file loads", async () => {
+  test("runs the design's script, captures the whole page and reaches no network", async () => {
     const found = await findBrowser();
     expect(found).not.toBeNull();
-    const html =
-      '<!doctype html><html><body style="background:#eef"><h1 id="h">Static</h1><img src="file:///C:/Windows/Web/Wallpaper/Windows/img0.jpg"><script>document.getElementById("h").textContent="RAN"</script></body></html>';
-    const png = await renderDesign({
-      browser: found!,
-      format: "png",
-      html,
-      viewport: { width: 640, height: 360 },
-      workDirectory: directory,
+    let requests = 0;
+    const server = createServer((_request, response) => {
+      requests += 1;
+      response.end();
     });
-    expect(png.length).toBeGreaterThan(500);
-    const pdf = await renderDesign({
-      browser: found!,
-      format: "pdf",
-      html,
-      viewport: { width: 640, height: 360 },
-      workDirectory: directory,
-    });
-    expect(new TextDecoder().decode(pdf.subarray(0, 4))).toBe("%PDF");
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const { port } = server.address() as AddressInfo;
+    try {
+      const html = `<!doctype html><html><body style="margin:0"><img src="http://127.0.0.1:${port}/x.png"><script>document.body.style.height="2000px"</script></body></html>`;
+      const request = {
+        browser: found!,
+        html,
+        viewport: { width: 640, height: 360 },
+        workDirectory: directory,
+      };
+      const png = await renderDesign({ ...request, format: "png" });
+      // The height in the PNG header: the script's 2000px page at twice the scale.
+      expect(Buffer.from(png).readUInt32BE(20)).toBeGreaterThanOrEqual(4000);
+      const pdf = await renderDesign({ ...request, format: "pdf" });
+      expect(new TextDecoder().decode(pdf.subarray(0, 4))).toBe("%PDF");
+      expect(requests).toBe(0);
+    } finally {
+      server.close();
+    }
   }, 60_000);
 });

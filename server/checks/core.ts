@@ -27,6 +27,7 @@ export interface PageRequest {
 
 export interface Page {
   setViewport(viewport: { width: number; height: number }): Promise<void>;
+  setContent(html: string, options: { waitUntil: "load"; timeout: number }): Promise<void>;
   setRequestInterception(on: boolean): Promise<void>;
   on(event: string, listener: (value: never) => void): void;
   goto(url: string, options: { waitUntil: "domcontentloaded"; timeout: number }): Promise<unknown>;
@@ -94,10 +95,24 @@ export interface Presentation {
   write(options: { outputType: "nodebuffer" }): Promise<Uint8Array>;
 }
 
+export interface ExporterOptions {
+  chromePath: string;
+  injectTailwind: false;
+  renderTimeoutMs?: number;
+  viewport?: { width: number; height: number };
+}
+
 export interface ChecksCore {
   puppeteer: Puppeteer;
   PptxGenJS: new () => Presentation;
   buildPreviewDocument(source: string, options: { path?: string }): string;
+  /** A source as a page that runs on its own, with the runtime a JSX source needs written in. */
+  buildStandaloneDocument(source: string, options: { path?: string }): string;
+  /** The file a stub page says its source lives in, or null. */
+  findArtifactSourceReference(source: string): string | null;
+  /** Upstream's exporters. Both launch the browser through `puppeteer`, so `guardLaunch` applies. */
+  exportPng(source: string, destinationPath: string, options: ExporterOptions): Promise<unknown>;
+  exportPdf(source: string, destinationPath: string, options: ExporterOptions): Promise<unknown>;
   inspectLayout(page: Page): Promise<{ issues: LayoutIssue[]; notes: string[] }>;
   layoutFailureWarning(error: unknown): Finding;
   layoutWarnings(inspection: { issues: LayoutIssue[]; notes: string[] }): Finding[];
