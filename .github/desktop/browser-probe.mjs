@@ -33,7 +33,14 @@ const full = [
   "--use-mock-keychain",
   "--mute-audio",
 ];
+// A page that asks for things from the internet, as the runtime's pages do (fonts, a CDN script).
+const remote = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter"><script src="https://cdn.jsdelivr.net/npm/x@1/x.js"></script><img src="https://example.com/a.png"><h1>probe</h1>';
+const proxyWith = (target) => full.map((a) => (a.startsWith("--proxy-server=") ? `--proxy-server=${target}` : a));
 const variants = [
+  { name: "REMOTE page, closed proxy 127.0.0.1:1", pipe: true, args: full, html: remote },
+  { name: "REMOTE page, proxy 0.0.0.0:1", pipe: true, args: proxyWith("http://0.0.0.0:1"), html: remote },
+  { name: "REMOTE page, proxy [::1]:1", pipe: true, args: proxyWith("http://[::1]:1"), html: remote },
+  { name: "REMOTE page, no proxy rule", pipe: true, args: full.filter((a) => !a.startsWith("--proxy")), html: remote },
   { name: "pipe, full list", pipe: true, args: full },
   { name: "pipe, full list without proxy", pipe: true, args: full.filter((a) => !a.startsWith("--proxy")) },
   { name: "pipe, full list without resolver rule", pipe: true, args: full.filter((a) => !a.startsWith("--host-resolver")) },
@@ -48,7 +55,7 @@ const executablePath = [
 ];
 const runtime = process.versions.electron ? "Amble.exe as Node" : "Node";
 for (const browserPath of executablePath) {
-  for (const { name, pipe, args } of variants) {
+  for (const { name, pipe, args, html } of variants) {
     const from = Date.now();
     let outcome = "ok";
     let browser;
@@ -66,7 +73,7 @@ for (const browserPath of executablePath) {
       const launched = Date.now();
       const page = await browser.newPage();
       const opened = Date.now();
-      await page.setContent("<h1>probe</h1>", { waitUntil: "load", timeout: 40_000 });
+      await page.setContent(html ?? "<h1>probe</h1>", { waitUntil: "load", timeout: 40_000 });
       const loaded = Date.now();
       await page.screenshot({ type: "png" });
       outcome = `ok; launch ${(launched - from) / 1000}s, page ${(opened - launched) / 1000}s, content ${(loaded - opened) / 1000}s, screenshot ${(Date.now() - loaded) / 1000}s`;

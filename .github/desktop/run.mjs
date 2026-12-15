@@ -308,6 +308,9 @@ try {
     return null;
   };
   try {
+    // The element edit left the page in its selection mode; comments are a different one.
+    await page.keyboard.press("Escape");
+    await delay(500);
     await root.getByRole("button", { name: "Comment mode" }).first().click({ timeout: 15_000 });
     const target = await until("a heading to comment on", () =>
       inPreview(async (frame) => {
@@ -334,7 +337,12 @@ try {
   }
   save();
   try {
-    await root.getByRole("button", { name: "Open tweaks panel" }).first().click({ timeout: 15_000 });
+    await page.keyboard.press("Escape");
+    const opener = root
+      .locator('[role="tab"], button')
+      .filter({ hasText: /^Tweaks$/ })
+      .or(root.getByRole("button", { name: "Open tweaks panel" }));
+    await opener.first().click({ timeout: 15_000 });
     const field = root.locator('input[type="text"]').filter({ hasText: "" });
     const index = await until("the tweak control", async () => {
       const values = await field.evaluateAll((nodes) => nodes.map((node) => node.value));
