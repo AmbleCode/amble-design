@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { gzipSync } from "node:zlib";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
@@ -620,6 +621,18 @@ async function buildServer() {
   return built.metafile.inputs;
 }
 
+/** Presets are tens of megabytes of text and the package has a size limit, so it ships them gzipped. */
+function compressPresets() {
+  const presets = path.join(root, "presets");
+  const { items } = JSON.parse(readFileSync(path.join(presets, "index.json"), "utf8"));
+  for (const { kind, id } of items) {
+    const file = path.join(presets, kind, `${id}.json`);
+    writeFileSync(`${file}.gz`, gzipSync(readFileSync(file), { level: 9 }));
+  }
+  console.log(`presets compressed: ${items.length}`);
+}
+
+compressPresets();
 const serverInputs = await buildServer();
 await writeSharedBabel();
 writeFileSync(
