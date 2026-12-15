@@ -233,6 +233,47 @@ try {
     throw new Stop();
   }
 
+  const inPreview = async (run) => {
+    for (const frame of page.frames()) {
+      const value = await run(frame).catch(() => null);
+      if (value) return value;
+    }
+    return null;
+  };
+  // Comments first: with an element selected for editing, a click is not a comment.
+  try {
+    await root.getByRole("button", { name: "index.html", exact: true }).first().click();
+    await root.getByRole("button", { name: "Comment mode" }).first().click({ timeout: 15_000 });
+    // The preview reloads after the file tab opens: wait until the heading stays put.
+    let spot = { x: 0, y: 0 };
+    await until("the heading to settle for the comment", async () => {
+      const found = await inPreview(async (frame) => {
+        const box = await frame.getByRole("heading").first().boundingBox();
+        return box ? { x: box.x + 24, y: box.y + box.height / 2 } : null;
+      });
+      const settled = found && found.x === spot.x && found.y === spot.y;
+      if (found) spot = found;
+      await delay(1000);
+      return settled;
+    });
+    await page.mouse.click(spot.x, spot.y);
+    const note = root.getByPlaceholder("Describe the change, or leave a note for yourself…");
+    await note.waitFor({ timeout: 20_000 });
+    await note.fill("A note written in the desktop app");
+    await root.getByRole("button", { name: "Save comment" }).first().click();
+    await until("the saved comment", async () =>
+      JSON.stringify(await call("list_design_comments", { artifactId, status: "all" })).includes(
+        "A note written in the desktop app",
+      ),
+    );
+    await root.getByRole("button", { name: "Comment mode" }).first().click().catch(() => {});
+    results.comment = "ok";
+  } catch (error) {
+    results.comment = String(error).slice(0, 500);
+    await page.screenshot({ path: path.join(out, "comment-failure.png") });
+  }
+  save();
+
   // A failure here is recorded and the remaining checks still run.
   try {
     await root.getByRole("button", { name: "index.html", exact: true }).first().click();
@@ -300,51 +341,9 @@ try {
   }
   save();
 
-  // The same design, now saved by the element edit above: comments and tweaks.
-  const inPreview = async (run) => {
-    for (const frame of page.frames()) {
-      const value = await run(frame).catch(() => null);
-      if (value) return value;
-    }
-    return null;
-  };
   try {
-    // The element edit left the page in its selection mode; comments are a different one.
-    await page.keyboard.press("Escape");
-    await delay(500);
-    await root.getByRole("button", { name: "Comment mode" }).first().click({ timeout: 15_000 });
-    const target = await until("a heading to comment on", () =>
-      inPreview(async (frame) => {
-        const box = await frame.getByRole("heading").first().boundingBox();
-        return box ? { x: box.x + 24, y: box.y + box.height / 2 } : null;
-      }),
-    );
-    await page.mouse.click(target.x, target.y);
-    const note = root.getByPlaceholder("Describe the change, or leave a note for yourself…");
-    await note.waitFor({ timeout: 20_000 });
-    await note.fill("A note written in the desktop app");
-    await page.screenshot({ path: path.join(out, "comment.png") });
-    await root.getByRole("button", { name: "Save comment" }).first().click();
-    await until("the saved comment", async () =>
-      JSON.stringify(await call("list_design_comments", { artifactId, status: "all" })).includes(
-        "A note written in the desktop app",
-      ),
-    );
-    await root.getByRole("button", { name: "Comment mode" }).first().click().catch(() => {});
-    results.comment = "ok";
-  } catch (error) {
-    results.comment = String(error).slice(0, 500);
-    await page.screenshot({ path: path.join(out, "comment-failure.png") });
-  }
-  save();
-  try {
-    await page.keyboard.press("Escape");
-    const opener = root
-      .locator('[role="tab"], button')
-      .filter({ hasText: /^Tweaks$/ })
-      .or(root.getByRole("button", { name: "Open tweaks panel" }));
-    await opener.first().click({ timeout: 15_000 });
-    const field = root.locator('input[type="text"]').filter({ hasText: "" });
+    await root.getByRole("tab", { name: "Page" }).click({ timeout: 15_000 });
+    const field = root.locator('input[type="text"]');
     const index = await until("the tweak control", async () => {
       const values = await field.evaluateAll((nodes) => nodes.map((node) => node.value));
       const found = values.indexOf("first");
@@ -358,8 +357,7 @@ try {
     );
     results.tweakLive = "ok";
     await until("the saved tweak", async () =>
-      (await call("read_design_artifact", { artifactId })).html.includes('"label":"second"') ||
-      (await call("read_design_artifact", { artifactId })).html.includes('"label": "second"'),
+      (await call("read_design_artifact", { artifactId })).html.includes('"label":"second"'),
     );
     results.tweaks = "ok";
   } catch (error) {

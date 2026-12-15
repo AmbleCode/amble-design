@@ -352,6 +352,45 @@ test("Amble Design tour", async ({ page }) => {
     });
     await page.keyboard.press("Escape");
 
+    // Before the inspector opens: with an element selected for editing, a click is not a comment.
+    await screen("04b-comment", async () => {
+      await press("index.html");
+      await press("Comment mode");
+      const where = async () => {
+        for (const frame of page.frames()) {
+          const locator = frame.getByRole("heading", { name: "Quarterly review" });
+          if (!(await locator.isVisible().catch(() => false))) continue;
+          const box = await locator.boundingBox();
+          if (box) return { x: box.x + 24, y: box.y + box.height / 2 };
+        }
+        return null;
+      };
+      let point = { x: 0, y: 0 };
+      await expect
+        .poll(
+          async () => {
+            const found = await where();
+            const settled = found?.x === point.x && found?.y === point.y;
+            if (found) point = found;
+            return settled;
+          },
+          { timeout: 30_000, intervals: [1_000] },
+        )
+        .toBe(true);
+      await page.mouse.click(point.x, point.y);
+      const note = root.getByPlaceholder("Describe the change, or leave a note for yourself…");
+      await expect(note).toBeVisible({ timeout: 20_000 });
+      await note.fill("A note written on the screen");
+      await root.getByRole("button", { name: "Save comment" }).first().click();
+      await expect
+        .poll(
+          async () => JSON.stringify(await call("list_design_comments", { ...target, status: "all" })),
+          { timeout: 20_000 },
+        )
+        .toContain("A note written on the screen");
+      await press("Comment mode");
+    });
+
     await screen("05-element-edit", async () => {
       await press("index.html");
       await press("Expand inspector");
@@ -401,56 +440,53 @@ test("Amble Design tour", async ({ page }) => {
         .toContain("Edited in the inspector");
     });
 
-    await screen("06-comment", async () => {
-      await page.keyboard.press("Escape");
-      const names = () =>
-        root
-          .locator('button, [role="tab"]')
-          .evaluateAll((nodes) =>
-            nodes.map((node) => node.getAttribute("aria-label") || node.textContent?.trim() || ""),
-          );
-      results.controlsBefore = (await names()).filter(Boolean).slice(0, 80);
-      await press("Comment mode");
-      const where = await page
-        .frames()
-        .map((frame) => frame.getByRole("heading").first())
-        .reduce<Promise<{ x: number; y: number } | null>>(async (found, locator) => {
-          const earlier = await found;
-          if (earlier || !(await locator.isVisible().catch(() => false))) return earlier;
-          const box = await locator.boundingBox();
-          return box ? { x: box.x + 24, y: box.y + box.height / 2 } : null;
-        }, Promise.resolve(null));
-      if (!where) throw new Error("No heading to comment on");
-      await page.mouse.click(where.x, where.y);
-      const note = root.getByPlaceholder("Describe the change, or leave a note for yourself…");
-      await expect(note).toBeVisible({ timeout: 20_000 });
-      await note.fill("A note written on the screen");
-      await root.getByRole("button", { name: "Save comment" }).first().click();
+    await screen("07-tweaks", async () => {
+      const made = await call("list_design_artifacts", {});
+      await call("create_design_artifact", {
+        expectedRevision: made.revision,
+        title: "Tweak page",
+        kind: "page",
+        html: '<!doctype html><html><body><h1>Tweakable</h1><p id="tweak">Tweak: first</p><script>const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{"label":"first"}/*EDITMODE-END*/;addEventListener("message", (event) => { if (event.data && event.data.type === "codesign:tweaks:update") document.getElementById("tweak").textContent = "Tweak: " + event.data.tokens.label; });</script></body></html>',
+      });
+      const page2 = (await call("list_design_artifacts", {})).artifacts.find(
+        (item: { title: string }) => item.title === "Tweak page",
+      );
+      await openHub();
+      await root.getByText("Tweak page").first().click({ timeout: 20_000 });
+      await press("index.html");
+      const expand = root.getByRole("button", { name: "Expand inspector", exact: true });
+      if (await expand.isVisible().catch(() => false)) await expand.click();
+      await root.getByRole("tab", { name: "Page" }).click({ timeout: 20_000 });
+      results.controlsTweaks = (
+        await root
+          .locator("input")
+          .evaluateAll((nodes) => nodes.map((node) => (node as HTMLInputElement).value))
+      ).slice(0, 40);
+      const field = root.locator('input[type="text"]');
+      const values = () =>
+        field.evaluateAll((nodes) => nodes.map((node) => (node as HTMLInputElement).value));
+      await expect.poll(values, { timeout: 20_000 }).toContain("first");
+      const control = field.nth((await values()).indexOf("first"));
+      await control.fill("second");
+      await control.press("Enter");
       await expect
-        .poll(async () => JSON.stringify(await call("list_design_comments", { ...target, status: "all" })), {
+        .poll(
+          async () => {
+            for (const frame of page.frames()) {
+              if (await frame.getByText("Tweak: second").isVisible().catch(() => false)) return true;
+            }
+            return false;
+          },
+          { timeout: 20_000 },
+        )
+        .toBe(true);
+      await expect
+        .poll(async () => (await call("read_design_artifact", { artifactId: page2.id })).html, {
           timeout: 20_000,
         })
-        .toContain("A note written on the screen");
-      await press("Comment mode");
-    });
-    await screen("07-tweaks", async () => {
-      results.controlsAfter = (
-        await root
-          .locator('button, [role="tab"]')
-          .evaluateAll((nodes) =>
-            nodes.map((node) => node.getAttribute("aria-label") || node.textContent?.trim() || ""),
-          )
-      )
-        .filter(Boolean)
-        .slice(0, 80);
-      const html = (await call("read_design_artifact", target)).html as string;
-      results.tweakDeclared = html.includes("EDITMODE-BEGIN");
-      await root
-        .locator('[role="tab"], button')
-        .filter({ hasText: /^Tweaks$/ })
-        .or(root.getByRole("button", { name: "Open tweaks panel" }))
-        .first()
-        .click({ timeout: 15_000 });
+        .toContain('"label":"second"');
+      await openHub();
+      await root.getByText("Quarterly deck").first().click({ timeout: 20_000 });
     });
 
     await screen("10-question", async () => {
