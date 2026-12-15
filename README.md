@@ -434,6 +434,8 @@ NOTICE.md is unchanged. The validator's rules follow their public conventions on
   keeps notes about the project and your taste that you can read, edit and clear.
 - **Research.** Agents keep the sources they read and the evidence drawn from them, link evidence to
   slides and write `sources.md`. Searching the web uses the agent's own tools.
+- **Your own skills and snippets.** Files in `design-presets/<kind>/` of a project join the bundled
+  catalogue there, and replace a bundled entry with the same id.
 - **Element editing** changes the page's source directly, with undo and redo.
 - **Editable PowerPoint** and the rendered checks need Chrome or Edge on the computer that runs Amble.
 

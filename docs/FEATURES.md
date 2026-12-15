@@ -66,6 +66,8 @@ review the source first: add-ons run trusted code.
   `write_design_memory`.
 - **Research.** `record_research_source`, `record_research_evidence`, `link_research_slide`,
   `export_research_sources` and `read_research_records` keep the evidence behind a deck.
+- **Project presets.** `design-presets/<kind>/<id>.md`, or a folder of that id, adds to or replaces
+  the bundled catalogue for that project.
 - **Starting points.** Blank page, landing page, deck and dashboard starters
   ship with the package. They are ordinary HTML you can replace.
 

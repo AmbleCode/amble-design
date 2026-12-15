@@ -638,6 +638,7 @@
     "server/files/store.ts",
     "server/presets/display-names.ts",
     "server/presets/index.ts",
+    "server/presets/project.ts",
     "server/presets/store.ts",
     "server/preview/demo.ts",
     "server/preview/detect.ts",
