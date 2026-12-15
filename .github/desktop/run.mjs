@@ -479,7 +479,10 @@ try {
     const url = `http://127.0.0.1:${devServer.address().port}/`;
     await call("set_design_preview", { artifactId, mode: "connected-url", url });
     results.devServer = { url, saved: (await call("get_design_preview", { artifactId })).url === url };
+    // Back to the hub, then into the design whose preview was just changed.
     await page.getByRole("button", { name: "Design", exact: true }).first().click().catch(() => {});
+    await root.getByText("Desktop design").first().click({ timeout: 20_000 }).catch(() => {});
+    await delay(1500);
     await root.getByRole("button", { name: "Files", exact: true }).first().click({ timeout: 20_000 }).catch(() => {});
     await until("the dev server's page in the studio", async () => {
       for (const frame of page.frames()) {
