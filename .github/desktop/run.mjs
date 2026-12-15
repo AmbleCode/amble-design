@@ -169,23 +169,48 @@ try {
   await root.getByRole("button", { name: "index.html", exact: true }).first().click();
   await root.getByRole("button", { name: "Expand inspector", exact: true }).click();
   await root.getByRole("tab", { name: "Element" }).click();
-  const point = await until("the heading in the preview", async () => {
+  const heading = async () => {
     for (const frame of page.frames()) {
-      const heading = frame.getByRole("heading", { name: "Desktop check" });
-      if (!(await heading.isVisible().catch(() => false))) continue;
-      const box = await heading.boundingBox();
+      const found = frame.getByRole("heading", { name: "Desktop check" });
+      if (!(await found.isVisible().catch(() => false))) continue;
+      const box = await found.boundingBox();
       if (box) return { x: box.x + 24, y: box.y + box.height / 2 };
     }
     return null;
+  };
+  // The preview reloads after the file tab opens: wait until the heading stays put.
+  let point = { x: 0, y: 0 };
+  await until("the heading to settle in the preview", async () => {
+    const found = await heading();
+    const settled = found && found.x === point.x && found.y === point.y;
+    if (found) point = found;
+    await delay(1000);
+    return settled;
   });
-  await delay(1500);
-  await page.mouse.click(point.x, point.y);
+  results.click = {
+    point,
+    onTop: await page.evaluate(
+      ({ x, y }) => document.elementFromPoint(x, y)?.outerHTML.slice(0, 300) ?? null,
+      point,
+    ),
+  };
   const fields = root.locator('textarea, input:not([type]), input[type="text"]');
   const values = () => fields.evaluateAll((nodes) => nodes.map((node) => node.value));
-  const index = await until("the element's text in the inspector", async () => {
-    const found = (await values()).indexOf("Desktop check");
-    return found < 0 ? null : { found };
-  });
+  // A person clicks again when nothing is selected. The number of clicks is reported.
+  let index;
+  for (let clicks = 1; clicks <= 5 && !index; clicks += 1) {
+    await page.mouse.click(point.x, point.y);
+    results.click.clicks = clicks;
+    index = await until(
+      "the element's text in the inspector",
+      async () => {
+        const found = (await values()).indexOf("Desktop check");
+        return found < 0 ? null : { found };
+      },
+      5_000,
+    ).catch(() => undefined);
+  }
+  if (!index) throw new Error("Clicking the heading did not show its text in the inspector");
   await fields.nth(index.found).fill("Edited in the desktop app");
   await fields.nth(index.found).press("Control+Enter");
   await until("the saved edit", async () =>

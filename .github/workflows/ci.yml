@@ -208,7 +208,10 @@ jobs:
               ;;
             macOS)
               ditto -x -k "$asset" "$RUNNER_TEMP/app"
-              executable="$RUNNER_TEMP/app/Amble.app/Contents/MacOS/Lyre Foundation"
+              bundle="$(find "$RUNNER_TEMP/app" -maxdepth 1 -name '*.app' | head -1)"
+              name="$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$bundle/Contents/Info.plist")"
+              executable="$bundle/Contents/MacOS/$name"
+              ls "$bundle/Contents/MacOS"
               ;;
           esac
           test -f "$executable"
@@ -217,7 +220,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir installed
-          unzip -q package/amble-design-*.zip -d installed
+          # Git Bash on the Windows runner has no unzip.
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            7z x -y -oinstalled package/amble-design-*.zip > /dev/null
+          else
+            unzip -q package/amble-design-*.zip -d installed
+          fi
           cp addon/.github/desktop/run.mjs amble/app/packages/desktop/e2e/zz-design-desktop.mjs
           run=()
           if [[ "$RUNNER_OS" == Linux ]]; then run=(xvfb-run -a -s "-screen 0 1440x900x24"); fi
