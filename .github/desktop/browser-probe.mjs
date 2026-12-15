@@ -10,14 +10,28 @@ import os from "node:os";
 import path from "node:path";
 
 const [core, out] = process.argv.slice(2);
-const { puppeteer } = createRequire(import.meta.url)(path.resolve(core));
+const { puppeteer } = createRequire(import.meta.url)(path.resolve(core)).checks;
+// The flags the add-on launches with (server/checks/browser.ts).
+const isolation = [
+  "--proxy-server=http://127.0.0.1:1",
+  "--proxy-bypass-list=<-loopback>",
+  "--host-resolver-rules=MAP * ~NOTFOUND",
+  "--disable-gpu",
+  "--no-first-run",
+  "--no-default-browser-check",
+];
+const variants = [
+  { name: "pipe, isolated", pipe: true, args: isolation },
+  { name: "pipe, plain", pipe: true, args: [] },
+  { name: "port, isolated", pipe: false, args: isolation },
+];
 const executablePath = [
   "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
   "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
 ];
 const runtime = process.versions.electron ? "Amble.exe as Node" : "Node";
 for (const browserPath of executablePath) {
-  for (const pipe of [true, false]) {
+  for (const { name, pipe, args } of variants) {
     const from = Date.now();
     let outcome = "ok";
     let browser;
@@ -27,6 +41,7 @@ for (const browserPath of executablePath) {
           executablePath: browserPath,
           headless: true,
           pipe,
+          args,
           userDataDir: mkdtempSync(path.join(os.tmpdir(), "probe-")),
         }),
         new Promise((_, reject) => setTimeout(() => reject(new Error("no answer in 20s")), 20_000)),
@@ -38,7 +53,7 @@ for (const browserPath of executablePath) {
       outcome = String(error).slice(0, 200);
       browser?.process()?.kill();
     }
-    const line = `${runtime} ${path.basename(browserPath)} ${pipe ? "pipe" : "port"}: ${outcome} (${(Date.now() - from) / 1000}s)`;
+    const line = `${runtime} ${path.basename(browserPath)} ${name}: ${outcome} (${(Date.now() - from) / 1000}s)`;
     console.log(line);
     appendFileSync(out, `${line}\n`);
   }
