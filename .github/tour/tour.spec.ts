@@ -401,6 +401,58 @@ test("Amble Design tour", async ({ page }) => {
         .toContain("Edited in the inspector");
     });
 
+    await screen("06-comment", async () => {
+      await page.keyboard.press("Escape");
+      const names = () =>
+        root
+          .locator('button, [role="tab"]')
+          .evaluateAll((nodes) =>
+            nodes.map((node) => node.getAttribute("aria-label") || node.textContent?.trim() || ""),
+          );
+      results.controlsBefore = (await names()).filter(Boolean).slice(0, 80);
+      await press("Comment mode");
+      const where = await page
+        .frames()
+        .map((frame) => frame.getByRole("heading").first())
+        .reduce<Promise<{ x: number; y: number } | null>>(async (found, locator) => {
+          const earlier = await found;
+          if (earlier || !(await locator.isVisible().catch(() => false))) return earlier;
+          const box = await locator.boundingBox();
+          return box ? { x: box.x + 24, y: box.y + box.height / 2 } : null;
+        }, Promise.resolve(null));
+      if (!where) throw new Error("No heading to comment on");
+      await page.mouse.click(where.x, where.y);
+      const note = root.getByPlaceholder("Describe the change, or leave a note for yourself…");
+      await expect(note).toBeVisible({ timeout: 20_000 });
+      await note.fill("A note written on the screen");
+      await root.getByRole("button", { name: "Save comment" }).first().click();
+      await expect
+        .poll(async () => JSON.stringify(await call("list_design_comments", { ...target, status: "all" })), {
+          timeout: 20_000,
+        })
+        .toContain("A note written on the screen");
+      await press("Comment mode");
+    });
+    await screen("07-tweaks", async () => {
+      results.controlsAfter = (
+        await root
+          .locator('button, [role="tab"]')
+          .evaluateAll((nodes) =>
+            nodes.map((node) => node.getAttribute("aria-label") || node.textContent?.trim() || ""),
+          )
+      )
+        .filter(Boolean)
+        .slice(0, 80);
+      const html = (await call("read_design_artifact", target)).html as string;
+      results.tweakDeclared = html.includes("EDITMODE-BEGIN");
+      await root
+        .locator('[role="tab"], button')
+        .filter({ hasText: /^Tweaks$/ })
+        .or(root.getByRole("button", { name: "Open tweaks panel" }))
+        .first()
+        .click({ timeout: 15_000 });
+    });
+
     await screen("10-question", async () => {
       const asked = await call("ask_design_question", {
         ...target,

@@ -38,6 +38,8 @@ export function isolatedOptions(options: LaunchOptions, signal?: AbortSignal): L
     ...options,
     headless: true,
     pipe: true,
+    // The browser's own messages, for diagnosing a launch that never finishes. Off unless asked.
+    ...(process.env.LYRE_DESIGN_DUMPIO ? { dumpio: true } : {}),
     downloadBehavior: { policy: "deny" },
     args: [...new Set([...own, ...ISOLATION_ARGS])],
     ...(options.signal || !signal ? {} : { signal }),
@@ -100,7 +102,16 @@ export function guardLaunch(puppeteer: Puppeteer): { signal?: AbortSignal } {
     puppeteer.launch = async (options) => {
       resetMarks();
       mark("launch");
-      const browser = await launch(isolatedOptions(options, current.signal));
+      const waiting = setTimeout(
+        () =>
+          mark(
+            `still launching (${process.platform}, ${process.versions.electron ? "electron " + process.versions.electron : "node " + process.version}, ${process.execPath.split(/[\\/]/u).pop()}, ${options.executablePath?.split(/[\\/]/u).pop()})`,
+          ),
+        5_000,
+      );
+      const browser = await launch(isolatedOptions(options, current.signal)).finally(() =>
+        clearTimeout(waiting),
+      );
       mark("launched");
       return traced(browser);
     };

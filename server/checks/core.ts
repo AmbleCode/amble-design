@@ -7,6 +7,7 @@ export interface LaunchOptions {
   executablePath?: string;
   headless?: boolean;
   pipe?: boolean;
+  dumpio?: boolean;
   userDataDir?: string;
   args?: string[];
   signal?: AbortSignal;
