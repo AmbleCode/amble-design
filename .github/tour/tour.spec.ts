@@ -454,8 +454,7 @@ test("Amble Design tour", async ({ page }) => {
       await openHub();
       await root.getByText("Tweak page").first().click({ timeout: 20_000 });
       await press("index.html");
-      const expand = root.getByRole("button", { name: "Expand inspector", exact: true });
-      if (await expand.isVisible().catch(() => false)) await expand.click();
+      await press("Expand inspector");
       await root.getByRole("tab", { name: "Page" }).click({ timeout: 20_000 });
       results.controlsTweaks = (
         await root
