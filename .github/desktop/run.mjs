@@ -78,11 +78,19 @@ const ALLOWED = [
 const env = Object.fromEntries(
   ALLOWED.filter((name) => process.env[name] !== undefined).map((name) => [name, process.env[name]]),
 );
+// On Windows, Chrome (which the add-on launches) does not start if these name folders that do not
+// exist as a profile: it hangs. Measured by probe-env.mjs. The runner is a throwaway machine, so the
+// app gets its real profile variables; its own data, daemon and port stay isolated below.
+if (process.platform === "win32") {
+  for (const name of ["USERPROFILE", "APPDATA", "LOCALAPPDATA", "HOMEDRIVE", "HOMEPATH"]) {
+    if (process.env[name] !== undefined) env[name] = process.env[name];
+  }
+}
 Object.assign(env, {
   HOME: userHome,
-  USERPROFILE: userHome,
-  APPDATA: folder("appdata"),
-  LOCALAPPDATA: process.platform === "win32" ? process.env.LOCALAPPDATA : folder("localappdata"),
+  ...(process.platform === "win32"
+    ? {}
+    : { USERPROFILE: userHome, APPDATA: folder("appdata"), LOCALAPPDATA: folder("localappdata") }),
   AMBLE_HOME: home,
   LYRE_DESIGN_DUMPIO: "1",
   PASEO_HOME: home,
