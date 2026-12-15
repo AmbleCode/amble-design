@@ -47,6 +47,48 @@ export function isolatedOptions(options: LaunchOptions, signal?: AbortSignal): L
 const guarded = new WeakMap<Puppeteer, { signal?: AbortSignal }>();
 
 /**
+ * What the browser was doing, with times, so a run that hits its deadline can say where it was.
+ * A few short lines per job; they never hold page content.
+ */
+let marks: { at: number; label: string }[] = [];
+let markedFrom = Date.now();
+function mark(label: string): void {
+  if (marks.length < 40) marks.push({ at: Date.now() - markedFrom, label });
+}
+function resetMarks(): void {
+  marks = [];
+  markedFrom = Date.now();
+}
+function describeMarks(): string {
+  return marks.map((item) => `${(item.at / 1000).toFixed(1)}s ${item.label}`).join(", ");
+}
+
+/** Marks the start and end of the page calls a job makes. */
+function traced(browser: Browser): Browser {
+  if (typeof browser.newPage !== "function") return browser;
+  const open = browser.newPage.bind(browser);
+  browser.newPage = async () => {
+    mark("newPage");
+    const page = await open();
+    mark("newPage done");
+    for (const name of ["setContent", "goto", "screenshot", "evaluate", "setViewport"] as const) {
+      const original = (page as unknown as Record<string, unknown>)[name];
+      if (typeof original !== "function") continue;
+      (page as unknown as Record<string, unknown>)[name] = async (...args: unknown[]) => {
+        mark(name);
+        try {
+          return await (original as (...rest: unknown[]) => Promise<unknown>).apply(page, args);
+        } finally {
+          mark(`${name} done`);
+        }
+      };
+    }
+    return page;
+  };
+  return browser;
+}
+
+/**
  * Makes every launch through this puppeteer instance isolated, including launches made inside
  * upstream's own code, which takes no launch options. Returns the slot that carries a deadline.
  */
@@ -55,7 +97,13 @@ export function guardLaunch(puppeteer: Puppeteer): { signal?: AbortSignal } {
   if (!slot) {
     const current: { signal?: AbortSignal } = {};
     const launch = puppeteer.launch.bind(puppeteer);
-    puppeteer.launch = (options) => launch(isolatedOptions(options, current.signal));
+    puppeteer.launch = async (options) => {
+      resetMarks();
+      mark("launch");
+      const browser = await launch(isolatedOptions(options, current.signal));
+      mark("launched");
+      return traced(browser);
+    };
     guarded.set(puppeteer, current);
     slot = current;
   }
@@ -88,7 +136,7 @@ export async function withDeadline<T>(
           onTimeout();
           reject(
             new Error(
-              `LYRE_DESIGN_CHECK_TIMEOUT: The browser did not finish within ${Math.round(timeoutMs / 1000)} seconds.`,
+              `LYRE_DESIGN_CHECK_TIMEOUT: The browser did not finish within ${Math.round(timeoutMs / 1000)} seconds. Steps: ${describeMarks() || "none reached"}.`,
             ),
           );
         }, timeoutMs);
