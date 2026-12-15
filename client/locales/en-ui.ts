@@ -1,21 +1,5 @@
-/** Studio UI strings (hub tabs, toasts). Keys are prefixed `hub.` and `toast.`. */
+/** Studio UI strings (toasts). Keys are prefixed `toast.`. */
 export const EN_UI: Readonly<Record<string, string>> = {
-  "hub.tabs": "Design hub",
-  "hub.tab.recent": "Recent",
-  "hub.tab.all": "Your designs",
-  "hub.tab.examples": "Examples",
-  "hub.tab.resources": "Design systems",
-  "hub.recent.empty": "Designs you edit appear here.",
-  "hub.examples.title": "Start from an example",
-  "hub.examples.empty": "No catalogue templates are available on this computer.",
-  "hub.examples.use": "Use template",
-  "hub.resources.title": "Design systems",
-  "hub.resources.empty": "No design systems are available on this computer.",
-  "hub.resources.view": "View kit",
-  "hub.resources.search": "Search design systems",
-  "hub.resources.noMatch": "No design systems match.",
-  "gallery.tile": "Start a new design",
-  "gallery.tile.hint": "Blank canvas or a template",
   "comments.closeComposer": "Close comment box",
   "source.unsaved": "Unsaved changes",
   "source.saved": "Saved",

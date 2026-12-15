@@ -1,7 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
-import { usePaseo, type PluginScreenProps } from "@amble/plugin/client";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { usePaseo, useWorkspaces, type PluginScreenProps } from "@amble/plugin/client";
 import { useEffect, useMemo, useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { Icon } from "@amble/plugin/client/react-native";
 import { Button, Chip, Eyebrow, Field, ListRow } from "./ui/controls";
 import { useStudioStyles } from "./ui/styles";
@@ -14,7 +14,7 @@ import {
   selectableWorkspaces,
 } from "../shared/workspace-picker";
 import { t } from "./i18n";
-import { DesignStudio } from "./studio/studio";
+import { DesignApp } from "./codesign/design-app";
 
 /** Survives leaving and reopening the screen; it is not a saved preference. */
 let rememberedWorkspaceId: string | null = null;
@@ -22,7 +22,7 @@ let rememberedWorkspaceId: string | null = null;
 /**
  * Full navigation destination. The workspace panel stays available for editing
  * inside a workspace; this screen opens Design from the sidebar, picks the
- * target workspace and hosts the same studio.
+ * target workspace and hosts the same interface.
  */
 /** Below this screen width, or on a low screen, the workspace rail becomes a chip row. */
 const RAIL_MIN_SCREEN_WIDTH = 840;
@@ -65,13 +65,86 @@ function WorkspaceSearch({ value, onChange }: { value: string; onChange(value: s
   );
 }
 
+/** The workspace choice as chips over the studio, folded behind its name on a phone browser. */
+function NarrowPicker({
+  matches,
+  chosen,
+  filter,
+  onFilter,
+  onChoose,
+  low,
+  collapsible,
+}: {
+  matches: ReturnType<typeof selectableWorkspaces>;
+  chosen: ReturnType<typeof pickInitialWorkspace>;
+  filter: string;
+  onFilter(value: string): void;
+  onChoose(id: string): void;
+  low: boolean;
+  collapsible: boolean;
+}) {
+  const { styles, theme } = useUi();
+  const [open, setOpen] = useState(false);
+  const shown = !collapsible || open;
+  return (
+    <View style={[styles.chrome, { padding: low ? SPACE.xs : SPACE.md, gap: SPACE.sm }]}>
+      {collapsible ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          accessibilityLabel={t("screen.workspaces")}
+          onPress={() => setOpen(!open)}
+          style={styles.row}
+        >
+          <Text style={[styles.notice, { flexShrink: 1 }]} numberOfLines={1}>
+            {chosen?.name ?? t("screen.workspaces")}
+          </Text>
+          <Icon name="ChevronDown" size={16} color={theme.colors.foregroundMuted} />
+        </Pressable>
+      ) : null}
+      {shown ? (
+        <View style={{ flexDirection: low ? "row" : "column", gap: SPACE.sm }}>
+          <View style={low ? { width: 180 } : null}>
+            <WorkspaceSearch value={filter} onChange={onFilter} />
+          </View>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={{ flexGrow: low ? 1 : 0, flexShrink: 1 }}
+            contentContainerStyle={{ gap: SPACE.sm, alignItems: "center" }}
+          >
+            {matches.map((entry) => (
+              <Chip
+                key={entry.id}
+                label={entry.name ?? t("panel.workspaceFallback")}
+                active={chosen?.id === entry.id}
+                onPress={() => {
+                  onChoose(entry.id);
+                  setOpen(false);
+                }}
+              />
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
+      {shown && matches.length === 0 ? (
+        <Text style={styles.notice}>{t("screen.noMatch", { query: filter.trim() })}</Text>
+      ) : null}
+    </View>
+  );
+}
+
 function WorkspaceScreen(props: PluginScreenProps) {
   const { styles } = useUi();
   const paseo = usePaseo();
+  // The app's live list changes the key, so a workspace added or removed while the
+  // screen is open is read again instead of waiting for a reload.
+  const live = useWorkspaces({ hosts: [props.host.id] });
   const workspaces = useQuery({
-    queryKey: ["amble-design-screen", props.host.id],
+    queryKey: ["amble-design-screen", props.host.id, live.map((ref) => ref.id).join()],
     queryFn: () => paseo.workspaces.list({}),
     staleTime: 30_000,
+    placeholderData: keepPreviousData,
   });
 
   const entries = useMemo(() => workspaces.data?.entries ?? [], [workspaces.data]);
@@ -129,7 +202,7 @@ function WorkspaceScreen(props: PluginScreenProps) {
   }
 
   const studio = chosen ? (
-    <DesignStudio
+    <DesignApp
       key={`${props.host.id}:${chosen.projectId}:${chosen.id}`}
       theme={props.theme}
       layout={props.layout}
@@ -149,23 +222,6 @@ function WorkspaceScreen(props: PluginScreenProps) {
     props.layout.compact ||
     (size !== null && (size.width < RAIL_MIN_SCREEN_WIDTH || size.height < SHORT_STUDIO_HEIGHT));
   const low = size !== null && size.height < SHORT_STUDIO_HEIGHT;
-  const chips = (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      style={{ flexGrow: low ? 1 : 0, flexShrink: 1 }}
-      contentContainerStyle={{ gap: SPACE.sm, alignItems: "center" }}
-    >
-      {matches.map((entry) => (
-        <Chip
-          key={entry.id}
-          label={entry.name ?? t("panel.workspaceFallback")}
-          active={chosen?.id === entry.id}
-          onPress={() => setChosenId(entry.id)}
-        />
-      ))}
-    </ScrollView>
-  );
 
   return (
     <View
@@ -175,17 +231,15 @@ function WorkspaceScreen(props: PluginScreenProps) {
       style={[styles.screen, { flexDirection: narrow ? "column" : "row" }]}
     >
       {narrow ? (
-        <View style={[styles.chrome, { padding: low ? SPACE.xs : SPACE.md, gap: SPACE.sm }]}>
-          <View style={{ flexDirection: low ? "row" : "column", gap: SPACE.sm }}>
-            <View style={low ? { width: 180 } : null}>
-              <WorkspaceSearch value={filter} onChange={setFilter} />
-            </View>
-            {chips}
-          </View>
-          {matches.length === 0 ? (
-            <Text style={styles.notice}>{t("screen.noMatch", { query: filter.trim() })}</Text>
-          ) : null}
-        </View>
+        <NarrowPicker
+          matches={matches}
+          chosen={chosen}
+          filter={filter}
+          onFilter={setFilter}
+          onChoose={setChosenId}
+          low={low}
+          collapsible={props.layout.compact && props.layout.platform === "web"}
+        />
       ) : (
         <View
           style={[

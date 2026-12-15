@@ -51,7 +51,9 @@ const MAX_FINDINGS = 200;
 
 type Scalar = string | number | boolean | null;
 type YamlValue = Scalar | YamlValue[] | { [key: string]: YamlValue };
-type YamlMap = { [key: string]: YamlValue };
+interface YamlMap {
+  [key: string]: YamlValue;
+}
 
 interface YamlResult {
   value: YamlMap;
@@ -327,6 +329,87 @@ function validateFrontmatter(
       }
     }
   }
+  const addFontWeightFinding = (name: string, weight: unknown) => {
+    if (typeof weight === "string" && /^[1-9]\d{2}$/u.test(weight)) {
+      add(
+        "warning",
+        "frontmatter.font-weight-string",
+        `typography.${name}.fontWeight`,
+        'fontWeight "700" is read as 700; write it as a number.',
+      );
+    } else
+      add(
+        "error",
+        "frontmatter.font-weight",
+        `typography.${name}.fontWeight`,
+        "fontWeight must be a number such as 600.",
+      );
+  };
+  const checkTypographyToken = (name: string, token: Record<string, unknown>) => {
+    for (const key of Object.keys(token))
+      if (!TYPOGRAPHY_KEYS.has(key))
+        add(
+          "error",
+          "frontmatter.typography-property",
+          `typography.${name}.${key}`,
+          `Unknown typography property "${key}".`,
+        );
+    if (typeof token.fontFamily !== "string" || token.fontFamily.trim() === "") {
+      add(
+        "error",
+        "frontmatter.font-family-missing",
+        `typography.${name}.fontFamily`,
+        "fontFamily is required.",
+      );
+    }
+    for (const key of ["fontSize", "letterSpacing"] as const)
+      if (
+        token[key] !== undefined &&
+        token[key] !== 0 &&
+        token[key] !== "0" &&
+        (typeof token[key] !== "string" || !DIMENSION.test(token[key] as string))
+      )
+        add(
+          "error",
+          "frontmatter.dimension",
+          `typography.${name}.${key}`,
+          `${key} must be 0 or a dimension such as "16px" or "0.02em".`,
+        );
+    if (
+      token.fontWeight !== undefined &&
+      (typeof token.fontWeight !== "number" || !Number.isFinite(token.fontWeight))
+    )
+      addFontWeightFinding(name, token.fontWeight);
+    if (
+      token.lineHeight !== undefined &&
+      typeof token.lineHeight !== "number" &&
+      (typeof token.lineHeight !== "string" || !DIMENSION.test(token.lineHeight))
+    ) {
+      add(
+        "error",
+        "frontmatter.dimension",
+        `typography.${name}.lineHeight`,
+        "lineHeight must be a number or a dimension.",
+      );
+    }
+  };
+  const checkComponent = (name: string, component: Record<string, unknown>) => {
+    for (const [property, value] of Object.entries(component))
+      if (typeof value !== "string")
+        add(
+          "error",
+          "frontmatter.component-value",
+          `components.${name}.${property}`,
+          "Component property values must be strings.",
+        );
+      else if (!COMPONENT_KEYS.has(property))
+        add(
+          "warning",
+          "frontmatter.component-extension",
+          `components.${name}.${property}`,
+          `Component property "${property}" is not portable; portable properties are ${[...COMPONENT_KEYS].join(", ")}.`,
+        );
+  };
   if ("typography" in map) {
     if (!isMap(map.typography))
       add(
@@ -346,70 +429,7 @@ function validateFrontmatter(
           );
           continue;
         }
-        for (const key of Object.keys(token)) {
-          if (!TYPOGRAPHY_KEYS.has(key))
-            add(
-              "error",
-              "frontmatter.typography-property",
-              `typography.${name}.${key}`,
-              `Unknown typography property "${key}".`,
-            );
-        }
-        if (typeof token.fontFamily !== "string" || token.fontFamily.trim() === "") {
-          add(
-            "error",
-            "frontmatter.font-family-missing",
-            `typography.${name}.fontFamily`,
-            "fontFamily is required.",
-          );
-        }
-        for (const key of ["fontSize", "letterSpacing"] as const) {
-          const value = token[key];
-          if (
-            value !== undefined &&
-            value !== 0 &&
-            value !== "0" &&
-            (typeof value !== "string" || !DIMENSION.test(value))
-          ) {
-            add(
-              "error",
-              "frontmatter.dimension",
-              `typography.${name}.${key}`,
-              `${key} must be 0 or a dimension such as "16px" or "0.02em".`,
-            );
-          }
-        }
-        if (
-          token.fontWeight !== undefined &&
-          (typeof token.fontWeight !== "number" || !Number.isFinite(token.fontWeight))
-        ) {
-          if (typeof token.fontWeight === "string" && /^[1-9]\d{2}$/u.test(token.fontWeight)) {
-            add(
-              "warning",
-              "frontmatter.font-weight-string",
-              `typography.${name}.fontWeight`,
-              'fontWeight "700" is read as 700; write it as a number.',
-            );
-          } else
-            add(
-              "error",
-              "frontmatter.font-weight",
-              `typography.${name}.fontWeight`,
-              "fontWeight must be a number such as 600.",
-            );
-        }
-        if (
-          token.lineHeight !== undefined &&
-          typeof token.lineHeight !== "number" &&
-          (typeof token.lineHeight !== "string" || !DIMENSION.test(token.lineHeight))
-        ) {
-          add(
-            "error",
-            "frontmatter.dimension",
-            `typography.${name}.lineHeight`,
-            "lineHeight must be a number or a dimension.",
-          );
-        }
+        checkTypographyToken(name, token);
       }
     }
   }
@@ -461,22 +481,7 @@ function validateFrontmatter(
           );
           continue;
         }
-        for (const [property, value] of Object.entries(component)) {
-          if (typeof value !== "string")
-            add(
-              "error",
-              "frontmatter.component-value",
-              `components.${name}.${property}`,
-              "Component property values must be strings.",
-            );
-          else if (!COMPONENT_KEYS.has(property))
-            add(
-              "warning",
-              "frontmatter.component-extension",
-              `components.${name}.${property}`,
-              `Component property "${property}" is not portable; portable properties are ${[...COMPONENT_KEYS].join(", ")}.`,
-            );
-        }
+        checkComponent(name, component);
       }
     }
   }

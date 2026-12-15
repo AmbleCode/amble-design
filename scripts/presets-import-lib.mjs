@@ -20,10 +20,42 @@ export const OPEN_DESIGN = {
 export const OPEN_CODESIGN = {
   name: "Open CoDesign",
   repository: "https://github.com/OpenCoworkAI/open-codesign",
-  commit: "5daa34e6c07103f45a40201a4ffefb5c3855562b",
+  commit: "8895609c92847365aae88983b121415430072366",
   license: "MIT",
 };
 export const IMPORTED_AT = "2026-11-02";
+/** Everything Open CoDesign ships as agent resources, relative to its checkout. */
+export const CODESIGN_TEMPLATES = "apps/desktop/resources/templates";
+const CODESIGN_COPYRIGHT = "Copyright (c) 2026 OpenCoworkAI Contributors";
+const UNCHANGED =
+  "None. File contents are the upstream text with CRLF normalised to LF, stored as JSON strings; binary files and oversize files are omitted.";
+
+/**
+ * Upstream's product name never reaches the screen (its licence credit stays in the notices), and
+ * sample copy must not claim things about this add-on. Applied in order to Open CoDesign text.
+ */
+const CODESIGN_RENAMES = [
+  ["github.com/OpenCoworkAI/open-codesign", "example.com/your-product"],
+  ["@open-codesign · MIT Open Source", "@yourbrand · New release"],
+  ["OPEN CODESIGN", "AMBLE DESIGN"],
+  ["the Open CoDesign runtime", "the original app's runtime"],
+  ["Open CoDesign's default `App.jsx` runtime", "The original app's default `App.jsx` runtime"],
+  ["In Open CoDesign, default", "In an `App.jsx` workspace, default"],
+  ["Open CoDesign", "Amble Design"],
+  ["codesign.local", "amble.local"],
+  ["BYOK: any provider", "Works with your tools"],
+  ["<span>· MIT license</span>", "<span>· Free to try</span>"],
+];
+
+export function renameUpstream(text) {
+  return CODESIGN_RENAMES.reduce((out, [from, to]) => out.split(from).join(to), text);
+}
+
+/** Method skills written for upstream's own agent tools get this note after their frontmatter. */
+const UPSTREAM_TOOLS =
+  /\b(?:preview|done|skill|scaffold|gen_image|inspect_workspace)\(|App\.jsx/u;
+export const UPSTREAM_TOOLS_NOTE =
+  '> Amble Design note: this method was written for an agent with another set of tools. Here, `skill(name)` is get_design_preset with kind "skill" (a `brand:<slug>` reference is kind "system", id `brand-<slug>`), `scaffold()` is get_design_preset with kind "scaffold", and there is no `done()` or `gen_image()`. Store the result with create_design_artifact or update_design_artifact.';
 /** A template directory is kept when its text files total at most this many bytes. */
 export const TEMPLATE_TEXT_CAP_BYTES = 150 * 1024;
 /** Longest file the RPC schema (shared/actions/presets.ts) can return. */
@@ -65,6 +97,7 @@ const SCAFFOLD_CATEGORIES = {
   report: "Reports",
   "design-system": "Design systems",
   landing: "Landing",
+  video: "Video",
 };
 
 export function mediaType(file) {
@@ -236,7 +269,7 @@ async function importSystems(source) {
     const read = await readPreset(dir, paths);
     const origin = manifest.source?.origin ?? "";
     const thirdParty =
-      /\(([^)]*\bMIT\b[^)]*)\)/u.test(origin) || /^https:\/\/github\.com\//u.test(origin);
+      /\(([^)]*\bMIT\b[^)]*)\)/u.test(origin) || origin.startsWith("https://github.com/");
     const design = read.files.find((file) => file.path === "DESIGN.md")?.content ?? "";
     const preset = {
       id,
@@ -418,25 +451,52 @@ async function importTemplates(source) {
   return { presets, provenance, skipped };
 }
 
+/** Read one Open CoDesign text file, with its product name replaced. */
+async function readCodesignText(file) {
+  const upstream = normaliseText(await readFile(file, "utf8"));
+  const content = renameUpstream(upstream);
+  return { content, renamed: content !== upstream };
+}
+
+function modificationOf(renamed, note = false) {
+  if (!renamed && !note) return UNCHANGED;
+  const changes = [
+    renamed ? "the upstream product name and sample copy about it were replaced" : null,
+    note ? "an Amble Design note was added after the frontmatter" : null,
+  ].filter(Boolean);
+  return `CRLF normalised to LF; ${changes.join("; ")}. Nothing else is changed.`;
+}
+
+/** The directory's entries that end with `suffix`, or none when this checkout lacks it. */
+async function listFiles(directory, suffix) {
+  try {
+    return (await readdir(directory)).filter((name) => name.endsWith(suffix)).sort();
+  } catch (error) {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  }
+}
+
 async function importScaffolds(codesign) {
-  const root = path.join(codesign, "apps", "desktop", "resources", "templates", "scaffolds");
+  const root = path.join(codesign, ...CODESIGN_TEMPLATES.split("/"), "scaffolds");
   const manifest = JSON.parse(await readFile(path.join(root, "manifest.json"), "utf8"));
   const presets = [];
   const provenance = [];
   for (const id of Object.keys(manifest.scaffolds).sort()) {
     const item = manifest.scaffolds[id];
     const file = path.posix.normalize(item.path);
-    const absolute = path.join(root, ...file.split("/"));
-    const content = normaliseText(await readFile(absolute, "utf8"));
+    const { content, renamed } = await readCodesignText(path.join(root, ...file.split("/")));
     if (content.length > MAX_FILE_CHARS) continue;
     const base = path.posix.basename(file);
-    const sourcePath = path.posix.join("apps/desktop/resources/templates/scaffolds", file);
+    const sourcePath = path.posix.join(CODESIGN_TEMPLATES, "scaffolds", file);
+    const video = item.category === "video";
+    const summary = String(item.description ?? "");
     presets.push({
       preset: {
         id,
         kind: "scaffold",
         name: titleCase(id),
-        summary: String(item.description ?? "").slice(0, 400),
+        summary: summary.slice(0, 400),
         license: "MIT",
         category: SCAFFOLD_CATEGORIES[item.category] ?? titleCase(item.category ?? "Scaffold"),
         fileCount: 1,
@@ -445,11 +505,198 @@ async function importScaffolds(codesign) {
         files: [{ path: base, mediaType: mediaType(base), content }],
       },
       sourcePath,
+      modification: modificationOf(renamed),
     });
     provenance.push({ id, license: "MIT", files: [sourcePath] });
   }
   return { presets, provenance };
 }
+
+/** The `// when_to_use:` comment block that opens each JSX design snippet. */
+function whenToUse(source) {
+  const lines = [];
+  for (const line of source.split("\n")) {
+    if (!line.startsWith("//")) break;
+    lines.push(line.replace(/^\/\/\s*/u, ""));
+  }
+  return lines.join(" ").replace(/^when_to_use:\s*/u, "").trim();
+}
+
+async function importSnippets(codesign) {
+  const root = path.join(codesign, ...CODESIGN_TEMPLATES.split("/"), "design-skills");
+  const presets = [];
+  const provenance = [];
+  for (const file of await listFiles(root, ".jsx")) {
+    const id = file.slice(0, -4);
+    const { content, renamed } = await readCodesignText(path.join(root, file));
+    const sourcePath = `${CODESIGN_TEMPLATES}/design-skills/${file}`;
+    presets.push({
+      preset: {
+        id,
+        kind: "scaffold",
+        name: `${titleCase(id)} snippet`,
+        summary: whenToUse(content).slice(0, 400),
+        license: "MIT",
+        category: "Component snippets",
+        fileCount: 1,
+        entry: file,
+        creatable: false,
+        files: [{ path: file, mediaType: mediaType(file), content }],
+      },
+      sourcePath,
+      modification: modificationOf(renamed),
+    });
+    provenance.push({ id, license: "MIT", files: [sourcePath] });
+  }
+  return { presets, provenance };
+}
+
+/** Put a note between a skill's frontmatter and its body. */
+function addNote(markdown, note) {
+  const match = /^---\n[\s\S]*?\n---\n/u.exec(markdown);
+  const at = match ? match[0].length : 0;
+  return `${markdown.slice(0, at)}\n${note}\n${markdown.slice(at)}`;
+}
+
+/** Upstream's method skills: one Markdown file each, carried with the repository's MIT licence. */
+async function importMethodSkills(codesign) {
+  const root = path.join(codesign, ...CODESIGN_TEMPLATES.split("/"), "skills");
+  const names = await listFiles(root, ".md");
+  const presets = [];
+  const provenance = [];
+  if (names.length === 0) return { presets, provenance };
+  const licence = normaliseText(await readFile(path.join(codesign, "LICENSE"), "utf8"));
+  for (const file of names) {
+    const id = file.slice(0, -3);
+    const read = await readCodesignText(path.join(root, file));
+    const notes = [];
+    if (UPSTREAM_TOOLS.test(read.content)) notes.push(UPSTREAM_TOOLS_NOTE);
+    const content = notes.length ? addNote(read.content, notes.join("\n>\n")) : read.content;
+    const meta = frontmatter(read.content);
+    const sourcePath = `${CODESIGN_TEMPLATES}/skills/${file}`;
+    presets.push({
+      preset: {
+        id,
+        kind: "skill",
+        name: meta.top.name ?? id,
+        summary: (meta.top.description ?? "").slice(0, 2000),
+        license: "MIT",
+        category: "Design method",
+        fileCount: 2,
+        entry: "SKILL.md",
+        creatable: false,
+        files: [
+          { path: "LICENSE", mediaType: "text/plain", content: licence },
+          { path: "SKILL.md", mediaType: "text/markdown", content },
+        ],
+      },
+      sourcePath,
+      modification: `The upstream file is stored as SKILL.md beside upstream's LICENSE. ${modificationOf(read.renamed, notes.length > 0)}`,
+    });
+    provenance.push({
+      id,
+      license: "MIT",
+      copyright: CODESIGN_COPYRIGHT,
+      sourcePath,
+      files: ["LICENSE", "SKILL.md"],
+    });
+  }
+  return { presets, provenance };
+}
+
+/**
+ * Upstream's brand references. They sit beside OpenDesign's systems under `brand-<slug>` ids, so
+ * none of those is replaced.
+ */
+async function importBrandReferences(codesign) {
+  const root = path.join(codesign, ...CODESIGN_TEMPLATES.split("/"), "brand-refs");
+  const presets = [];
+  const provenance = [];
+  let manifest;
+  try {
+    manifest = JSON.parse(await readFile(path.join(root, "manifest.json"), "utf8"));
+  } catch (error) {
+    if (error.code === "ENOENT") return { presets, provenance };
+    throw error;
+  }
+  for (const brand of manifest.brands) {
+    const id = `brand-${brand.slug}`;
+    const file = path.posix.normalize(brand.path);
+    const { content, renamed } = await readCodesignText(path.join(root, ...file.split("/")));
+    const meta = frontmatter(content);
+    const sourcePath = `${CODESIGN_TEMPLATES}/brand-refs/${file}`;
+    presets.push({
+      preset: {
+        id,
+        kind: "system",
+        name: `${brand.name} (brand reference)`,
+        summary: `${meta.top.description ?? ""} Not affiliated with the brand owner.`.trim(),
+        license: "MIT",
+        category: "Brand references",
+        fileCount: 1,
+        entry: "DESIGN.md",
+        creatable: false,
+        files: [{ path: "DESIGN.md", mediaType: "text/markdown", content }],
+      },
+      sourcePath,
+      modification: modificationOf(renamed),
+    });
+    provenance.push({
+      id,
+      license: "MIT",
+      copyright: CODESIGN_COPYRIGHT,
+      upstreamOrigin: "https://github.com/VoltAgent/awesome-design-md",
+      derivation:
+        "Open CoDesign brand reference; its footer says the tokens come from public brand materials and the structure from VoltAgent/awesome-design-md (MIT)",
+      sourcePath,
+      files: ["DESIGN.md"],
+    });
+  }
+  return { presets, provenance };
+}
+
+/** Every resource under upstream's templates folder, grouped by the preset kind it becomes. */
+export async function importCodesign(codesign) {
+  const scaffolds = await importScaffolds(codesign);
+  const snippets = await importSnippets(codesign);
+  return {
+    system: await importBrandReferences(codesign),
+    skill: await importMethodSkills(codesign),
+    scaffold: {
+      presets: [...scaffolds.presets, ...snippets.presets],
+      provenance: [...scaffolds.provenance, ...snippets.provenance],
+    },
+  };
+}
+
+/** The exact bytes of one preset file. */
+export function presetText({ preset, sourcePath, modification = UNCHANGED }, origin) {
+  const body = {
+    schema: "amble-design-preset/1",
+    ...summaryOf(preset),
+    source: { repository: origin.repository, commit: origin.commit, path: sourcePath },
+    modification,
+    files: preset.files,
+  };
+  return `${JSON.stringify(body, null, 2)}\n`;
+}
+
+/** The index entry's fields, without the size. */
+export function presetIndexFields(preset) {
+  return summaryOf(preset);
+}
+
+export const NOT_IMPORTED = [
+  {
+    path: `open-codesign ${CODESIGN_TEMPLATES}/README.md`,
+    reason:
+      "upstream maintainer notes about its own app-data folder and upgrade journal, not a resource agents load",
+  },
+  {
+    path: `open-codesign ${CODESIGN_TEMPLATES}/{scaffolds,brand-refs}/manifest.json`,
+    reason: "catalogue metadata; its names, categories and descriptions are read into the presets",
+  },
+];
 
 function sha256(text) {
   return createHash("sha256").update(text).digest("hex");
@@ -495,24 +742,34 @@ export async function runImport({
       "LICENSE",
     ]);
     if (codesign) {
-      assertPinned(codesign, OPEN_CODESIGN.commit, [
-        "apps/desktop/resources/templates/scaffolds",
-        "LICENSE",
-      ]);
+      assertPinned(codesign, OPEN_CODESIGN.commit, [CODESIGN_TEMPLATES, "LICENSE"]);
     }
   }
   const systems = await importSystems(source);
   const craft = await importCraft(source);
   const skills = await importSkills(source);
   const templates = await importTemplates(source);
-  const scaffolds = codesign ? await importScaffolds(codesign) : { presets: [], provenance: [] };
+  const none = { presets: [], provenance: [] };
+  const extra = codesign
+    ? await importCodesign(codesign)
+    : { system: none, skill: none, scaffold: none };
+  const scaffolds = extra.scaffold;
 
+  const byId = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+  const merge = (...groups) => ({
+    presets: groups
+      .flatMap(([group, origin]) => group.presets.map((entry) => ({ ...entry, origin })))
+      .sort((a, b) => byId(a.preset.id, b.preset.id)),
+    provenance: groups
+      .flatMap(([group]) => group.provenance)
+      .sort((a, b) => byId(a.id, b.id)),
+  });
   const groups = [
-    ["system", systems, OPEN_DESIGN],
-    ["skill", skills, OPEN_DESIGN],
-    ["template", templates, OPEN_DESIGN],
-    ["craft", craft, OPEN_DESIGN],
-    ["scaffold", scaffolds, OPEN_CODESIGN],
+    ["system", merge([systems, OPEN_DESIGN], [extra.system, OPEN_CODESIGN])],
+    ["skill", merge([skills, OPEN_DESIGN], [extra.skill, OPEN_CODESIGN])],
+    ["template", merge([templates, OPEN_DESIGN])],
+    ["craft", merge([craft, OPEN_DESIGN])],
+    ["scaffold", merge([scaffolds, OPEN_CODESIGN])],
   ];
 
   for (const [kind] of groups) await rm(path.join(out, kind), { recursive: true, force: true });
@@ -520,19 +777,12 @@ export async function runImport({
 
   const items = [];
   const digest = new Map();
-  for (const [kind, group, origin] of groups) {
+  for (const [kind, group] of groups) {
     if (group.presets.length === 0) continue;
     await mkdir(path.join(out, kind), { recursive: true });
-    for (const { preset, sourcePath } of group.presets) {
-      const body = JSON.stringify({
-        schema: "amble-design-preset/1",
-        ...summaryOf(preset),
-        source: { repository: origin.repository, commit: origin.commit, path: sourcePath },
-        modification:
-          "None. File contents are the upstream text with CRLF normalised to LF, stored as JSON strings; binary files and oversize files are omitted.",
-        files: preset.files,
-      });
-      const text = `${body}\n`;
+    for (const entry of group.presets) {
+      const { preset } = entry;
+      const text = presetText(entry, entry.origin);
       await writeFile(path.join(out, kind, `${preset.id}.json`), text, "utf8");
       digest.set(`${kind}/${preset.id}`, {
         sha256: sha256(text),
@@ -575,7 +825,9 @@ export async function runImport({
       {
         ...OPEN_CODESIGN,
         importedAt: IMPORTED_AT,
-        catalogue: ["apps/desktop/resources/templates/scaffolds"],
+        catalogue: ["scaffolds", "frames", "design-skills", "skills", "brand-refs"].map(
+          (name) => `${CODESIGN_TEMPLATES}/${name}`,
+        ),
       },
     ],
     policy: {
@@ -596,18 +848,12 @@ export async function runImport({
       scaffolds: scaffolds.presets.length,
     },
     skippedSkills: skills.skipped,
-    systems: withDigest("system", systems.provenance),
-    skills: withDigest("skill", skills.provenance),
-    templates: withDigest("template", templates.provenance),
-    craft: withDigest("craft", craft.provenance),
-    scaffolds: withDigest("scaffold", scaffolds.provenance),
-    notImported: [
-      {
-        path: "open-codesign apps/desktop/resources/templates/{skills,brand-refs,design-skills}",
-        reason:
-          "method skills, brand references and JSX snippets are outside the scaffold and device-frame scope",
-      },
-    ],
+    systems: withDigest("system", groups.find(([name]) => name === "system")[1].provenance),
+    skills: withDigest("skill", groups.find(([name]) => name === "skill")[1].provenance),
+    templates: withDigest("template", groups.find(([name]) => name === "template")[1].provenance),
+    craft: withDigest("craft", groups.find(([name]) => name === "craft")[1].provenance),
+    scaffolds: withDigest("scaffold", groups.find(([name]) => name === "scaffold")[1].provenance),
+    notImported: NOT_IMPORTED,
   };
   await writeFile(
     path.join(out, "provenance.json"),

@@ -19,6 +19,33 @@ export function detectLicense(text: string): {
 };
 export function normaliseText(text: string): string;
 export function referencesLocalAsset(html: string): boolean;
+export const CODESIGN_TEMPLATES: string;
+export const NOT_IMPORTED: { path: string; reason: string }[];
+export interface ImportedPreset {
+  preset: {
+    id: string;
+    kind: string;
+    name: string;
+    summary: string;
+    category: string;
+    files: { path: string; mediaType: string; content: string }[];
+  };
+  sourcePath: string;
+  modification?: string;
+}
+export function renameUpstream(text: string): string;
+export function importCodesign(codesign: string): Promise<
+  Record<
+    "system" | "skill" | "scaffold",
+    { presets: ImportedPreset[]; provenance: { id: string }[] }
+  >
+>;
+export function presetText(
+  entry: ImportedPreset,
+  origin: { repository: string; commit: string },
+): string;
+export function presetIndexFields(preset: ImportedPreset["preset"]): Record<string, unknown>;
+export function assertPinned(checkout: string, commit: string, paths: string[]): void;
 export function runImport(options: {
   source: string;
   codesign?: string | null;

@@ -6,22 +6,74 @@ import { overlayRuntimeSource } from "./overlay-runtime";
 
 const NONCE = "0123456789abcdef0123456789abcdef";
 
-type Listener = (event: any) => void;
+type Listener = (event: Record<string, unknown>) => void;
+interface PostedMessage {
+  message: { type?: string; point?: unknown; [key: string]: unknown };
+  target?: string;
+  self?: unknown;
+}
+interface DispatchedEvent {
+  type: string;
+  init: { detail: unknown };
+}
+interface FakeElement {
+  nodeType: number;
+  tagName: string;
+  id?: string;
+  textContent?: string;
+  parentElement?: FakeElement | null;
+  [key: string]: unknown;
+}
+interface FakeWindow {
+  parent: { postMessage: (message: unknown, target: string) => void };
+  addEventListener: (type: string, listener: Listener) => void;
+  setInterval: () => number;
+  dispatchEvent: (event: unknown) => void;
+  innerWidth: number;
+  innerHeight: number;
+  pageXOffset: number;
+  pageYOffset: number;
+}
+interface FakeDocument {
+  readyState: string;
+  currentScript: {
+    getAttribute: () => string;
+    parentNode: { removeChild: (node: unknown) => void };
+  };
+  documentElement: FakeElement;
+  body: FakeElement;
+  head: null;
+  addEventListener: (type: string, listener: Listener) => void;
+  querySelectorAll: () => unknown[];
+  querySelector: () => FakeElement | null;
+  getElementsByTagName: () => unknown[];
+  createElement: () => {
+    style: Record<string, unknown>;
+    parentNode: null;
+    appendChild: () => void;
+  };
+}
 
 /** A just-enough window and document to run the injected script and drive its message handler. */
 function boot(options: { readyState?: string } = {}) {
-  const posted: any[] = [];
+  const posted: PostedMessage[] = [];
   const styles: Array<[string, string]> = [];
-  const dispatched: any[] = [];
+  const dispatched: DispatchedEvent[] = [];
   const listeners = new Map<string, Listener[]>();
   const owner = {
     postMessage(message: unknown, target: string) {
-      posted.push({ message, target, self: this });
+      posted.push({ message: message as PostedMessage["message"], target, self: this });
     },
   };
   const removed: unknown[] = [];
-  const body: any = { nodeType: 1, tagName: "BODY", id: "", textContent: "", parentElement: null };
-  const documentElement: any = {
+  const body: FakeElement = {
+    nodeType: 1,
+    tagName: "BODY",
+    id: "",
+    textContent: "",
+    parentElement: null,
+  };
+  const documentElement: FakeElement = {
     nodeType: 1,
     tagName: "HTML",
     style: { setProperty: (name: string, value: string) => styles.push([name, value]) },
@@ -30,17 +82,17 @@ function boot(options: { readyState?: string } = {}) {
   body.parentElement = documentElement;
   const add = (type: string, listener: Listener) =>
     listeners.set(type, [...(listeners.get(type) ?? []), listener]);
-  const window: any = {
+  const window: FakeWindow = {
     parent: owner,
     addEventListener: add,
     setInterval: () => 1,
-    dispatchEvent: (event: unknown) => dispatched.push(event),
+    dispatchEvent: (event) => dispatched.push(event as DispatchedEvent),
     innerWidth: 800,
     innerHeight: 600,
     pageXOffset: 0,
     pageYOffset: 0,
   };
-  const document: any = {
+  const document: FakeDocument = {
     readyState: options.readyState ?? "complete",
     currentScript: {
       getAttribute: () => NONCE,
@@ -181,7 +233,7 @@ describe("injected runtime", () => {
 
   test("a click only becomes a pick in comment mode, and the pick passes the panel's validator", () => {
     const env = boot();
-    const heading: any = {
+    const heading: FakeElement = {
       nodeType: 1,
       tagName: "H1",
       id: "",
@@ -218,7 +270,7 @@ describe("injected runtime", () => {
 
   test("a keyboard click picks the element centre and Escape is reported only in comment mode", () => {
     const env = boot();
-    const button: any = {
+    const button: FakeElement = {
       nodeType: 1,
       tagName: "BUTTON",
       id: "",

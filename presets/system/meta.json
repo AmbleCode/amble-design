@@ -3,7 +3,7 @@
   "id": "meta",
   "kind": "system",
   "name": "Meta (Store)",
-  "summary": "Bundled OpenDesign package for Meta (Store), derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Meta (Store), derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "E-Commerce & Retail",
   "fileCount": 24,

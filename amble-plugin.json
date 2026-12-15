@@ -10,18 +10,18 @@
   "category": "addon",
   "demo": {
     "title": "Create and revise HTML designs",
-    "summary": "The current Amble Design gallery with sample HTML artifacts, captured from the real panel in a browser fixture.",
+    "summary": "A sample HTML design open in Amble Design, captured from the interface in a browser fixture.",
     "recordedVersion": "0.1.0",
     "steps": [
       "Open Design and choose a workspace.",
       "Create from a template or open a saved design.",
-      "Switch between Preview and Code, then save a revision or export."
+      "Ask for changes with Send to chat, then review them on the canvas and export."
     ],
     "images": [
       {
         "src": "assets/demo/panel.png",
-        "alt": "Amble Design gallery with sample landing page, deck and UI-kit designs",
-        "caption": "Real Design panel; sample artifacts in a browser fixture."
+        "alt": "A sample landing page open in Amble Design",
+        "caption": "Real Design interface; sample designs in a browser fixture."
       }
     ],
     "agentUses": [

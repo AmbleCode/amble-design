@@ -1,4 +1,4 @@
-# Install Amble (formerly Amble) Design
+# Install Amble Design
 
 ## Amble 0.1.10 (manual install)
 
@@ -23,21 +23,26 @@ from the downloaded folder instead.
 
 Requirements: Amble `>=0.1.9 <0.3.0` and foundation `>=0.11.2 <0.12.0`. Agent
 tools require a host that advertises extension tools. The live preview needs
-Amble desktop or a browser; phones show an availability state.
+Amble desktop or a browser; the phone app does not show Design.
 
 ## Later releases (public add-on list)
 
-Clients that read the public add-on feed show Amble Design under
-**Settings > Add-ons** after the release is published:
+Clients that read the public add-on feed show Amble Design in **Settings > Plugins**
+on that computer once the release is published:
 
-1. Open **Settings > Add-ons** and choose Refresh if the list already loaded.
+1. Open **Settings > Plugins** and choose Refresh if the list already loaded.
 2. Select **Amble Design**, review the source and trust notice, then install.
 3. Enable it and open **Design** from the sidebar.
+
+From 0.2.4 the app no longer bundles Amble Design. An existing install is offered a
+one-time reinstall after updating; choose it, or install from **Settings > Plugins**.
+An update for an installed add-on is offered only when it is newer, and it installs
+only when you confirm.
 
 Listing and download are separate from installation. Nothing is installed,
 enabled or run until you review the source and confirm on that computer.
 
 ## Uninstall
 
-Remove the add-on in Settings > Add-ons (or Plugins on older releases). Stored
-designs stay in the plugin's host data directory and are retained on removal.
+Remove the add-on in Settings > Plugins. Stored designs stay in the plugin's host
+data directory and are retained on removal.

@@ -3,7 +3,7 @@
   "id": "linear-app",
   "kind": "system",
   "name": "Linear",
-  "summary": "Bundled OpenDesign package for Linear, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Linear, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Productivity & SaaS",
   "fileCount": 24,

@@ -1,7 +1,7 @@
 # Contributing to Amble Design
 
-Thank you for helping. Amble Design is maintained by the Amble team; changes made here are
-carried into the copy that ships with the Amble desktop app.
+Thank you for helping. Amble Design is maintained by the Amble team, and this repository is its
+source.
 
 ## Before you start
 
@@ -19,6 +19,10 @@ carried into the copy that ships with the Amble desktop app.
   font or logo from another project.
 - Add a test beside the code you change, then run `npx tsc --noEmit -p tsconfig.json` and
   `npx vitest run` (see the README for the setup).
+- CI builds, tests, packages and drives the add-on against the AmbleCode/Amble commit pinned in
+  [.github/workflows/ci.yml](.github/workflows/ci.yml).
+- A file that should ship must be listed in
+  [.github/package/product.json](.github/package/product.json); packaging fails otherwise.
 
 ## Third-party material
 

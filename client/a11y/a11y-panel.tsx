@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { checkAccessibility, type A11yReport, type A11ySeverity } from "../../shared/a11y";
 import { t } from "../i18n";
@@ -35,6 +35,14 @@ function A11yBody() {
   const document = data.document;
   const html = draft.value || document?.html || "";
   const [result, setResult] = useState<{ report: A11yReport; html: string } | null>(null);
+  const findingsWithLeading = useMemo(
+    () =>
+      result?.report.findings.map((finding) => ({
+        finding,
+        leading: <SeverityDot severity={finding.severity} />,
+      })) ?? null,
+    [result],
+  );
 
   if (!document) {
     return (
@@ -79,21 +87,23 @@ function A11yBody() {
               skipped: String(report.summary.contrastSkipped),
             })}
           </Text>
-          {report.findings.map((finding, index) => (
-            <View key={`${finding.code}-${finding.path}-${index}`}>
-              <ListRow
-                title={finding.message}
-                meta={`${SEVERITY_LABEL[finding.severity]()}${finding.wcag ? ` · WCAG ${finding.wcag}` : ""}`}
-                leading={<SeverityDot severity={finding.severity} />}
-                accessibilityLabel={`${SEVERITY_LABEL[finding.severity]()}: ${finding.message}`}
-              />
-              <View style={{ paddingHorizontal: SPACE.lg, paddingBottom: SPACE.sm }}>
-                <Text style={styles.caption} selectable>
-                  {t("a11y.where", { path: finding.path, line: String(finding.line) })}
-                </Text>
+          {findingsWithLeading?.map(({ finding, leading }) => {
+            return (
+              <View key={`${finding.code}-${finding.path}-${finding.line}-${finding.message}`}>
+                <ListRow
+                  title={finding.message}
+                  meta={`${SEVERITY_LABEL[finding.severity]()}${finding.wcag ? ` · WCAG ${finding.wcag}` : ""}`}
+                  leading={leading}
+                  accessibilityLabel={`${SEVERITY_LABEL[finding.severity]()}: ${finding.message}`}
+                />
+                <View style={{ paddingHorizontal: SPACE.lg, paddingBottom: SPACE.sm }}>
+                  <Text style={styles.caption} selectable>
+                    {t("a11y.where", { path: finding.path, line: String(finding.line) })}
+                  </Text>
+                </View>
               </View>
-            </View>
-          ))}
+            );
+          })}
           {report.truncated ? <Text style={styles.caption}>{t("a11y.truncated")}</Text> : null}
           <Text style={styles.caption}>{report.limits}</Text>
         </PanelSection>

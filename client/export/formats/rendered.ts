@@ -29,11 +29,12 @@ function renderedFormat(input: {
       if (!bytes) throw new Error(t("export.error.badFile"));
       downloadBytes(browser, bytes, result.mediaType, result.fileName);
       notify(t("export.done.rendered", { name: result.fileName, size: formatBytes(result.bytes) }));
+      return { fileName: result.fileName };
     },
   };
 }
 
-/** PNG of the first screen at the stage's device size, rendered by Chrome or Edge on the host. */
+/** PNG of the whole page at the stage's device width, rendered by Chrome or Edge on the host. */
 export const pngExportFormat = renderedFormat({
   id: "png",
   format: "png",

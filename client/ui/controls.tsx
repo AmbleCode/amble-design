@@ -28,7 +28,11 @@ const GLYPH_ICONS: Record<string, string> = {
   "\u2193": "Download",
 };
 
-type InteractionState = { pressed: boolean; hovered?: boolean; focused?: boolean };
+interface InteractionState {
+  pressed: boolean;
+  hovered?: boolean;
+  focused?: boolean;
+}
 
 /** React Native Web supplies hover/focus; native keeps its own press feedback. */
 function useInteraction() {

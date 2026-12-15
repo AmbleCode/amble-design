@@ -126,7 +126,7 @@ describe("stream D contracts", () => {
 });
 
 describe("stream D handlers", () => {
-  test("registers all six operations even without a data directory, and refuses storage then", async () => {
+  test("registers every operation even without a data directory, and refuses storage then", async () => {
     const { handlers, call } = register(undefined);
     expect([...handlers.keys()].sort()).toEqual(
       [...streamDOperationNames, ...streamDPanelOperationNames].sort(),

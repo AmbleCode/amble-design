@@ -3,7 +3,7 @@
   "id": "x-ai",
   "kind": "system",
   "name": "xAI",
-  "summary": "Bundled OpenDesign package for xAI, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for xAI, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "AI & LLM",
   "fileCount": 24,

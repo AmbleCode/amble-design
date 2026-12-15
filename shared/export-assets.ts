@@ -2,9 +2,9 @@ import { decodeBase64 } from "./bytes";
 import { createZip, type ZipEntry } from "./zip";
 
 /**
- * ZIP export model: the design HTML with its inline `data:` assets moved into files, plus a
- * README. Original Amble code. Remote images, fonts and scripts are left as written; the archive
- * does not download anything.
+ * ZIP export model: the design HTML with its inline `data:` assets moved into files, the files
+ * kept beside the design, DESIGN.md, the source, a manifest and a README. Original Amble code.
+ * Remote images, fonts and scripts are left as written; the archive does not download anything.
  */
 
 export interface ExtractedAsset {
@@ -85,8 +85,14 @@ function parseDataUri(uri: string): ParsedDataUri | null {
   }
 }
 
-/** Move every base64 or percent-encoded asset data URI out of the HTML into `assets/` files. */
-export function extractInlineAssets(html: string): ExtractedAssets {
+/**
+ * Move every base64 or percent-encoded asset data URI out of the HTML into `assets/` files.
+ * `taken` holds lower-case paths the archive already uses.
+ */
+export function extractInlineAssets(
+  html: string,
+  taken: ReadonlySet<string> = new Set(),
+): ExtractedAssets {
   const assets: ExtractedAsset[] = [];
   const byUri = new Map<string, string>();
   let skipped = 0;
@@ -106,8 +112,13 @@ export function extractInlineAssets(html: string): ExtractedAssets {
       return null;
     }
     total += parsed.bytes.length;
-    const name = `asset-${String(assets.length + 1).padStart(3, "0")}.${EXTENSIONS[parsed.mime]}`;
-    const path = `${folderFor(parsed.mime)}/${name}`;
+    let number = assets.length + 1;
+    let path: string;
+    do {
+      const name = `asset-${String(number).padStart(3, "0")}.${EXTENSIONS[parsed.mime]}`;
+      path = `${folderFor(parsed.mime)}/${name}`;
+      number += 1;
+    } while (taken.has(path) || assets.some((asset) => asset.path === path));
     assets.push({ path, mime: parsed.mime, bytes: parsed.bytes });
     byUri.set(uri, path);
     return path;
@@ -135,6 +146,17 @@ export interface ArchiveInput {
   html: string;
   /** Local time shown in the README and used for the file stamps. */
   now?: Date;
+  /** The page to ship as index.html, when it differs from the source, such as a wrapped JSX. */
+  document?: string;
+  /**
+   * The files kept beside the design, by relative path. When given, the archive also holds the
+   * source and a manifest.
+   */
+  files?: ReadonlyMap<string, Uint8Array>;
+  /** Where the source goes under `source/`. */
+  sourcePath?: string;
+  /** Used when the design has no DESIGN.md of its own. */
+  designMd?: string;
 }
 
 export interface DesignArchive {
@@ -149,6 +171,8 @@ export function archiveReadme(input: {
   assets: readonly ExtractedAsset[];
   skipped: number;
   exportedAt: string;
+  /** Archive paths beyond index.html, the extracted assets and this file. */
+  extra?: readonly string[];
 }): string {
   const lines = [
     `${input.title}`,
@@ -163,6 +187,7 @@ export function archiveReadme(input: {
       ? `assets/      ${input.assets.length} image, font or media file${input.assets.length === 1 ? "" : "s"} that were embedded in the design as data: URIs.`
       : "assets/      None. The design embeds no images or fonts as data: URIs.",
     "README.txt   This file.",
+    ...(input.extra ?? []),
     "",
     "Notes",
     "-----",
@@ -177,23 +202,75 @@ export function archiveReadme(input: {
   return lines.join("\n");
 }
 
-/** Build the ZIP for one design: `index.html`, `assets/**` and `README.txt`. */
+/**
+ * Build the ZIP for one design: `index.html`, `assets/**` and `README.txt`, and with `files` also
+ * the design's own files at their relative paths, `DESIGN.md`, `source/**` and `manifest.json`.
+ * A design file keeps its name; a generated file that would collide is renamed.
+ */
 export function buildDesignArchive(input: ArchiveInput): DesignArchive {
   const now = input.now ?? new Date();
-  const extracted = extractInlineAssets(input.html);
+  const own = [...(input.files ?? [])].sort(([left], [right]) => left.localeCompare(right));
+  const taken = new Set(["index.html", ...own.map(([path]) => path.toLowerCase())]);
+  const free = (wanted: string): string => {
+    const slash = wanted.lastIndexOf("/") + 1;
+    let path = wanted;
+    for (let n = 1; taken.has(path.toLowerCase()); n += 1) {
+      path = `${wanted.slice(0, slash)}export-${n > 1 ? `${n}-` : ""}${wanted.slice(slash)}`;
+    }
+    taken.add(path.toLowerCase());
+    return path;
+  };
+  const designMd =
+    input.designMd && !taken.has("design.md") ? { path: free("DESIGN.md") } : undefined;
+  const source = input.files ? free(`source/${input.sourcePath ?? "index.html"}`) : undefined;
+  const manifest = input.files ? free("manifest.json") : undefined;
+  const readme = free("README.txt");
+  const extracted = extractInlineAssets(input.document ?? input.html, taken);
+  const exportedAt = now.toISOString().slice(0, 10);
+
   const entries: ZipEntry[] = [
     { path: "index.html", data: extracted.html },
+    ...own.map(([path, data]) => ({ path, data })),
     ...extracted.assets.map((asset) => ({ path: asset.path, data: asset.bytes })),
-    {
-      path: "README.txt",
-      data: archiveReadme({
-        title: input.title,
-        assets: extracted.assets,
-        skipped: extracted.skipped,
-        exportedAt: now.toISOString().slice(0, 10),
-      }),
-    },
+    ...(designMd ? [{ path: designMd.path, data: input.designMd! }] : []),
+    ...(source ? [{ path: source, data: input.html }] : []),
   ];
+  const readmeText = archiveReadme({
+    title: input.title,
+    assets: extracted.assets,
+    skipped: extracted.skipped,
+    exportedAt,
+    extra: input.files
+      ? [
+          "",
+          `The design's own files (${own.length}) are at their original paths.`,
+          ...(designMd || own.some(([path]) => path.toLowerCase() === "design.md")
+            ? ["DESIGN.md is the design system handoff."]
+            : []),
+          `${source} is the source this export was made from.`,
+          `${manifest} lists every file.`,
+        ]
+      : [],
+  });
+  entries.push({ path: readme, data: readmeText });
+  if (manifest) {
+    const files = [...entries.map((entry) => entry.path), manifest].sort((left, right) =>
+      left.localeCompare(right),
+    );
+    entries.push({
+      path: manifest,
+      data: `${JSON.stringify(
+        {
+          schemaVersion: 1,
+          generatedAt: now.toISOString(),
+          sourcePath: input.sourcePath ?? "index.html",
+          files,
+        },
+        null,
+        2,
+      )}\n`,
+    });
+  }
   return {
     bytes: createZip(entries, { now }),
     files: entries.map((entry) => entry.path),

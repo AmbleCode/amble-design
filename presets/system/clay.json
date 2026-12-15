@@ -3,7 +3,7 @@
   "id": "clay",
   "kind": "system",
   "name": "Clay",
-  "summary": "Bundled OpenDesign package for Clay, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Clay, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Design & Creative",
   "fileCount": 24,

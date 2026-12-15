@@ -11,9 +11,12 @@ Open CoDesign
   Copyright (c) 2026 OpenCoworkAI Contributors
   MIT License, full text in LICENSE-open-codesign
   Reviewed at e3235d46ca1b8c4766dcf717de3ae4a39d7d27de
-  Presets imported at 5daa34e6c07103f45a40201a4ffefb5c3855562b
+  Presets imported at 8895609c92847365aae88983b121415430072366
   Used for: shared/artifact-markup.ts, shared/guide.ts, interface geometry
-  (see NOTICE.md), scaffolds and device frames in presets/scaffold
+  (see NOTICE.md), scaffolds, device frames and component snippets in
+  presets/scaffold, method skills in presets/skill and the brand references in
+  presets/system/brand-*.json (their footers credit the structure of
+  https://github.com/VoltAgent/awesome-design-md, MIT)
 
 OpenDesign
   https://github.com/nexu-io/open-design

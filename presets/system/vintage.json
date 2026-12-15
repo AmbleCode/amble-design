@@ -3,7 +3,7 @@
   "id": "vintage",
   "kind": "system",
   "name": "Vintage",
-  "summary": "Bundled OpenDesign package for Vintage, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Vintage, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Retro & Nostalgic",
   "fileCount": 24,

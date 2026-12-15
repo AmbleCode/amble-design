@@ -247,7 +247,7 @@ function toDtcg(entries: readonly Flat[]): string {
     for (const entry of list) {
       root[entry.group] ??= {};
       const existing = root[entry.group]![entry.name] ?? { ...token(entry), $extensions: {} };
-      const extensions = ((existing.$extensions as Record<string, any> | undefined) ??= {});
+      const extensions = ((existing.$extensions as Record<string, unknown> | undefined) ??= {});
       const own = (extensions["dev.lyre.design"] ??= { themes: {} }) as {
         themes: Record<string, unknown>;
       };

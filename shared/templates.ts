@@ -93,7 +93,7 @@ const landing = `<!doctype html>
         display: grid;
         grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
         gap: 64px;
-        padding: 96px 0 80px;
+        padding-block: 96px 80px;
       }
       .eyebrow {
         margin: 0 0 24px;
@@ -143,7 +143,7 @@ const landing = `<!doctype html>
       .rows p { margin: 0; color: var(--muted); }
       footer { padding: 40px 0 64px; font-size: 14px; color: var(--muted); }
       @media (max-width: 820px) {
-        .hero { grid-template-columns: 1fr; gap: 40px; padding: 64px 0 48px; }
+        .hero { grid-template-columns: 1fr; gap: 40px; padding-block: 64px 48px; }
         .rows li { grid-template-columns: 1fr; gap: 6px; }
         section { padding: 56px 0; }
       }

@@ -2,13 +2,21 @@ import type { DesignArtifact } from "../../shared/design";
 import {
   exportCapabilitiesFor,
   NO_EXPORT_CAPABILITIES,
+  type BuiltDocument,
   type ExportCapabilities,
   type RenderedExport,
   type RenderedPptx,
 } from "./capabilities";
 import { htmlExportFormat } from "./formats/html";
+import type { Delivery } from "../chat/handoff";
 import { ambleExportFormat } from "./formats/amble";
 import { streamDExportFormats } from "./slots/stream-d";
+
+/** The file a format saved, with anything the person should know about it. */
+export interface ExportOutcome {
+  fileName: string;
+  warnings?: string[];
+}
 
 /** What an export format receives when the person picks it from the Export menu. */
 export interface ExportContext {
@@ -20,6 +28,8 @@ export interface ExportContext {
   platform: "ios" | "android" | "web";
   /** Show a short message in the studio's notice line. */
   notify(message: string): void;
+  /** Put a request in the workspace chat box. Absent where there is no chat to reach. */
+  send?(request: string): Promise<Delivery>;
   /**
    * Render the saved design to PNG or PDF on the computer that runs Amble. Undefined when that
    * computer has no Chromium-family browser. It renders the saved revision, not unsaved edits.
@@ -27,6 +37,11 @@ export interface ExportContext {
   renderOnServer?(format: "png" | "pdf"): Promise<RenderedExport>;
   /** One picture per slide as a .pptx, from the saved revision. Undefined on older hosts. */
   renderPptxOnServer?(): Promise<RenderedPptx>;
+  /**
+   * Build an HTML or ZIP file on the computer that runs Amble from `html`, with the design's own
+   * files. Undefined until the host answered; the formats then save the source as it is.
+   */
+  buildDocument?(format: "html" | "zip"): Promise<BuiltDocument>;
   /** The browser that renders server formats, for messages. */
   renderBrowser?: string | null;
 }
@@ -48,7 +63,8 @@ export interface ExportFormat {
   order: number;
   /** False hides the entry, for example when the platform cannot save files. */
   available(context: ExportAvailabilityContext): boolean;
-  run(context: ExportContext): void | Promise<void>;
+  /** Returns what was saved, if a file was. */
+  run(context: ExportContext): void | ExportOutcome | Promise<void | ExportOutcome>;
 }
 
 /**
@@ -57,7 +73,7 @@ export interface ExportFormat {
  * change. Reserved ids and intended owners:
  *
  *   html      built in (this stream)
- *   lyre      copies an agent prompt that builds the design into the project; needs no DOM
+ *   lyre      asks an agent in chat to build the design into the project; needs no DOM
  *   markdown  stream D: client-side HTML to Markdown
  *   zip       stream D: client-side archive of the HTML and extracted assets
  *   pdf       stream D: the browser print dialog (a person saves the PDF there)

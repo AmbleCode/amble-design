@@ -26,7 +26,7 @@ export function viewportDefinition(id: ViewportId): ViewportDefinition {
 
 export function stepZoom(current: number, direction: 1 | -1): number {
   if (direction > 0) return ZOOM_STEPS.find((step) => step > current) ?? ZOOM_STEPS.at(-1)!;
-  return [...ZOOM_STEPS].reverse().find((step) => step < current) ?? ZOOM_STEPS[0];
+  return [...ZOOM_STEPS].toReversed().find((step) => step < current) ?? ZOOM_STEPS[0];
 }
 
 export interface StageSize {

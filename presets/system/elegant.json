@@ -3,7 +3,7 @@
   "id": "elegant",
   "kind": "system",
   "name": "Elegant",
-  "summary": "Bundled OpenDesign package for Elegant, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Elegant, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Professional & Corporate",
   "fileCount": 24,

@@ -3,7 +3,7 @@
   "id": "totality-festival",
   "kind": "system",
   "name": "Totality Festival",
-  "summary": "Bundled OpenDesign package for Totality Festival, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Totality Festival, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Themed & Unique",
   "fileCount": 24,

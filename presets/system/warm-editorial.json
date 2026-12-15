@@ -3,7 +3,7 @@
   "id": "warm-editorial",
   "kind": "system",
   "name": "Warm Editorial",
-  "summary": "Bundled OpenDesign package for Warm Editorial, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Warm Editorial, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Starter",
   "fileCount": 24,

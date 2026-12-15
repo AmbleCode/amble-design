@@ -1,0 +1,227 @@
+/**
+ * Installs the packaged add-on into an installed Amble desktop app and uses it there. The app gets
+ * its own home, profile and port, and an environment built from an allow list, so it cannot reach
+ * anyone's daemon or credentials. CI copies this file into app/packages/desktop/e2e/ of its Amble
+ * checkout so that playwright, ws and the built client resolve.
+ *
+ *   node zz-design-desktop.mjs <app executable> <unpacked add-on> <output directory>
+ */
+import { spawn, spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import net from "node:net";
+import os from "node:os";
+import path from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+import { pathToFileURL } from "node:url";
+import { chromium } from "playwright";
+import { WebSocket } from "ws";
+
+const [executable, addon, out] = process.argv.slice(2).map((value) => path.resolve(value));
+mkdirSync(out, { recursive: true });
+const scratch = mkdtempSync(path.join(os.tmpdir(), "design-desktop-"));
+const folder = (name) => {
+  const made = path.join(scratch, name);
+  mkdirSync(made, { recursive: true });
+  return made;
+};
+const home = folder("amble-home");
+const userData = folder("profile");
+const userHome = folder("home");
+const project = folder("design-desktop-project");
+spawnSync("git", ["init", "--quiet"], { cwd: project });
+
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const { port } = server.address();
+      server.close(() => (port === 6767 ? freePort().then(resolve, reject) : resolve(port)));
+    });
+  });
+}
+
+const port = await freePort();
+const cdpPort = await freePort();
+writeFileSync(
+  path.join(home, "config.json"),
+  JSON.stringify({
+    version: 1,
+    pluginsEnabled: true,
+    daemon: {
+      listen: `127.0.0.1:${port}`,
+      relay: { enabled: false },
+      mcp: { enabled: false, injectIntoAgents: false },
+    },
+  }),
+);
+
+// Only what a desktop program needs to start. No tokens, keys or Amble settings of the machine.
+const ALLOWED = [
+  "PATH", "Path", "PATHEXT", "SystemRoot", "SystemDrive", "windir", "ComSpec", "ProgramData",
+  "ProgramFiles", "ProgramFiles(x86)", "ProgramW6432", "NUMBER_OF_PROCESSORS",
+  "PROCESSOR_ARCHITECTURE", "TEMP", "TMP", "TMPDIR", "LANG", "USER", "LOGNAME", "SHELL",
+  "DISPLAY", "XAUTHORITY", "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS",
+];
+const env = Object.fromEntries(
+  ALLOWED.filter((name) => process.env[name] !== undefined).map((name) => [name, process.env[name]]),
+);
+Object.assign(env, {
+  HOME: userHome,
+  USERPROFILE: userHome,
+  APPDATA: folder("appdata"),
+  LOCALAPPDATA: process.platform === "win32" ? process.env.LOCALAPPDATA : folder("localappdata"),
+  AMBLE_HOME: home,
+  PASEO_HOME: home,
+  PASEO_LISTEN: `127.0.0.1:${port}`,
+  PASEO_ELECTRON_USER_DATA_DIR: userData,
+  PASEO_ELECTRON_FLAGS: `--remote-debugging-address=127.0.0.1 --remote-debugging-port=${cdpPort} --use-mock-keychain`,
+});
+
+const results = { platform: process.platform };
+const save = () => writeFileSync(path.join(out, "results.json"), JSON.stringify(results, null, 2));
+const log = [];
+const app = spawn(executable, [], { env, detached: process.platform !== "win32" });
+app.stdout.on("data", (chunk) => log.push(String(chunk)));
+app.stderr.on("data", (chunk) => log.push(String(chunk)));
+
+async function until(label, run, timeout = 90_000) {
+  const end = Date.now() + timeout;
+  let last;
+  while (Date.now() < end) {
+    try {
+      const value = await run();
+      if (value) return value;
+    } catch (error) {
+      last = error;
+    }
+    await delay(500);
+  }
+  throw new Error(`Timed out waiting for ${label}${last ? `: ${last}` : ""}`);
+}
+
+let page;
+let client;
+try {
+  const browser = await until("the debugging endpoint", () =>
+    chromium.connectOverCDP(`http://127.0.0.1:${cdpPort}`),
+  );
+  page = await until("the app window", () =>
+    browser
+      .contexts()
+      .flatMap((context) => context.pages())
+      .find((candidate) => !candidate.url().startsWith("devtools:") && candidate.url() !== "about:blank"),
+  );
+  results.appUrl = page.url();
+  await page.setViewportSize({ width: 1440, height: 900 }).catch(() => {});
+
+  const { DaemonClient } = await import(
+    pathToFileURL(path.resolve(import.meta.dirname, "../../client/dist/daemon-client.js")).href
+  );
+  const version = JSON.parse(
+    readFileSync(path.resolve(import.meta.dirname, "../package.json"), "utf8"),
+  ).version;
+  client = await until("the app's own daemon", async () => {
+    const made = new DaemonClient({
+      url: `ws://127.0.0.1:${port}/ws`,
+      clientId: "design-desktop-check",
+      clientType: "cli",
+      appVersion: version,
+      webSocketFactory: (url, options) => new WebSocket(url, { headers: options?.headers }),
+    });
+    await made.connect();
+    return made;
+  });
+  const created = await client.createWorkspace({ source: { kind: "directory", path: project } });
+  if (!created.workspace) throw new Error(created.error ?? "No workspace");
+  const scope = { projectId: created.workspace.projectId, workspaceId: created.workspace.id };
+  const call = (method, input = {}) =>
+    client.invokePluginRpc("amble-design", method, { ...scope, ...input });
+
+  const skip = page.getByRole("button", { name: "Skip setup", exact: true });
+  await skip.click({ timeout: 20_000 }).catch(() => {});
+  await client.installDirectoryPlugin(addon);
+  await page
+    .getByRole("button", { name: "Allow", exact: true })
+    .click({ timeout: 60_000 });
+  results.installed = "ok";
+  save();
+
+  const empty = await call("list_design_artifacts");
+  const html =
+    '<!doctype html><html><head><meta charset="utf-8"><style>body{margin:40px;font-family:sans-serif}</style></head><body><h1>Desktop check</h1><p>Made in CI.</p></body></html>';
+  await call("create_design_artifact", {
+    expectedRevision: empty.revision,
+    title: "Desktop design",
+    kind: "page",
+    html,
+  });
+  const artifactId = (await call("list_design_artifacts")).artifacts[0].id;
+  const root = page.locator(".codesign-root").first();
+
+  await page.getByRole("button", { name: "Design", exact: true }).first().click({ timeout: 30_000 });
+  await root.getByText("Desktop design").first().click({ timeout: 90_000 });
+  await delay(2000);
+  await page.screenshot({ path: path.join(out, "studio.png") });
+  results.studio = "ok";
+  save();
+
+  await root.getByRole("button", { name: "index.html", exact: true }).first().click();
+  await root.getByRole("button", { name: "Expand inspector", exact: true }).click();
+  await root.getByRole("tab", { name: "Element" }).click();
+  const point = await until("the heading in the preview", async () => {
+    for (const frame of page.frames()) {
+      const heading = frame.getByRole("heading", { name: "Desktop check" });
+      if (!(await heading.isVisible().catch(() => false))) continue;
+      const box = await heading.boundingBox();
+      if (box) return { x: box.x + 24, y: box.y + box.height / 2 };
+    }
+    return null;
+  });
+  await delay(1500);
+  await page.mouse.click(point.x, point.y);
+  const fields = root.locator('textarea, input:not([type]), input[type="text"]');
+  const values = () => fields.evaluateAll((nodes) => nodes.map((node) => node.value));
+  const index = await until("the element's text in the inspector", async () => {
+    const found = (await values()).indexOf("Desktop check");
+    return found < 0 ? null : { found };
+  });
+  await fields.nth(index.found).fill("Edited in the desktop app");
+  await fields.nth(index.found).press("Control+Enter");
+  await until("the saved edit", async () =>
+    (await call("read_design_artifact", { artifactId })).html.includes("Edited in the desktop app"),
+  );
+  await page.screenshot({ path: path.join(out, "element-edit.png") });
+  results.elementEdit = "ok";
+  save();
+
+  const deck = await call("export_design_pptx", { artifactId, editable: true });
+  writeFileSync(path.join(out, deck.fileName), Buffer.from(deck.base64, "base64"));
+  results.editablePptx = { bytes: deck.bytes, slides: deck.slides };
+  const check = await call("check_design", { artifactId });
+  results.selfCheck = check.status;
+  results.ok = true;
+} catch (error) {
+  results.error = String(error?.stack ?? error).slice(0, 2000);
+  await page?.screenshot({ path: path.join(out, "failure.png") }).catch(() => {});
+} finally {
+  save();
+  writeFileSync(path.join(out, "app.log"), log.join(""));
+  try {
+    writeFileSync(path.join(out, "daemon.log"), readFileSync(path.join(home, "daemon.log")));
+  } catch {
+    // The daemon never started.
+  }
+  await client?.close().catch(() => {});
+  if (process.platform === "win32") {
+    spawnSync("taskkill", ["/pid", String(app.pid), "/t", "/f"]);
+  } else {
+    try {
+      process.kill(-app.pid, "SIGKILL");
+    } catch {
+      app.kill("SIGKILL");
+    }
+  }
+}
+console.log(JSON.stringify(results, null, 2));
+process.exit(results.ok ? 0 : 1);

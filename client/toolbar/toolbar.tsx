@@ -152,7 +152,7 @@ function WideToolbar({ actions, studio }: { actions: ToolbarAction[]; studio: St
   const inline = regular.filter((action) => !dropped.has(action.id));
   const moreEntries = regular
     .filter((action) => dropped.has(action.id))
-    .flatMap((action) => [...(entriesById.get(action.id) ?? [])]);
+    .flatMap((action) => entriesById.get(action.id) ?? []);
 
   const pinned = inline.filter((action) => PINNED_ACTION_IDS.includes(action.id));
   const groups = [

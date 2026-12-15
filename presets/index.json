@@ -1,11 +1,11 @@
 {
   "schema": "amble-design-preset-index/1",
   "counts": {
-    "system": 152,
-    "skill": 27,
+    "system": 177,
+    "skill": 45,
     "template": 145,
     "craft": 13,
-    "scaffold": 34
+    "scaffold": 48
   },
   "categories": {
     "system": {
@@ -21,6 +21,7 @@
       "Fintech & Crypto": 7,
       "Automotive": 7,
       "Bold & Expressive": 8,
+      "Brand references": 25,
       "Backend & Data": 9,
       "AI & LLM": 15,
       "Morphism & Effects": 6,
@@ -33,6 +34,7 @@
       "Social & Messaging": 1
     },
     "skill": {
+      "Design method": 18,
       "Animation motion": 11,
       "Image generation": 1,
       "Creative direction": 9,
@@ -74,11 +76,13 @@
       "Device frames": 9,
       "Backgrounds": 6,
       "Browser chrome": 3,
+      "Component snippets": 12,
       "UI primitives": 8,
       "Design systems": 1,
       "Reports": 1,
       "Landing": 1,
       "Surfaces": 1,
+      "Video": 2,
       "App shells": 1,
       "Decks": 1,
       "Dev mockups": 2
@@ -95,7 +99,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147530
+      "bytes": 148420
     },
     {
       "id": "airbnb",
@@ -107,7 +111,7 @@
       "fileCount": 41,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 881477
+      "bytes": 882945
     },
     {
       "id": "airtable",
@@ -119,7 +123,7 @@
       "fileCount": 41,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 255478
+      "bytes": 256946
     },
     {
       "id": "ant",
@@ -131,7 +135,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 148763
+      "bytes": 149653
     },
     {
       "id": "apple",
@@ -143,7 +147,7 @@
       "fileCount": 41,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 591180
+      "bytes": 592648
     },
     {
       "id": "application",
@@ -155,7 +159,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147862
+      "bytes": 148752
     },
     {
       "id": "arc",
@@ -167,7 +171,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 169927
+      "bytes": 170817
     },
     {
       "id": "artistic",
@@ -179,7 +183,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147468
+      "bytes": 148358
     },
     {
       "id": "atelier-zero",
@@ -191,7 +195,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 158795
+      "bytes": 159685
     },
     {
       "id": "bento",
@@ -203,7 +207,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147188
+      "bytes": 148078
     },
     {
       "id": "binance",
@@ -215,7 +219,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 195314
+      "bytes": 196204
     },
     {
       "id": "bmw",
@@ -227,7 +231,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 177280
+      "bytes": 178170
     },
     {
       "id": "bmw-m",
@@ -239,7 +243,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 173356
+      "bytes": 174246
     },
     {
       "id": "bold",
@@ -251,7 +255,307 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 146917
+      "bytes": 147807
+    },
+    {
+      "id": "brand-airbnb",
+      "kind": "system",
+      "name": "Airbnb (brand reference)",
+      "summary": "Airbnb Consumer design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6759
+    },
+    {
+      "id": "brand-apple",
+      "kind": "system",
+      "name": "Apple (brand reference)",
+      "summary": "Apple Consumer design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 7064
+    },
+    {
+      "id": "brand-cal-com",
+      "kind": "system",
+      "name": "Cal.com (brand reference)",
+      "summary": "Cal.com SaaS design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6744
+    },
+    {
+      "id": "brand-coinbase",
+      "kind": "system",
+      "name": "Coinbase (brand reference)",
+      "summary": "Coinbase Fintech design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6659
+    },
+    {
+      "id": "brand-cursor",
+      "kind": "system",
+      "name": "Cursor (brand reference)",
+      "summary": "Cursor Dev Tools design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6759
+    },
+    {
+      "id": "brand-elevenlabs",
+      "kind": "system",
+      "name": "ElevenLabs (brand reference)",
+      "summary": "ElevenLabs AI design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6353
+    },
+    {
+      "id": "brand-ferrari",
+      "kind": "system",
+      "name": "Ferrari (brand reference)",
+      "summary": "Ferrari Luxury design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6865
+    },
+    {
+      "id": "brand-figma",
+      "kind": "system",
+      "name": "Figma (brand reference)",
+      "summary": "Figma Design Tools design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6935
+    },
+    {
+      "id": "brand-framer",
+      "kind": "system",
+      "name": "Framer (brand reference)",
+      "summary": "Framer Design Tools design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6700
+    },
+    {
+      "id": "brand-ibm",
+      "kind": "system",
+      "name": "IBM (brand reference)",
+      "summary": "IBM Enterprise design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 7089
+    },
+    {
+      "id": "brand-linear",
+      "kind": "system",
+      "name": "Linear (brand reference)",
+      "summary": "Linear Productivity design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6956
+    },
+    {
+      "id": "brand-mistral",
+      "kind": "system",
+      "name": "Mistral (brand reference)",
+      "summary": "Mistral AI design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6360
+    },
+    {
+      "id": "brand-nike",
+      "kind": "system",
+      "name": "Nike (brand reference)",
+      "summary": "Nike Retail design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6741
+    },
+    {
+      "id": "brand-notion",
+      "kind": "system",
+      "name": "Notion (brand reference)",
+      "summary": "Notion Productivity design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6913
+    },
+    {
+      "id": "brand-posthog",
+      "kind": "system",
+      "name": "PostHog (brand reference)",
+      "summary": "PostHog Dev Tools design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6862
+    },
+    {
+      "id": "brand-raycast",
+      "kind": "system",
+      "name": "Raycast (brand reference)",
+      "summary": "Raycast Productivity design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6876
+    },
+    {
+      "id": "brand-revolut",
+      "kind": "system",
+      "name": "Revolut (brand reference)",
+      "summary": "Revolut Fintech design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6754
+    },
+    {
+      "id": "brand-runwayml",
+      "kind": "system",
+      "name": "Runway (brand reference)",
+      "summary": "Runway AI design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6398
+    },
+    {
+      "id": "brand-shopify",
+      "kind": "system",
+      "name": "Shopify (brand reference)",
+      "summary": "Shopify E-commerce design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6988
+    },
+    {
+      "id": "brand-spacex",
+      "kind": "system",
+      "name": "SpaceX (brand reference)",
+      "summary": "SpaceX Tech design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6802
+    },
+    {
+      "id": "brand-spotify",
+      "kind": "system",
+      "name": "Spotify (brand reference)",
+      "summary": "Spotify Media design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6875
+    },
+    {
+      "id": "brand-starbucks",
+      "kind": "system",
+      "name": "Starbucks (brand reference)",
+      "summary": "Starbucks Retail design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6883
+    },
+    {
+      "id": "brand-stripe",
+      "kind": "system",
+      "name": "Stripe (brand reference)",
+      "summary": "Stripe Fintech design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6947
+    },
+    {
+      "id": "brand-supabase",
+      "kind": "system",
+      "name": "Supabase (brand reference)",
+      "summary": "Supabase Dev Tools design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 6697
+    },
+    {
+      "id": "brand-vercel",
+      "kind": "system",
+      "name": "Vercel (brand reference)",
+      "summary": "Vercel Dev Tools design reference inspired by public brand materials. Not affiliated with the brand owner.",
+      "license": "MIT",
+      "category": "Brand references",
+      "fileCount": 1,
+      "entry": "DESIGN.md",
+      "creatable": false,
+      "bytes": 7041
     },
     {
       "id": "brutalism",
@@ -263,7 +567,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147107
+      "bytes": 147997
     },
     {
       "id": "bugatti",
@@ -275,7 +579,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 174337
+      "bytes": 175227
     },
     {
       "id": "cafe",
@@ -287,7 +591,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147213
+      "bytes": 148103
     },
     {
       "id": "cal",
@@ -299,7 +603,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 188822
+      "bytes": 189712
     },
     {
       "id": "canva",
@@ -311,7 +615,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 169896
+      "bytes": 170786
     },
     {
       "id": "cisco",
@@ -323,7 +627,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 158539
+      "bytes": 159429
     },
     {
       "id": "claude",
@@ -335,7 +639,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 183350
+      "bytes": 184240
     },
     {
       "id": "clay",
@@ -347,7 +651,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 162432
+      "bytes": 163322
     },
     {
       "id": "claymorphism",
@@ -359,7 +663,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 148139
+      "bytes": 149029
     },
     {
       "id": "clean",
@@ -371,7 +675,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 146985
+      "bytes": 147875
     },
     {
       "id": "clickhouse",
@@ -383,7 +687,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 183665
+      "bytes": 184555
     },
     {
       "id": "cloudflare-kumo",
@@ -395,7 +699,7 @@
       "fileCount": 10,
       "entry": "DESIGN.md",
       "creatable": false,
-      "bytes": 59088
+      "bytes": 59506
     },
     {
       "id": "cohere",
@@ -407,7 +711,7 @@
       "fileCount": 41,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 487877
+      "bytes": 489345
     },
     {
       "id": "coinbase",
@@ -419,7 +723,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 183124
+      "bytes": 184014
     },
     {
       "id": "colorful",
@@ -431,7 +735,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147244
+      "bytes": 148134
     },
     {
       "id": "composio",
@@ -443,7 +747,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 168224
+      "bytes": 169114
     },
     {
       "id": "contemporary",
@@ -455,7 +759,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147582
+      "bytes": 148472
     },
     {
       "id": "corporate",
@@ -467,7 +771,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147482
+      "bytes": 148372
     },
     {
       "id": "cosmic",
@@ -479,7 +783,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147318
+      "bytes": 148208
     },
     {
       "id": "creative",
@@ -491,7 +795,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147351
+      "bytes": 148241
     },
     {
       "id": "cursor",
@@ -503,7 +807,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 199778
+      "bytes": 200668
     },
     {
       "id": "dashboard",
@@ -515,7 +819,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147968
+      "bytes": 148858
     },
     {
       "id": "default",
@@ -527,7 +831,7 @@
       "fileCount": 27,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 175596
+      "bytes": 176588
     },
     {
       "id": "discord",
@@ -539,7 +843,7 @@
       "fileCount": 41,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 328970
+      "bytes": 330438
     },
     {
       "id": "dithered",
@@ -551,7 +855,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147392
+      "bytes": 148282
     },
     {
       "id": "doodle",
@@ -563,7 +867,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 148106
+      "bytes": 148996
     },
     {
       "id": "dramatic",
@@ -575,7 +879,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147299
+      "bytes": 148189
     },
     {
       "id": "duolingo",
@@ -587,7 +891,7 @@
       "fileCount": 41,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 321669
+      "bytes": 323137
     },
     {
       "id": "editorial",
@@ -599,7 +903,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147999
+      "bytes": 148889
     },
     {
       "id": "elegant",
@@ -611,7 +915,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147454
+      "bytes": 148344
     },
     {
       "id": "elevenlabs",
@@ -623,7 +927,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 174548
+      "bytes": 175438
     },
     {
       "id": "energetic",
@@ -635,7 +939,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147439
+      "bytes": 148329
     },
     {
       "id": "enterprise",
@@ -647,7 +951,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147786
+      "bytes": 148676
     },
     {
       "id": "expo",
@@ -659,7 +963,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 165810
+      "bytes": 166700
     },
     {
       "id": "expressive",
@@ -671,7 +975,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147513
+      "bytes": 148403
     },
     {
       "id": "fantasy",
@@ -683,7 +987,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147589
+      "bytes": 148479
     },
     {
       "id": "ferrari",
@@ -695,7 +999,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 173561
+      "bytes": 174451
     },
     {
       "id": "figma",
@@ -707,7 +1011,7 @@
       "fileCount": 41,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 418251
+      "bytes": 419719
     },
     {
       "id": "flat",
@@ -719,7 +1023,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147065
+      "bytes": 147955
     },
     {
       "id": "framer",
@@ -731,7 +1035,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 190462
+      "bytes": 191352
     },
     {
       "id": "friendly",
@@ -743,7 +1047,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147278
+      "bytes": 148168
     },
     {
       "id": "futuristic",
@@ -755,7 +1059,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147373
+      "bytes": 148263
     },
     {
       "id": "github",
@@ -767,7 +1071,7 @@
       "fileCount": 41,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 328749
+      "bytes": 330217
     },
     {
       "id": "glassmorphism",
@@ -779,7 +1083,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 149547
+      "bytes": 150437
     },
     {
       "id": "gradient",
@@ -791,7 +1095,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147664
+      "bytes": 148554
     },
     {
       "id": "hashicorp",
@@ -803,7 +1107,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 190274
+      "bytes": 191164
     },
     {
       "id": "hud",
@@ -815,7 +1119,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 152164
+      "bytes": 153054
     },
     {
       "id": "huggingface",
@@ -827,7 +1131,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 165675
+      "bytes": 166565
     },
     {
       "id": "ibm",
@@ -839,7 +1143,7 @@
       "fileCount": 41,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 573620
+      "bytes": 575088
     },
     {
       "id": "intercom",
@@ -851,7 +1155,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 177220
+      "bytes": 178110
     },
     {
       "id": "kami",
@@ -863,7 +1167,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 200975
+      "bytes": 201865
     },
     {
       "id": "kraken",
@@ -875,7 +1179,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 151323
+      "bytes": 152213
     },
     {
       "id": "lamborghini",
@@ -887,7 +1191,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 168684
+      "bytes": 169574
     },
     {
       "id": "levels",
@@ -899,7 +1203,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147355
+      "bytes": 148245
     },
     {
       "id": "linear-app",
@@ -911,7 +1215,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 182731
+      "bytes": 183621
     },
     {
       "id": "lingo",
@@ -923,7 +1227,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147533
+      "bytes": 148423
     },
     {
       "id": "loom",
@@ -935,7 +1239,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 174175
+      "bytes": 175065
     },
     {
       "id": "lovable",
@@ -947,7 +1251,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 188007
+      "bytes": 188897
     },
     {
       "id": "luxury",
@@ -959,7 +1263,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147787
+      "bytes": 148677
     },
     {
       "id": "mastercard",
@@ -971,7 +1275,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 175351
+      "bytes": 176241
     },
     {
       "id": "material",
@@ -983,7 +1287,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147815
+      "bytes": 148705
     },
     {
       "id": "meta",
@@ -995,7 +1299,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 192610
+      "bytes": 193500
     },
     {
       "id": "minimal",
@@ -1007,7 +1311,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147325
+      "bytes": 148215
     },
     {
       "id": "minimax",
@@ -1019,7 +1323,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 186553
+      "bytes": 187443
     },
     {
       "id": "mintlify",
@@ -1031,7 +1335,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 202127
+      "bytes": 203017
     },
     {
       "id": "miro",
@@ -1043,7 +1347,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 151906
+      "bytes": 152796
     },
     {
       "id": "mission-control",
@@ -1055,7 +1359,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 158847
+      "bytes": 159737
     },
     {
       "id": "mistral-ai",
@@ -1067,7 +1371,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 173085
+      "bytes": 173975
     },
     {
       "id": "modern",
@@ -1079,7 +1383,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147476
+      "bytes": 148366
     },
     {
       "id": "mongodb",
@@ -1091,7 +1395,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 181647
+      "bytes": 182537
     },
     {
       "id": "mono",
@@ -1103,7 +1407,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147662
+      "bytes": 148552
     },
     {
       "id": "neobrutalism",
@@ -1115,7 +1419,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147448
+      "bytes": 148338
     },
     {
       "id": "neon",
@@ -1127,7 +1431,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147123
+      "bytes": 148013
     },
     {
       "id": "neumorphism",
@@ -1139,7 +1443,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 148194
+      "bytes": 149084
     },
     {
       "id": "nike",
@@ -1151,7 +1455,7 @@
       "fileCount": 41,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 617817
+      "bytes": 619285
     },
     {
       "id": "notion",
@@ -1163,7 +1467,7 @@
       "fileCount": 41,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 572064
+      "bytes": 573532
     },
     {
       "id": "nvidia",
@@ -1175,7 +1479,7 @@
       "fileCount": 41,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 543798
+      "bytes": 545266
     },
     {
       "id": "ollama",
@@ -1187,7 +1491,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 192192
+      "bytes": 193082
     },
     {
       "id": "openai",
@@ -1199,7 +1503,7 @@
       "fileCount": 41,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 312066
+      "bytes": 313534
     },
     {
       "id": "opencode-ai",
@@ -1211,7 +1515,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 178383
+      "bytes": 179273
     },
     {
       "id": "pacman",
@@ -1223,7 +1527,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 150549
+      "bytes": 151439
     },
     {
       "id": "paper",
@@ -1235,7 +1539,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147218
+      "bytes": 148108
     },
     {
       "id": "perplexity",
@@ -1247,7 +1551,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 173936
+      "bytes": 174826
     },
     {
       "id": "perspective",
@@ -1259,7 +1563,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147546
+      "bytes": 148436
     },
     {
       "id": "pinterest",
@@ -1271,7 +1575,7 @@
       "fileCount": 41,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 465427
+      "bytes": 466895
     },
     {
       "id": "playstation",
@@ -1283,7 +1587,7 @@
       "fileCount": 41,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 785209
+      "bytes": 786677
     },
     {
       "id": "posthog",
@@ -1295,7 +1599,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 211757
+      "bytes": 212647
     },
     {
       "id": "premium",
@@ -1307,7 +1611,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147563
+      "bytes": 148453
     },
     {
       "id": "professional",
@@ -1319,7 +1623,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147631
+      "bytes": 148521
     },
     {
       "id": "publication",
@@ -1331,7 +1635,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 148093
+      "bytes": 148983
     },
     {
       "id": "raycast",
@@ -1343,7 +1647,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 186370
+      "bytes": 187260
     },
     {
       "id": "refined",
@@ -1355,7 +1659,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147353
+      "bytes": 148243
     },
     {
       "id": "renault",
@@ -1367,7 +1671,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 170566
+      "bytes": 171456
     },
     {
       "id": "replicate",
@@ -1379,7 +1683,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 172763
+      "bytes": 173653
     },
     {
       "id": "resend",
@@ -1391,7 +1695,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 215285
+      "bytes": 216175
     },
     {
       "id": "retro",
@@ -1403,7 +1707,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147152
+      "bytes": 148042
     },
     {
       "id": "revolut",
@@ -1415,7 +1719,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 155593
+      "bytes": 156483
     },
     {
       "id": "runwayml",
@@ -1427,7 +1731,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 187973
+      "bytes": 188863
     },
     {
       "id": "sanity",
@@ -1439,7 +1743,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 168401
+      "bytes": 169291
     },
     {
       "id": "sentry",
@@ -1451,7 +1755,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 182215
+      "bytes": 183105
     },
     {
       "id": "shadcn",
@@ -1463,7 +1767,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 190196
+      "bytes": 191086
     },
     {
       "id": "shopify",
@@ -1475,7 +1779,7 @@
       "fileCount": 41,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 603715
+      "bytes": 605183
     },
     {
       "id": "simple",
@@ -1487,7 +1791,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147234
+      "bytes": 148124
     },
     {
       "id": "skeumorphism",
@@ -1499,7 +1803,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 148326
+      "bytes": 149216
     },
     {
       "id": "slack",
@@ -1511,7 +1815,7 @@
       "fileCount": 41,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 428184
+      "bytes": 429652
     },
     {
       "id": "sleek",
@@ -1523,7 +1827,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147102
+      "bytes": 147992
     },
     {
       "id": "spacex",
@@ -1535,7 +1839,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 177015
+      "bytes": 177905
     },
     {
       "id": "spacious",
@@ -1547,7 +1851,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147198
+      "bytes": 148088
     },
     {
       "id": "spotify",
@@ -1559,7 +1863,7 @@
       "fileCount": 41,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 448051
+      "bytes": 449519
     },
     {
       "id": "starbucks",
@@ -1571,7 +1875,7 @@
       "fileCount": 41,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 993983
+      "bytes": 995451
     },
     {
       "id": "storytelling",
@@ -1583,7 +1887,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147688
+      "bytes": 148578
     },
     {
       "id": "stripe",
@@ -1595,7 +1899,7 @@
       "fileCount": 41,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 649739
+      "bytes": 651207
     },
     {
       "id": "supabase",
@@ -1607,7 +1911,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 201478
+      "bytes": 202368
     },
     {
       "id": "superhuman",
@@ -1619,7 +1923,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 190558
+      "bytes": 191448
     },
     {
       "id": "tesla",
@@ -1631,7 +1935,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 207209
+      "bytes": 208099
     },
     {
       "id": "tetris",
@@ -1643,7 +1947,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 149775
+      "bytes": 150665
     },
     {
       "id": "theverge",
@@ -1655,7 +1959,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 176620
+      "bytes": 177510
     },
     {
       "id": "together-ai",
@@ -1667,7 +1971,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 177523
+      "bytes": 178413
     },
     {
       "id": "tom-modern",
@@ -1679,7 +1983,7 @@
       "fileCount": 4,
       "entry": "DESIGN.md",
       "creatable": false,
-      "bytes": 48821
+      "bytes": 49035
     },
     {
       "id": "totality-festival",
@@ -1691,7 +1995,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 154437
+      "bytes": 155327
     },
     {
       "id": "trading-terminal",
@@ -1703,7 +2007,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 152407
+      "bytes": 153297
     },
     {
       "id": "uber",
@@ -1715,7 +2019,7 @@
       "fileCount": 41,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 574902
+      "bytes": 576370
     },
     {
       "id": "urdu",
@@ -1727,7 +2031,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 174262
+      "bytes": 175152
     },
     {
       "id": "vercel",
@@ -1739,7 +2043,7 @@
       "fileCount": 41,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 615653
+      "bytes": 617121
     },
     {
       "id": "vibrant",
@@ -1751,7 +2055,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147205
+      "bytes": 148095
     },
     {
       "id": "vintage",
@@ -1763,7 +2067,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 147276
+      "bytes": 148166
     },
     {
       "id": "vodafone",
@@ -1775,7 +2079,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 178414
+      "bytes": 179304
     },
     {
       "id": "voltagent",
@@ -1787,7 +2091,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 171412
+      "bytes": 172302
     },
     {
       "id": "warm-editorial",
@@ -1799,7 +2103,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 148677
+      "bytes": 149567
     },
     {
       "id": "warp",
@@ -1811,7 +2115,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 180770
+      "bytes": 181660
     },
     {
       "id": "webex",
@@ -1823,7 +2127,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 157475
+      "bytes": 158365
     },
     {
       "id": "webflow",
@@ -1835,7 +2139,7 @@
       "fileCount": 41,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 260018
+      "bytes": 261486
     },
     {
       "id": "wechat",
@@ -1847,7 +2151,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 179290
+      "bytes": 180180
     },
     {
       "id": "wired",
@@ -1859,7 +2163,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 169777
+      "bytes": 170667
     },
     {
       "id": "wise",
@@ -1871,7 +2175,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 169639
+      "bytes": 170529
     },
     {
       "id": "x-ai",
@@ -1883,7 +2187,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 191824
+      "bytes": 192714
     },
     {
       "id": "xiaohongshu",
@@ -1895,7 +2199,7 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 216575
+      "bytes": 217465
     },
     {
       "id": "zapier",
@@ -1907,7 +2211,19 @@
       "fileCount": 24,
       "entry": "system/kit.html",
       "creatable": false,
-      "bytes": 166032
+      "bytes": 166922
+    },
+    {
+      "id": "accessibility-states",
+      "kind": "skill",
+      "name": "accessibility-states",
+      "summary": "Makes interactive screens usable through semantics, keyboard focus, legible content, and reachable validation, empty, error, and success states. Use when implementing or changing forms, navigation, dialogs, or record actions.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 5389
     },
     {
       "id": "animate",
@@ -1919,7 +2235,31 @@
       "fileCount": 4,
       "entry": "SKILL.md",
       "creatable": false,
-      "bytes": 23878
+      "bytes": 24092
+    },
+    {
+      "id": "app-shell-navigation",
+      "kind": "skill",
+      "name": "app-shell-navigation",
+      "summary": "Connects product navigation, shared records, work areas, and recovery paths. Use for app shells or changes that introduce a destination, detail view, or new entry point into an existing user journey.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 5184
+    },
+    {
+      "id": "artifact-composition",
+      "kind": "skill",
+      "name": "artifact-composition",
+      "summary": "Chooses content structure and useful density for apps, landing pages, case studies, dashboards, pricing, reports, emails, and slides. Use when deciding what belongs in the artifact, not to add a fixed section or feature count.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 5072
     },
     {
       "id": "brandkit",
@@ -1931,7 +2271,7 @@
       "fileCount": 2,
       "entry": "SKILL.md",
       "creatable": false,
-      "bytes": 19540
+      "bytes": 19686
     },
     {
       "id": "brutalist-skill",
@@ -1943,7 +2283,43 @@
       "fileCount": 2,
       "entry": "SKILL.md",
       "creatable": false,
-      "bytes": 11165
+      "bytes": 11311
+    },
+    {
+      "id": "chart-rendering",
+      "kind": "skill",
+      "name": "chart-rendering",
+      "summary": "Renders real chart markup for dashboards, analytics, reports, case studies, metrics, graphs, plots, visualizations, 数据看板, or 图表. Use before writing any chart-shaped UI.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 7439
+    },
+    {
+      "id": "cjk-typography",
+      "kind": "skill",
+      "name": "cjk-typography",
+      "summary": "Sets typography for pages mixing Chinese, Japanese, or Korean with Latin text. Covers line-height, line-break rules, font stacks per locale, letter-spacing pitfalls, mixed-script spacing, body sizes, and vertical writing for editorial Japanese. Use when designing or coding any page whose audience reads zh / ja / ko.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 7529
+    },
+    {
+      "id": "craft-polish",
+      "kind": "skill",
+      "name": "craft-polish",
+      "summary": "Resolves concrete visual and interaction details and exposes meaningful source-backed design choices. Use for finishing a working artifact or implementing useful tweak controls, not automatic extra polish rounds.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 7615
     },
     {
       "id": "creative-director",
@@ -1955,7 +2331,19 @@
       "fileCount": 1,
       "entry": "SKILL.md",
       "creatable": false,
-      "bytes": 3757
+      "bytes": 3869
+    },
+    {
+      "id": "data-viz-recharts",
+      "kind": "skill",
+      "name": "data-viz-recharts",
+      "summary": "Guides Recharts-specific data visualization design. Use when the user explicitly asks for Recharts or an existing artifact already provides the Recharts library; otherwise prefer the chart-rendering skill and inline SVG. Enforces brand-consistent colors, readable axes, and accessible chart patterns.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 6276
     },
     {
       "id": "design-brief",
@@ -1967,7 +2355,7 @@
       "fileCount": 1,
       "entry": "SKILL.md",
       "creatable": false,
-      "bytes": 15140
+      "bytes": 15252
     },
     {
       "id": "design-md",
@@ -1979,7 +2367,19 @@
       "fileCount": 1,
       "entry": "SKILL.md",
       "creatable": false,
-      "bytes": 1922
+      "bytes": 2034
+    },
+    {
+      "id": "design-reference-to-html",
+      "kind": "skill",
+      "name": "design-reference-to-html",
+      "summary": "Recreates an existing visual reference, such as a UI screenshot, mockup export, Figma frame image, dashboard, SaaS screen, empty state, or landing-page capture, as high-quality HTML/CSS or App.jsx. Use only when the user provides a concrete visual reference, not for text-only page design.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 10985
     },
     {
       "id": "design-review",
@@ -1991,7 +2391,19 @@
       "fileCount": 1,
       "entry": "SKILL.md",
       "creatable": false,
-      "bytes": 1983
+      "bytes": 2095
+    },
+    {
+      "id": "design-system-baton",
+      "kind": "skill",
+      "name": "design-system-baton",
+      "summary": "Clarifies when and how to create, repair, or update workspace DESIGN.md. Use for multi-screen work, brand adoption, reusable visual systems, componentized artifacts, or any task where colors, typography, spacing, radius, and component tokens must remain stable across outputs.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 9554
     },
     {
       "id": "emil-design-eng",
@@ -2003,7 +2415,31 @@
       "fileCount": 2,
       "entry": "SKILL.md",
       "creatable": false,
-      "bytes": 30775
+      "bytes": 30921
+    },
+    {
+      "id": "empty-states",
+      "kind": "skill",
+      "name": "empty-states",
+      "summary": "Designs empty-state screens for the three categories that matter: first-use (no records yet), no-results (filter/search returned nothing), and error (network/server failure). Use when a list, table, dashboard, or search surface might render with zero items, and to replace any generic \"No data\" placeholder.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 6656
+    },
+    {
+      "id": "form-layout",
+      "kind": "skill",
+      "name": "form-layout",
+      "summary": "Lays out forms, onboarding, checkout, settings, and any screen with 3+ input fields. Enforces single-column layouts, label-above-input, blur-time validation, multi-step wizards split at logical seams, and 44px touch targets. Use when designing or coding any form-bearing UI.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 6953
     },
     {
       "id": "frontend-design",
@@ -2015,7 +2451,19 @@
       "fileCount": 2,
       "entry": "SKILL.md",
       "creatable": false,
-      "bytes": 16654
+      "bytes": 16800
+    },
+    {
+      "id": "frontend-design-anti-slop",
+      "kind": "skill",
+      "name": "frontend-design-anti-slop",
+      "summary": "Develops a coherent visual direction from the audience, content, and primary task. Use for original interface design or an explicitly requested redesign; preserve established choices during ordinary revisions.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 4631
     },
     {
       "id": "gpt-tasteskill",
@@ -2027,7 +2475,7 @@
       "fileCount": 2,
       "entry": "SKILL.md",
       "creatable": false,
-      "bytes": 10653
+      "bytes": 10799
     },
     {
       "id": "gsap-core",
@@ -2039,7 +2487,7 @@
       "fileCount": 3,
       "entry": "SKILL.md",
       "creatable": false,
-      "bytes": 18972
+      "bytes": 19152
     },
     {
       "id": "gsap-frameworks",
@@ -2051,7 +2499,7 @@
       "fileCount": 3,
       "entry": "SKILL.md",
       "creatable": false,
-      "bytes": 14281
+      "bytes": 14461
     },
     {
       "id": "gsap-performance",
@@ -2063,7 +2511,7 @@
       "fileCount": 3,
       "entry": "SKILL.md",
       "creatable": false,
-      "bytes": 7727
+      "bytes": 7907
     },
     {
       "id": "gsap-plugins",
@@ -2075,7 +2523,7 @@
       "fileCount": 3,
       "entry": "SKILL.md",
       "creatable": false,
-      "bytes": 25838
+      "bytes": 26018
     },
     {
       "id": "gsap-react",
@@ -2087,7 +2535,7 @@
       "fileCount": 3,
       "entry": "SKILL.md",
       "creatable": false,
-      "bytes": 10209
+      "bytes": 10389
     },
     {
       "id": "gsap-scrolltrigger",
@@ -2099,7 +2547,7 @@
       "fileCount": 3,
       "entry": "SKILL.md",
       "creatable": false,
-      "bytes": 22537
+      "bytes": 22717
     },
     {
       "id": "gsap-timeline",
@@ -2111,7 +2559,7 @@
       "fileCount": 3,
       "entry": "SKILL.md",
       "creatable": false,
-      "bytes": 8089
+      "bytes": 8269
     },
     {
       "id": "gsap-utils",
@@ -2123,7 +2571,7 @@
       "fileCount": 3,
       "entry": "SKILL.md",
       "creatable": false,
-      "bytes": 15952
+      "bytes": 16132
     },
     {
       "id": "huashu-art-motion",
@@ -2135,7 +2583,7 @@
       "fileCount": 10,
       "entry": "SKILL.md",
       "creatable": false,
-      "bytes": 440874
+      "bytes": 441292
     },
     {
       "id": "image-to-code-skill",
@@ -2147,7 +2595,19 @@
       "fileCount": 2,
       "entry": "SKILL.md",
       "creatable": false,
-      "bytes": 40565
+      "bytes": 40711
+    },
+    {
+      "id": "loading-skeleton",
+      "kind": "skill",
+      "name": "loading-skeleton",
+      "summary": "Decides when to use skeleton loaders vs spinners vs progressive rendering, and shapes the skeleton to match the real content geometry. Use when loading async content into a list, card grid, table, dashboard, or any surface where perceived performance matters.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 6466
     },
     {
       "id": "minimalist-skill",
@@ -2159,7 +2619,31 @@
       "fileCount": 2,
       "entry": "SKILL.md",
       "creatable": false,
-      "bytes": 10495
+      "bytes": 10641
+    },
+    {
+      "id": "mobile-mock",
+      "kind": "skill",
+      "name": "mobile-mock",
+      "summary": "Adapts app content, navigation, typography, and controls to phone-sized viewports. Use for mobile prototypes or responsive mobile layouts; include device chrome only when explicitly requested.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 4789
+    },
+    {
+      "id": "motion-video",
+      "kind": "skill",
+      "name": "motion-video",
+      "summary": "Authors deterministic frame-driven motion videos and animated reels in App.jsx that play smoothly in the preview timeline and export as self-contained playable HTML. Use when the user asks for a promo video, product launch reel, kinetic typography clip, animated social card, or code-to-video motion piece.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 6746
     },
     {
       "id": "output-skill",
@@ -2171,7 +2655,19 @@
       "fileCount": 2,
       "entry": "SKILL.md",
       "creatable": false,
-      "bytes": 5158
+      "bytes": 5304
+    },
+    {
+      "id": "pitch-deck",
+      "kind": "skill",
+      "name": "pitch-deck",
+      "summary": "Designs polished pitch deck slides and presentation layouts. Use when the user asks for a slide deck, investor pitch, presentation, or multi-slide narrative. Enforces slide structure, whitespace discipline, and one-claim-per-slide rule.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 5360
     },
     {
       "id": "redesign-skill",
@@ -2183,7 +2679,19 @@
       "fileCount": 2,
       "entry": "SKILL.md",
       "creatable": false,
-      "bytes": 17891
+      "bytes": 18037
+    },
+    {
+      "id": "responsive-layout",
+      "kind": "skill",
+      "name": "responsive-layout",
+      "summary": "Designs layouts that hold across mobile, tablet, desktop, and fixed-format preview sizes. Use for landing pages, dashboards, reports, app shells, tables, card grids, browser/device mocks, and any artifact that should not overlap, clip, or collapse when resized.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 5381
     },
     {
       "id": "review-animations",
@@ -2195,7 +2703,7 @@
       "fileCount": 3,
       "entry": "SKILL.md",
       "creatable": false,
-      "bytes": 21098
+      "bytes": 21278
     },
     {
       "id": "soft-skill",
@@ -2207,7 +2715,19 @@
       "fileCount": 2,
       "entry": "SKILL.md",
       "creatable": false,
-      "bytes": 13246
+      "bytes": 13392
+    },
+    {
+      "id": "surface-elevation",
+      "kind": "skill",
+      "name": "surface-elevation",
+      "summary": "Builds a coherent 4-tier surface system (base, raised, overlay, scrim) using lightness deltas and layered shadows instead of one big drop shadow. Replaces the older \"glassmorphism\" mental model — see body for alias note. Use when designing cards, modals, popovers, dropdowns, command palettes, or any layered UI.",
+      "license": "MIT",
+      "category": "Design method",
+      "fileCount": 2,
+      "entry": "SKILL.md",
+      "creatable": false,
+      "bytes": 7262
     },
     {
       "id": "taste-skill",
@@ -2219,7 +2739,7 @@
       "fileCount": 2,
       "entry": "SKILL.md",
       "creatable": false,
-      "bytes": 91620
+      "bytes": 91766
     },
     {
       "id": "taste-skill-v1",
@@ -2231,7 +2751,7 @@
       "fileCount": 2,
       "entry": "SKILL.md",
       "creatable": false,
-      "bytes": 24115
+      "bytes": 24261
     },
     {
       "id": "audio-jingle",
@@ -2243,7 +2763,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 10696
+      "bytes": 10842
     },
     {
       "id": "blog-post",
@@ -2255,7 +2775,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 10760
+      "bytes": 10906
     },
     {
       "id": "clinical-case-report",
@@ -2267,7 +2787,7 @@
       "fileCount": 5,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 73771
+      "bytes": 74019
     },
     {
       "id": "contact-widget",
@@ -2279,7 +2799,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 23209
+      "bytes": 23355
     },
     {
       "id": "critique",
@@ -2291,7 +2811,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 39256
+      "bytes": 39402
     },
     {
       "id": "dashboard",
@@ -2303,7 +2823,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 10650
+      "bytes": 10796
     },
     {
       "id": "dating-web",
@@ -2315,7 +2835,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 18190
+      "bytes": 18336
     },
     {
       "id": "dcf-valuation",
@@ -2327,7 +2847,7 @@
       "fileCount": 2,
       "entry": null,
       "creatable": false,
-      "bytes": 7318
+      "bytes": 7464
     },
     {
       "id": "digital-eguide",
@@ -2339,7 +2859,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 16974
+      "bytes": 17120
     },
     {
       "id": "docs-page",
@@ -2351,7 +2871,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 11057
+      "bytes": 11203
     },
     {
       "id": "email-marketing",
@@ -2363,7 +2883,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 14906
+      "bytes": 15052
     },
     {
       "id": "eng-runbook",
@@ -2375,7 +2895,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 16806
+      "bytes": 16952
     },
     {
       "id": "finance-report",
@@ -2387,7 +2907,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 16874
+      "bytes": 17020
     },
     {
       "id": "flowai-live-dashboard-template",
@@ -2399,7 +2919,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 24127
+      "bytes": 24341
     },
     {
       "id": "gamified-app",
@@ -2411,7 +2931,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 22776
+      "bytes": 22922
     },
     {
       "id": "github-dashboard",
@@ -2423,7 +2943,7 @@
       "fileCount": 7,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 73880
+      "bytes": 74196
     },
     {
       "id": "guizang-ppt",
@@ -2435,7 +2955,7 @@
       "fileCount": 12,
       "entry": "assets/template.html",
       "creatable": true,
-      "bytes": 153266
+      "bytes": 153752
     },
     {
       "id": "hr-onboarding",
@@ -2447,7 +2967,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 17231
+      "bytes": 17377
     },
     {
       "id": "html-ppt-course-module",
@@ -2459,7 +2979,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 40328
+      "bytes": 40474
     },
     {
       "id": "html-ppt-graphify-dark-graph",
@@ -2471,7 +2991,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 34570
+      "bytes": 34720
     },
     {
       "id": "html-ppt-hermes-cyber-terminal",
@@ -2483,7 +3003,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 33890
+      "bytes": 34045
     },
     {
       "id": "html-ppt-knowledge-arch-blueprint",
@@ -2495,7 +3015,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 35239
+      "bytes": 35389
     },
     {
       "id": "html-ppt-obsidian-claude-gradient",
@@ -2507,7 +3027,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 31373
+      "bytes": 31523
     },
     {
       "id": "html-ppt-pitch-deck",
@@ -2519,7 +3039,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 37211
+      "bytes": 37361
     },
     {
       "id": "html-ppt-presenter-mode-reveal",
@@ -2531,7 +3051,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 45778
+      "bytes": 45913
     },
     {
       "id": "html-ppt-product-launch",
@@ -2543,7 +3063,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 35838
+      "bytes": 35973
     },
     {
       "id": "html-ppt-taste-brutalist",
@@ -2555,7 +3075,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 45611
+      "bytes": 45757
     },
     {
       "id": "html-ppt-taste-editorial",
@@ -2567,7 +3087,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 37684
+      "bytes": 37830
     },
     {
       "id": "html-ppt-tech-sharing",
@@ -2579,7 +3099,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 38076
+      "bytes": 38224
     },
     {
       "id": "html-ppt-testing-safety-alert",
@@ -2591,7 +3111,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 35482
+      "bytes": 35628
     },
     {
       "id": "html-ppt-weekly-report",
@@ -2603,7 +3123,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 39100
+      "bytes": 39250
     },
     {
       "id": "html-ppt-xhs-pastel-card",
@@ -2615,7 +3135,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 32533
+      "bytes": 32679
     },
     {
       "id": "html-ppt-xhs-white-editorial",
@@ -2627,7 +3147,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 34399
+      "bytes": 34545
     },
     {
       "id": "html-ppt-zhangzara-8-bit-orbit",
@@ -2639,7 +3159,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 60636
+      "bytes": 60850
     },
     {
       "id": "html-ppt-zhangzara-biennale-yellow",
@@ -2651,7 +3171,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 48330
+      "bytes": 48544
     },
     {
       "id": "html-ppt-zhangzara-block-frame",
@@ -2663,7 +3183,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 54767
+      "bytes": 54981
     },
     {
       "id": "html-ppt-zhangzara-blue-professional",
@@ -2675,7 +3195,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 54279
+      "bytes": 54497
     },
     {
       "id": "html-ppt-zhangzara-bold-poster",
@@ -2687,7 +3207,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 45878
+      "bytes": 46096
     },
     {
       "id": "html-ppt-zhangzara-broadside",
@@ -2699,7 +3219,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 88276
+      "bytes": 88494
     },
     {
       "id": "html-ppt-zhangzara-capsule",
@@ -2711,7 +3231,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 53268
+      "bytes": 53482
     },
     {
       "id": "html-ppt-zhangzara-cartesian",
@@ -2723,7 +3243,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 46864
+      "bytes": 47078
     },
     {
       "id": "html-ppt-zhangzara-cobalt-grid",
@@ -2735,7 +3255,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 60479
+      "bytes": 60682
     },
     {
       "id": "html-ppt-zhangzara-coral",
@@ -2747,7 +3267,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 59943
+      "bytes": 60161
     },
     {
       "id": "html-ppt-zhangzara-creative-mode",
@@ -2759,7 +3279,7 @@
       "fileCount": 5,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 59658
+      "bytes": 59906
     },
     {
       "id": "html-ppt-zhangzara-daisy-days",
@@ -2771,7 +3291,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 101603
+      "bytes": 101817
     },
     {
       "id": "html-ppt-zhangzara-editorial-tri-tone",
@@ -2783,7 +3303,7 @@
       "fileCount": 5,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 68044
+      "bytes": 68292
     },
     {
       "id": "html-ppt-zhangzara-grove",
@@ -2795,7 +3315,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 79487
+      "bytes": 79701
     },
     {
       "id": "html-ppt-zhangzara-long-table",
@@ -2807,7 +3327,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 54514
+      "bytes": 54732
     },
     {
       "id": "html-ppt-zhangzara-mat",
@@ -2819,7 +3339,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 66369
+      "bytes": 66583
     },
     {
       "id": "html-ppt-zhangzara-monochrome",
@@ -2831,7 +3351,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 106825
+      "bytes": 107039
     },
     {
       "id": "html-ppt-zhangzara-neo-grid-bold",
@@ -2843,7 +3363,7 @@
       "fileCount": 5,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 87334
+      "bytes": 87582
     },
     {
       "id": "html-ppt-zhangzara-peoples-platform",
@@ -2855,7 +3375,7 @@
       "fileCount": 5,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 67370
+      "bytes": 67618
     },
     {
       "id": "html-ppt-zhangzara-pin-and-paper",
@@ -2867,7 +3387,7 @@
       "fileCount": 6,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 80361
+      "bytes": 80643
     },
     {
       "id": "html-ppt-zhangzara-pink-script",
@@ -2879,7 +3399,7 @@
       "fileCount": 5,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 76511
+      "bytes": 76759
     },
     {
       "id": "html-ppt-zhangzara-playful",
@@ -2891,7 +3411,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 54933
+      "bytes": 55147
     },
     {
       "id": "html-ppt-zhangzara-raw-grid",
@@ -2903,7 +3423,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 44032
+      "bytes": 44246
     },
     {
       "id": "html-ppt-zhangzara-retro-windows",
@@ -2915,7 +3435,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 61262
+      "bytes": 61476
     },
     {
       "id": "html-ppt-zhangzara-retro-zine",
@@ -2927,7 +3447,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 44200
+      "bytes": 44414
     },
     {
       "id": "html-ppt-zhangzara-sakura-chroma",
@@ -2939,7 +3459,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 68406
+      "bytes": 68620
     },
     {
       "id": "html-ppt-zhangzara-scatterbrain",
@@ -2951,7 +3471,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 63171
+      "bytes": 63385
     },
     {
       "id": "html-ppt-zhangzara-signal",
@@ -2963,7 +3483,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 103487
+      "bytes": 103705
     },
     {
       "id": "html-ppt-zhangzara-soft-editorial",
@@ -2975,7 +3495,7 @@
       "fileCount": 5,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 74902
+      "bytes": 75150
     },
     {
       "id": "html-ppt-zhangzara-stencil-tablet",
@@ -2987,7 +3507,7 @@
       "fileCount": 5,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 76650
+      "bytes": 76898
     },
     {
       "id": "html-ppt-zhangzara-studio",
@@ -2999,7 +3519,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 71908
+      "bytes": 72122
     },
     {
       "id": "html-ppt-zhangzara-vellum",
@@ -3011,7 +3531,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 51950
+      "bytes": 52164
     },
     {
       "id": "ib-pitch-book",
@@ -3023,7 +3543,7 @@
       "fileCount": 7,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 104242
+      "bytes": 104562
     },
     {
       "id": "image-poster",
@@ -3035,7 +3555,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 8498
+      "bytes": 8644
     },
     {
       "id": "invoice",
@@ -3047,7 +3567,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 13584
+      "bytes": 13730
     },
     {
       "id": "kami-deck",
@@ -3059,7 +3579,7 @@
       "fileCount": 3,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 47785
+      "bytes": 47965
     },
     {
       "id": "kami-landing",
@@ -3071,7 +3591,7 @@
       "fileCount": 3,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 34562
+      "bytes": 34742
     },
     {
       "id": "kanban-board",
@@ -3083,7 +3603,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 19711
+      "bytes": 19857
     },
     {
       "id": "live-dashboard",
@@ -3095,7 +3615,7 @@
       "fileCount": 7,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 103151
+      "bytes": 103467
     },
     {
       "id": "magazine-poster",
@@ -3107,7 +3627,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 13671
+      "bytes": 13817
     },
     {
       "id": "marketplace-admin-dashboard",
@@ -3119,7 +3639,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 217719
+      "bytes": 218544
     },
     {
       "id": "marketplace-agency-site",
@@ -3131,7 +3651,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 240091
+      "bytes": 240785
     },
     {
       "id": "marketplace-basic-calculator",
@@ -3143,7 +3663,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 12676
+      "bytes": 12883
     },
     {
       "id": "marketplace-bill-splitter",
@@ -3155,7 +3675,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 16924
+      "bytes": 17132
     },
     {
       "id": "marketplace-business-frontpage",
@@ -3167,7 +3687,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 184749
+      "bytes": 185399
     },
     {
       "id": "marketplace-choice-picker",
@@ -3179,7 +3699,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 11514
+      "bytes": 11726
     },
     {
       "id": "marketplace-clean-blog",
@@ -3191,7 +3711,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 159973
+      "bytes": 160457
     },
     {
       "id": "marketplace-color-spotter",
@@ -3203,7 +3723,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 14475
+      "bytes": 14685
     },
     {
       "id": "marketplace-connect-four",
@@ -3215,7 +3735,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 15868
+      "bytes": 16075
     },
     {
       "id": "marketplace-countdown-timer",
@@ -3227,7 +3747,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 14266
+      "bytes": 14477
     },
     {
       "id": "marketplace-creative-site",
@@ -3239,7 +3759,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 195901
+      "bytes": 196463
     },
     {
       "id": "marketplace-date-picker",
@@ -3251,7 +3771,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 16058
+      "bytes": 16265
     },
     {
       "id": "marketplace-daybook",
@@ -3263,7 +3783,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 118340
+      "bytes": 118523
     },
     {
       "id": "marketplace-drawing-app",
@@ -3275,7 +3795,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 9837
+      "bytes": 10042
     },
     {
       "id": "marketplace-finance-tracker",
@@ -3287,7 +3807,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 12455
+      "bytes": 12664
     },
     {
       "id": "marketplace-focus-clock",
@@ -3299,7 +3819,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 15512
+      "bytes": 15720
     },
     {
       "id": "marketplace-freelancer-portfolio",
@@ -3311,7 +3831,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 211715
+      "bytes": 212365
     },
     {
       "id": "marketplace-grayscale-site",
@@ -3323,7 +3843,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 178045
+      "bytes": 178651
     },
     {
       "id": "marketplace-json-builder",
@@ -3335,7 +3855,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 13141
+      "bytes": 13348
     },
     {
       "id": "marketplace-kanban-board",
@@ -3347,7 +3867,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 22530
+      "bytes": 22740
     },
     {
       "id": "marketplace-keyboard-inspector",
@@ -3359,7 +3879,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 10098
+      "bytes": 10308
     },
     {
       "id": "marketplace-landing-page",
@@ -3371,7 +3891,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 170881
+      "bytes": 171399
     },
     {
       "id": "marketplace-memory-pairs",
@@ -3383,7 +3903,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 15687
+      "bytes": 15894
     },
     {
       "id": "marketplace-number-guess",
@@ -3395,7 +3915,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 18119
+      "bytes": 18327
     },
     {
       "id": "marketplace-phone-formatter",
@@ -3407,7 +3927,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 13545
+      "bytes": 13752
     },
     {
       "id": "marketplace-pixel-art",
@@ -3419,7 +3939,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 12147
+      "bytes": 12354
     },
     {
       "id": "marketplace-play-bootstrap",
@@ -3431,7 +3951,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 127490
+      "bytes": 127759
     },
     {
       "id": "marketplace-project-desk",
@@ -3443,7 +3963,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 118023
+      "bytes": 118206
     },
     {
       "id": "marketplace-resume-site",
@@ -3455,7 +3975,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 193215
+      "bytes": 194261
     },
     {
       "id": "marketplace-shop-homepage",
@@ -3467,7 +3987,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 175852
+      "bytes": 176194
     },
     {
       "id": "marketplace-stockroom",
@@ -3479,7 +3999,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 117770
+      "bytes": 117953
     },
     {
       "id": "marketplace-text-transformer",
@@ -3491,7 +4011,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 16471
+      "bytes": 16678
     },
     {
       "id": "marketplace-tic-tac-toe",
@@ -3503,7 +4023,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 12880
+      "bytes": 13087
     },
     {
       "id": "marketplace-todo-list",
@@ -3515,7 +4035,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 10564
+      "bytes": 10771
     },
     {
       "id": "marketplace-typing-practice",
@@ -3527,7 +4047,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 17432
+      "bytes": 17639
     },
     {
       "id": "marketplace-water-tracker",
@@ -3539,7 +4059,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 12439
+      "bytes": 12649
     },
     {
       "id": "marketplace-web-quiz",
@@ -3551,7 +4071,7 @@
       "fileCount": 1,
       "entry": "index.html",
       "creatable": true,
-      "bytes": 11982
+      "bytes": 12189
     },
     {
       "id": "meeting-notes",
@@ -3563,7 +4083,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 14691
+      "bytes": 14837
     },
     {
       "id": "mobile-app",
@@ -3575,7 +4095,7 @@
       "fileCount": 5,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 46734
+      "bytes": 46982
     },
     {
       "id": "mobile-onboarding",
@@ -3587,7 +4107,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 11973
+      "bytes": 12119
     },
     {
       "id": "motion-frames",
@@ -3599,7 +4119,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 13680
+      "bytes": 13826
     },
     {
       "id": "open-design-landing-deck",
@@ -3611,7 +4131,7 @@
       "fileCount": 6,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 150134
+      "bytes": 150416
     },
     {
       "id": "orbit-general",
@@ -3623,7 +4143,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 64612
+      "bytes": 64758
     },
     {
       "id": "orbit-github",
@@ -3635,7 +4155,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 36910
+      "bytes": 37056
     },
     {
       "id": "orbit-gmail",
@@ -3647,7 +4167,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 34158
+      "bytes": 34304
     },
     {
       "id": "orbit-linear",
@@ -3659,7 +4179,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 36488
+      "bytes": 36634
     },
     {
       "id": "orbit-notion",
@@ -3671,7 +4191,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 26280
+      "bytes": 26426
     },
     {
       "id": "pm-spec",
@@ -3683,7 +4203,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 17185
+      "bytes": 17331
     },
     {
       "id": "pricing-page",
@@ -3695,7 +4215,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 11137
+      "bytes": 11283
     },
     {
       "id": "saas-landing",
@@ -3707,7 +4227,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 13549
+      "bytes": 13695
     },
     {
       "id": "simple-deck",
@@ -3719,7 +4239,7 @@
       "fileCount": 5,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 44235
+      "bytes": 44487
     },
     {
       "id": "social-carousel",
@@ -3731,7 +4251,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 15491
+      "bytes": 15637
     },
     {
       "id": "social-media-dashboard",
@@ -3743,7 +4263,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 61243
+      "bytes": 61389
     },
     {
       "id": "social-media-matrix-tracker-template",
@@ -3755,7 +4275,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 138147
+      "bytes": 138361
     },
     {
       "id": "sprite-animation",
@@ -3767,7 +4287,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 19629
+      "bytes": 19775
     },
     {
       "id": "team-okrs",
@@ -3779,7 +4299,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 14774
+      "bytes": 14920
     },
     {
       "id": "trading-analysis-dashboard-template",
@@ -3791,7 +4311,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 29788
+      "bytes": 30002
     },
     {
       "id": "tweaks",
@@ -3803,7 +4323,7 @@
       "fileCount": 3,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 53911
+      "bytes": 54091
     },
     {
       "id": "video-shortform",
@@ -3815,7 +4335,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 9545
+      "bytes": 9691
     },
     {
       "id": "waitlist-page",
@@ -3827,7 +4347,7 @@
       "fileCount": 4,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 45534
+      "bytes": 45748
     },
     {
       "id": "web-prototype",
@@ -3839,7 +4359,7 @@
       "fileCount": 5,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 44417
+      "bytes": 44665
     },
     {
       "id": "web-prototype-taste-brutalist",
@@ -3851,7 +4371,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 27234
+      "bytes": 27380
     },
     {
       "id": "web-prototype-taste-editorial",
@@ -3863,7 +4383,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 23125
+      "bytes": 23271
     },
     {
       "id": "web-prototype-taste-soft",
@@ -3875,7 +4395,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 30158
+      "bytes": 30304
     },
     {
       "id": "webgl-experience",
@@ -3887,7 +4407,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 10521
+      "bytes": 10671
     },
     {
       "id": "weekly-update",
@@ -3899,7 +4419,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 21666
+      "bytes": 21816
     },
     {
       "id": "wireframe-annotated",
@@ -3911,7 +4431,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 18831
+      "bytes": 18977
     },
     {
       "id": "wireframe-greybox",
@@ -3923,7 +4443,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 19001
+      "bytes": 19147
     },
     {
       "id": "wireframe-mobile-flow",
@@ -3935,7 +4455,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 24212
+      "bytes": 24358
     },
     {
       "id": "wireframe-sketch",
@@ -3947,7 +4467,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": true,
-      "bytes": 21455
+      "bytes": 21601
     },
     {
       "id": "worker-visualizer",
@@ -3959,7 +4479,7 @@
       "fileCount": 2,
       "entry": "example.html",
       "creatable": false,
-      "bytes": 11024
+      "bytes": 11170
     },
     {
       "id": "x-research",
@@ -3971,7 +4491,7 @@
       "fileCount": 1,
       "entry": null,
       "creatable": false,
-      "bytes": 4921
+      "bytes": 5033
     },
     {
       "id": "future-sections",
@@ -3983,7 +4503,7 @@
       "fileCount": 1,
       "entry": "FUTURE_SECTIONS.md",
       "creatable": false,
-      "bytes": 1111
+      "bytes": 1223
     },
     {
       "id": "readme",
@@ -3995,7 +4515,7 @@
       "fileCount": 1,
       "entry": "README.md",
       "creatable": false,
-      "bytes": 7257
+      "bytes": 7369
     },
     {
       "id": "accessibility-baseline",
@@ -4007,7 +4527,7 @@
       "fileCount": 1,
       "entry": "accessibility-baseline.md",
       "creatable": false,
-      "bytes": 14028
+      "bytes": 14140
     },
     {
       "id": "animation-discipline",
@@ -4019,7 +4539,7 @@
       "fileCount": 1,
       "entry": "animation-discipline.md",
       "creatable": false,
-      "bytes": 10184
+      "bytes": 10296
     },
     {
       "id": "anti-ai-slop",
@@ -4031,7 +4551,7 @@
       "fileCount": 1,
       "entry": "anti-ai-slop.md",
       "creatable": false,
-      "bytes": 5026
+      "bytes": 5138
     },
     {
       "id": "color",
@@ -4043,7 +4563,7 @@
       "fileCount": 1,
       "entry": "color.md",
       "creatable": false,
-      "bytes": 3918
+      "bytes": 4030
     },
     {
       "id": "form-validation",
@@ -4055,7 +4575,7 @@
       "fileCount": 1,
       "entry": "form-validation.md",
       "creatable": false,
-      "bytes": 18475
+      "bytes": 18587
     },
     {
       "id": "laws-of-ux",
@@ -4067,7 +4587,7 @@
       "fileCount": 1,
       "entry": "laws-of-ux.md",
       "creatable": false,
-      "bytes": 18649
+      "bytes": 18761
     },
     {
       "id": "rtl-and-bidi",
@@ -4079,7 +4599,7 @@
       "fileCount": 1,
       "entry": "rtl-and-bidi.md",
       "creatable": false,
-      "bytes": 13238
+      "bytes": 13350
     },
     {
       "id": "state-coverage",
@@ -4091,7 +4611,7 @@
       "fileCount": 1,
       "entry": "state-coverage.md",
       "creatable": false,
-      "bytes": 8129
+      "bytes": 8241
     },
     {
       "id": "typography-hierarchy-editorial",
@@ -4103,7 +4623,7 @@
       "fileCount": 1,
       "entry": "typography-hierarchy-editorial.md",
       "creatable": false,
-      "bytes": 9818
+      "bytes": 9930
     },
     {
       "id": "typography-hierarchy",
@@ -4115,7 +4635,7 @@
       "fileCount": 1,
       "entry": "typography-hierarchy.md",
       "creatable": false,
-      "bytes": 8623
+      "bytes": 8735
     },
     {
       "id": "typography",
@@ -4127,7 +4647,7 @@
       "fileCount": 1,
       "entry": "typography.md",
       "creatable": false,
-      "bytes": 5656
+      "bytes": 5768
     },
     {
       "id": "android-frame",
@@ -4139,7 +4659,7 @@
       "fileCount": 1,
       "entry": "android.jsx",
       "creatable": false,
-      "bytes": 10504
+      "bytes": 10616
     },
     {
       "id": "animated-gradient-bg",
@@ -4151,7 +4671,7 @@
       "fileCount": 1,
       "entry": "animated-gradient.css",
       "creatable": false,
-      "bytes": 1256
+      "bytes": 1368
     },
     {
       "id": "aurora-mesh-bg",
@@ -4163,7 +4683,7 @@
       "fileCount": 1,
       "entry": "aurora-mesh.css",
       "creatable": false,
-      "bytes": 1250
+      "bytes": 1362
     },
     {
       "id": "bento-grid-bg",
@@ -4175,7 +4695,7 @@
       "fileCount": 1,
       "entry": "bento-grid.css",
       "creatable": false,
-      "bytes": 1444
+      "bytes": 1556
     },
     {
       "id": "browser-arc",
@@ -4187,7 +4707,7 @@
       "fileCount": 1,
       "entry": "arc.jsx",
       "creatable": false,
-      "bytes": 3043
+      "bytes": 3155
     },
     {
       "id": "browser-chrome",
@@ -4199,7 +4719,7 @@
       "fileCount": 1,
       "entry": "chrome.jsx",
       "creatable": false,
-      "bytes": 3759
+      "bytes": 3843
     },
     {
       "id": "browser-safari",
@@ -4211,7 +4731,43 @@
       "fileCount": 1,
       "entry": "safari.jsx",
       "creatable": false,
-      "bytes": 2849
+      "bytes": 2961
+    },
+    {
+      "id": "calendar",
+      "kind": "scaffold",
+      "name": "Calendar snippet",
+      "summary": "Month-view calendar with events. Includes prev/next/today navigation, weekday header, day cells with up to 2 inline events + \"more\" indicator, hover tooltips, and a selected-day detail panel. Use when the brief asks for \"calendar\", \"schedule\", \"month view\", or \"events\".",
+      "license": "MIT",
+      "category": "Component snippets",
+      "fileCount": 1,
+      "entry": "calendar.jsx",
+      "creatable": false,
+      "bytes": 14701
+    },
+    {
+      "id": "chart-svg",
+      "kind": "scaffold",
+      "name": "Chart svg snippet",
+      "summary": "Inline SVG charts — line, area, bar, donut, sparkline. No external chart libs. Pick the variant that matches the data shape (time-series → line/area, categorical → bar, share-of-total → donut, dense KPI inline → sparkline). All numerical labels render in DM Sans / mono with tabular figures, never italic.",
+      "license": "MIT",
+      "category": "Component snippets",
+      "fileCount": 1,
+      "entry": "chart-svg.jsx",
+      "creatable": false,
+      "bytes": 10905
+    },
+    {
+      "id": "chat-ui",
+      "kind": "scaffold",
+      "name": "Chat ui snippet",
+      "summary": "Conversational AI / chat interface. Includes user / assistant bubbles, animated thinking dots with collapsible reasoning, tool-call card with collapsible output, and streaming bubble with typewriter cursor. Use when the brief asks for \"chat\", \"conversation\", \"AI assistant\", \"agent UI\", or \"messaging\".",
+      "license": "MIT",
+      "category": "Component snippets",
+      "fileCount": 1,
+      "entry": "chat-ui.jsx",
+      "creatable": false,
+      "bytes": 17682
     },
     {
       "id": "cmdk-palette",
@@ -4223,7 +4779,31 @@
       "fileCount": 1,
       "entry": "cmdk-palette.jsx",
       "creatable": false,
-      "bytes": 3625
+      "bytes": 3737
+    },
+    {
+      "id": "dashboard",
+      "kind": "scaffold",
+      "name": "Dashboard snippet",
+      "summary": "Internal data dashboards / admin consoles. Three variants: dark ops console with KPI strip + sparkline grid, light analytics with chart hero + breakdown tiles, and finance-style ledger with bold currency KPIs. Numbers always render in DM Sans bold or JetBrains Mono with tabular figures — never italic serif.",
+      "license": "MIT",
+      "category": "Component snippets",
+      "fileCount": 1,
+      "entry": "dashboard.jsx",
+      "creatable": false,
+      "bytes": 21216
+    },
+    {
+      "id": "data-table",
+      "kind": "scaffold",
+      "name": "Data table snippet",
+      "summary": "Admin / dashboard data table. Sortable columns, filter input, row selection with bulk actions, pagination, status badges, and inline usage bars. Use when the brief asks for \"users table\", \"admin panel\", \"data grid\", or \"list view\".",
+      "license": "MIT",
+      "category": "Component snippets",
+      "fileCount": 1,
+      "entry": "data-table.jsx",
+      "creatable": false,
+      "bytes": 16543
     },
     {
       "id": "design-system-starter",
@@ -4235,7 +4815,7 @@
       "fileCount": 1,
       "entry": "DESIGN.md",
       "creatable": false,
-      "bytes": 3093
+      "bytes": 3179
     },
     {
       "id": "dot-grid-bg",
@@ -4247,7 +4827,7 @@
       "fileCount": 1,
       "entry": "dot-grid.css",
       "creatable": false,
-      "bytes": 1093
+      "bytes": 1205
     },
     {
       "id": "drawer",
@@ -4259,7 +4839,19 @@
       "fileCount": 1,
       "entry": "drawer.jsx",
       "creatable": false,
-      "bytes": 4154
+      "bytes": 4266
+    },
+    {
+      "id": "editorial-typography",
+      "kind": "scaffold",
+      "name": "Editorial typography snippet",
+      "summary": "Editorial / long-form layout. Magazine-style typography for essays, journals, op-eds. Three variants: classical essay (drop cap, single column, pull quote), magazine spread (asymmetric two-column with sidebar), and minimal poetry layout (centered, generous whitespace, italic display). Numerical figures (read time, dates, page numbers) render in DM Sans / JetBrains Mono — never italic serif.",
+      "license": "MIT",
+      "category": "Component snippets",
+      "fileCount": 1,
+      "entry": "editorial-typography.jsx",
+      "creatable": false,
+      "bytes": 12646
     },
     {
       "id": "empty-states",
@@ -4271,7 +4863,7 @@
       "fileCount": 1,
       "entry": "empty-states.jsx",
       "creatable": false,
-      "bytes": 2840
+      "bytes": 2952
     },
     {
       "id": "executive-brief-report",
@@ -4283,7 +4875,7 @@
       "fileCount": 1,
       "entry": "executive-brief.html",
       "creatable": false,
-      "bytes": 7240
+      "bytes": 7326
     },
     {
       "id": "file-tree",
@@ -4295,7 +4887,7 @@
       "fileCount": 1,
       "entry": "file-tree.jsx",
       "creatable": false,
-      "bytes": 2598
+      "bytes": 2710
     },
     {
       "id": "foldable-frame",
@@ -4307,7 +4899,31 @@
       "fileCount": 1,
       "entry": "foldable.jsx",
       "creatable": false,
-      "bytes": 2512
+      "bytes": 2624
+    },
+    {
+      "id": "footers",
+      "kind": "scaffold",
+      "name": "Footers snippet",
+      "summary": "Site / app footer sections. Four variants: mega 5-column with brand + social, ultra-minimal one-line, dense 6-column link grid, and brand block + newsletter signup. Pick the variant that matches the page weight (mega for marketing, minimal for app).",
+      "license": "MIT",
+      "category": "Component snippets",
+      "fileCount": 1,
+      "entry": "footers.jsx",
+      "creatable": false,
+      "bytes": 15829
+    },
+    {
+      "id": "glassmorphism",
+      "kind": "scaffold",
+      "name": "Glassmorphism snippet",
+      "summary": "Glassmorphism / liquid-glass surfaces (iOS 26 / visionOS feel). Three variants: now-playing card, settings panel with toggle rows, and notification stack. Pair with a vivid gradient background — the blur is what sells it. Use sparingly; glass on flat backgrounds looks muddy.",
+      "license": "MIT",
+      "category": "Component snippets",
+      "fileCount": 1,
+      "entry": "glassmorphism.jsx",
+      "creatable": false,
+      "bytes": 11058
     },
     {
       "id": "glassmorphism-bg",
@@ -4319,7 +4935,19 @@
       "fileCount": 1,
       "entry": "glassmorphism.css",
       "creatable": false,
-      "bytes": 1358
+      "bytes": 1470
+    },
+    {
+      "id": "heroes",
+      "kind": "scaffold",
+      "name": "Heroes snippet",
+      "summary": "Marketing landing-page hero sections. Five variants: centered CTA with badge, left-aligned with image slot, split-screen, video / animated background, and minimal serif typography. Pick the variant that matches the brand voice; copy its function into your file and override the `tokens` prop to recolor.",
+      "license": "MIT",
+      "category": "Component snippets",
+      "fileCount": 1,
+      "entry": "heroes.jsx",
+      "creatable": false,
+      "bytes": 20474
     },
     {
       "id": "ipad-frame",
@@ -4331,7 +4959,7 @@
       "fileCount": 1,
       "entry": "ipad.jsx",
       "creatable": false,
-      "bytes": 2776
+      "bytes": 2888
     },
     {
       "id": "iphone-16-pro-frame",
@@ -4343,7 +4971,7 @@
       "fileCount": 1,
       "entry": "iphone-16-pro.jsx",
       "creatable": false,
-      "bytes": 3212
+      "bytes": 3324
     },
     {
       "id": "iphone-frame",
@@ -4355,7 +4983,7 @@
       "fileCount": 1,
       "entry": "iphone.jsx",
       "creatable": false,
-      "bytes": 2318
+      "bytes": 2430
     },
     {
       "id": "kanban-board",
@@ -4367,7 +4995,7 @@
       "fileCount": 1,
       "entry": "kanban-board.jsx",
       "creatable": false,
-      "bytes": 4723
+      "bytes": 4835
     },
     {
       "id": "landing-hero",
@@ -4379,7 +5007,19 @@
       "fileCount": 1,
       "entry": "hero.jsx",
       "creatable": false,
-      "bytes": 4039
+      "bytes": 4128
+    },
+    {
+      "id": "landing-page",
+      "kind": "scaffold",
+      "name": "Landing page snippet",
+      "summary": "Full marketing landing pages — hero + social proof + features + testimonial + CTA. Three variants: editorial-serif (Fraunces, generous whitespace), product-tech (dense feature grid, dark accents), and minimal- startup (single column, big type, single CTA). For just the hero section, use heroes.jsx instead.",
+      "license": "MIT",
+      "category": "Component snippets",
+      "fileCount": 1,
+      "entry": "landing-page.jsx",
+      "creatable": false,
+      "bytes": 19072
     },
     {
       "id": "macbook-pro-16-2024-frame",
@@ -4391,7 +5031,7 @@
       "fileCount": 1,
       "entry": "macbook-pro-16-2024.jsx",
       "creatable": false,
-      "bytes": 3539
+      "bytes": 3651
     },
     {
       "id": "macos-safari-frame",
@@ -4403,7 +5043,7 @@
       "fileCount": 1,
       "entry": "macos-safari.jsx",
       "creatable": false,
-      "bytes": 9494
+      "bytes": 9569
     },
     {
       "id": "neubrutalism-surface",
@@ -4415,7 +5055,7 @@
       "fileCount": 1,
       "entry": "neubrutalism.css",
       "creatable": false,
-      "bytes": 1999
+      "bytes": 2111
     },
     {
       "id": "noise-grain-bg",
@@ -4427,7 +5067,31 @@
       "fileCount": 1,
       "entry": "noise-grain.css",
       "creatable": false,
-      "bytes": 1495
+      "bytes": 1607
+    },
+    {
+      "id": "pricing",
+      "kind": "scaffold",
+      "name": "Pricing snippet",
+      "summary": "SaaS / product pricing sections. Four variants: 3-tier cards with highlighted plan, full feature comparison table, single-CTA flat-price hero, and freemium with monthly/annual toggle. Pick the variant that matches the pricing model.",
+      "license": "MIT",
+      "category": "Component snippets",
+      "fileCount": 1,
+      "entry": "pricing.jsx",
+      "creatable": false,
+      "bytes": 22814
+    },
+    {
+      "id": "product-launch-video",
+      "kind": "scaffold",
+      "name": "Product launch video",
+      "summary": "JSX 16:9 frame-driven product launch video starter (1280x720, 30fps, 3 scenes) with VIDEO_CONFIG, Sequence, spring motion, and TWEAK_DEFAULTS.",
+      "license": "MIT",
+      "category": "Video",
+      "fileCount": 1,
+      "entry": "product-launch-16-9.jsx",
+      "creatable": false,
+      "bytes": 10689
     },
     {
       "id": "saas-sidebar-shell",
@@ -4439,7 +5103,7 @@
       "fileCount": 1,
       "entry": "saas-sidebar.jsx",
       "creatable": false,
-      "bytes": 11736
+      "bytes": 11848
     },
     {
       "id": "skeleton-set",
@@ -4451,7 +5115,7 @@
       "fileCount": 1,
       "entry": "skeleton-set.jsx",
       "creatable": false,
-      "bytes": 3848
+      "bytes": 3960
     },
     {
       "id": "slide-16-9-deck",
@@ -4463,7 +5127,31 @@
       "fileCount": 1,
       "entry": "slide-16-9.html",
       "creatable": false,
-      "bytes": 11084
+      "bytes": 11196
+    },
+    {
+      "id": "slide-deck",
+      "kind": "scaffold",
+      "name": "Slide deck snippet",
+      "summary": "16:9 pitch / keynote slides. Four variants: editorial title slide, section divider with chapter number, two-column body with visual, and big-number stat slide. Pick whichever frame fits the slide; copy its function into your artifact and swap the copy. Page number strip auto-renders.",
+      "license": "MIT",
+      "category": "Component snippets",
+      "fileCount": 1,
+      "entry": "slide-deck.jsx",
+      "creatable": false,
+      "bytes": 11504
+    },
+    {
+      "id": "social-reel-video",
+      "kind": "scaffold",
+      "name": "Social reel video",
+      "summary": "JSX 9:16 vertical frame-driven social reel starter (720x1280, 30fps, 3 scenes) with VIDEO_CONFIG, kinetic typography, and TWEAK_DEFAULTS.",
+      "license": "MIT",
+      "category": "Video",
+      "fileCount": 1,
+      "entry": "social-reel-9-16.jsx",
+      "creatable": false,
+      "bytes": 8538
     },
     {
       "id": "stepper",
@@ -4475,7 +5163,7 @@
       "fileCount": 1,
       "entry": "stepper.jsx",
       "creatable": false,
-      "bytes": 3258
+      "bytes": 3370
     },
     {
       "id": "terminal",
@@ -4487,7 +5175,7 @@
       "fileCount": 1,
       "entry": "terminal.html",
       "creatable": false,
-      "bytes": 4773
+      "bytes": 4885
     },
     {
       "id": "toast",
@@ -4499,7 +5187,7 @@
       "fileCount": 1,
       "entry": "toast.jsx",
       "creatable": false,
-      "bytes": 4010
+      "bytes": 4122
     },
     {
       "id": "vision-pro-frame",
@@ -4511,7 +5199,7 @@
       "fileCount": 1,
       "entry": "vision-pro.jsx",
       "creatable": false,
-      "bytes": 2888
+      "bytes": 3000
     },
     {
       "id": "vscode",
@@ -4523,7 +5211,7 @@
       "fileCount": 1,
       "entry": "vscode.jsx",
       "creatable": false,
-      "bytes": 4346
+      "bytes": 4458
     },
     {
       "id": "watch-frame",
@@ -4535,7 +5223,7 @@
       "fileCount": 1,
       "entry": "watch.jsx",
       "creatable": false,
-      "bytes": 7392
+      "bytes": 7504
     }
   ]
 }

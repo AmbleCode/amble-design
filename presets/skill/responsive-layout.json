@@ -1,0 +1,30 @@
+{
+  "schema": "amble-design-preset/1",
+  "id": "responsive-layout",
+  "kind": "skill",
+  "name": "responsive-layout",
+  "summary": "Designs layouts that hold across mobile, tablet, desktop, and fixed-format preview sizes. Use for landing pages, dashboards, reports, app shells, tables, card grids, browser/device mocks, and any artifact that should not overlap, clip, or collapse when resized.",
+  "license": "MIT",
+  "category": "Design method",
+  "fileCount": 2,
+  "entry": "SKILL.md",
+  "creatable": false,
+  "source": {
+    "repository": "https://github.com/OpenCoworkAI/open-codesign",
+    "commit": "8895609c92847365aae88983b121415430072366",
+    "path": "apps/desktop/resources/templates/skills/responsive-layout.md"
+  },
+  "modification": "The upstream file is stored as SKILL.md beside upstream's LICENSE. CRLF normalised to LF; an Amble Design note was added after the frontmatter. Nothing else is changed.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "mediaType": "text/plain",
+      "content": "MIT License\n\nCopyright (c) 2026 OpenCoworkAI Contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "path": "SKILL.md",
+      "mediaType": "text/markdown",
+      "content": "---\nschemaVersion: 1\nname: responsive-layout\ndescription: >\n  Designs layouts that hold across mobile, tablet, desktop, and fixed-format\n  preview sizes. Use for landing pages, dashboards, reports, app shells,\n  tables, card grids, browser/device mocks, and any artifact that should not\n  overlap, clip, or collapse when resized.\naliases: [responsive, layout, breakpoints, mobile-desktop, resize]\ndependencies: []\nvalidationHints:\n  - layout uses stable constraints instead of viewport-scaled type\n  - mobile and desktop arrangements avoid overlap and horizontal clipping\ntrigger:\n  providers: ['*']\n  scope: system\ndisable_model_invocation: false\nuser_invocable: true\n---\n\n> Amble Design note: this method was written for an agent with another set of tools. Here, `skill(name)` is get_design_preset with kind \"skill\" (a `brand:<slug>` reference is kind \"system\", id `brand-<slug>`), `scaffold()` is get_design_preset with kind \"scaffold\", and there is no `done()` or `gen_image()`. Store the result with create_design_artifact or update_design_artifact.\n\n## Layout Contract\n\nStart with the artifact's format:\n\n- Fixed slide/report: preserve the intended aspect ratio and scale the whole\n  canvas predictably.\n- App/tool surface: adapt layout structure across viewport widths.\n- Mobile mock: design for the phone viewport without adding fake device chrome\n  unless requested.\n- Browser/device frame: keep chrome stable and let only the screen content adapt.\n\n## Responsive Rules\n\n- Use `box-sizing: border-box` globally.\n- Set stable dimensions with `minmax()`, `clamp()` for container sizes, `aspect-ratio`,\n  and `max-width`; do not let hover labels resize grids.\n- Do not scale font size directly with viewport width. Use discrete type sizes\n  or `clamp()` with conservative bounds for display type only.\n- Never use negative letter-spacing on small text. Use `letter-spacing: 0` for\n  normal UI text.\n- Prefer CSS grid for large layout changes and flex for local alignment.\n- Tables on small screens need one of: horizontal scroll with sticky first\n  column, card rows, or a reduced-column summary.\n\n## Breakpoints\n\nUse content-driven breakpoints, but these defaults are safe:\n\n- `<= 640px`: single column, compact nav, full-width primary actions.\n- `641-1024px`: two-column or split layout when content has enough width.\n- `> 1024px`: full shell, sidebar, wider data grids, secondary panels.\n\n## Fixed-Format Artifacts\n\nFor slides, decks, and report pages:\n\n- Use one outer canvas with `aspect-ratio`.\n- Keep all content inside the canvas; no fixed viewport-positioned elements\n  unless they are controls outside the exported artifact.\n- Match page counters to actual slide/page count.\n- Use responsive scaling on the canvas, not scattered viewport math.\n\n## Anti-Overlap Check\n\nBefore preview or `done()`:\n\n- Longest button label fits its container.\n- Cards do not change size on hover.\n- Fixed headers/footers do not cover content.\n- Mobile nav does not overlap safe-area or bottom actions.\n- Wide charts, tables, and code blocks have deliberate overflow handling.\n"
+    }
+  ]
+}

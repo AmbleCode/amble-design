@@ -51,6 +51,7 @@ export function registerStreamCActions(
       if (error instanceof DeckNotesError) throw error;
       throw new Error(
         "LYRE_DESIGN_NOTES_UNSAFE: The notes could not be placed safely in this deck.",
+        { cause: error },
       );
     }
     return service.update(input, context, {

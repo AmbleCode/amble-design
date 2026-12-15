@@ -1,15 +1,19 @@
-import { spawn, type ChildProcess, type SpawnOptions } from "node:child_process";
-import { mkdir, mkdtemp, readFile, readdir, rm, stat, unlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm, stat, unlink } from "node:fs/promises";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { EXPORT_MAX_BYTES } from "../../shared/actions/stream-d";
 import { DESIGN_MAX_DOCUMENT_BYTES } from "../../shared/design";
+import { inlineExportAssets } from "../../shared/inline-assets";
+import { guardLaunch, withBrowser, withDeadline } from "../checks/browser";
+import { loadChecksCore, type ChecksCore } from "../checks/core";
 import type { BrowserInfo } from "./browser";
+import { designAssets, resolveSource, type DesignFiles } from "./documents";
 
 /**
- * Server-side PNG and PDF rendering with a locally installed Chromium-family browser, started as a
- * short-lived headless process with its own throwaway profile. No dependency, no DevTools socket,
- * no download. See the "Server exports" section of README.md for what this does and does not do.
+ * Server-side PNG, PDF and slide rendering with a locally installed Chromium-family browser. The
+ * design's scripts run, so every launch goes through the design checks' isolation: no network, a
+ * throwaway profile, a DevTools pipe rather than a port, the Chrome sandbox on and a deadline that
+ * kills the browser. The design's files are written into the page, so nothing is read from disk.
+ * See the "Server exports" section of README.md.
  */
 
 export type RenderFormat = "png" | "pdf";
@@ -19,44 +23,11 @@ export interface RenderViewport {
   height: number;
 }
 
-export type SpawnFn = (
-  command: string,
-  args: readonly string[],
-  options: SpawnOptions,
-) => ChildProcess;
-
 export const RENDER_TIMEOUT_MS = 22_000;
-const VIRTUAL_TIME_BUDGET_MS = 5_000;
+const PAGE_TIMEOUT_MS = 15_000;
+const MAX_SLIDES = 200;
 const KEEP_FILES = 20;
 const KEEP_MS = 48 * 60 * 60 * 1000;
-
-/**
- * Scripts never run in a server export: the design is rendered from a copy whose first element is
- * a Content-Security-Policy that blocks script, frames, plugins and `file:` loads. Remote images,
- * styles and fonts over http(s) still load, as they do in the preview.
- */
-const POLICY = [
-  "default-src 'none'",
-  "script-src 'none'",
-  "style-src 'unsafe-inline' https: http:",
-  "img-src data: https: http:",
-  "font-src data: https: http:",
-  "media-src 'none'",
-  "connect-src 'none'",
-  "frame-src 'none'",
-  "object-src 'none'",
-  "base-uri 'none'",
-  "form-action 'none'",
-].join("; ");
-
-export function hardenForExport(html: string): string {
-  const body = html
-    .replace(/^﻿/u, "")
-    .replace(/^\s*<!doctype[^>]*>/iu, "")
-    // A refresh could navigate the renderer to a local file, which the policy cannot stop.
-    .replace(/<meta\b[^>]*http-equiv\s*=\s*["']?refresh["']?[^>]*>/giu, "");
-  return `<!doctype html><meta http-equiv="Content-Security-Policy" content="${POLICY}">${body}`;
-}
 
 export class ExportError extends Error {
   constructor(
@@ -67,49 +38,26 @@ export class ExportError extends Error {
   }
 }
 
-export function renderArguments(input: {
-  format: RenderFormat;
-  profile: string;
-  output: string;
-  url: string;
-  viewport: RenderViewport;
-}): string[] {
-  const common = [
-    "--headless=new",
-    "--disable-gpu",
-    "--no-first-run",
-    "--no-default-browser-check",
-    "--disable-extensions",
-    "--disable-background-networking",
-    "--disable-component-update",
-    "--disable-sync",
-    // macOS: keep the throwaway profile away from the login keychain.
-    "--use-mock-keychain",
-    "--mute-audio",
-    "--hide-scrollbars",
-    `--user-data-dir=${input.profile}`,
-    `--virtual-time-budget=${VIRTUAL_TIME_BUDGET_MS}`,
-  ];
-  const specific =
-    input.format === "png"
-      ? [
-          `--window-size=${input.viewport.width},${input.viewport.height}`,
-          "--default-background-color=FFFFFFFF",
-          `--screenshot=${input.output}`,
-        ]
-      : ["--no-pdf-header-footer", `--print-to-pdf=${input.output}`];
-  return [...common, ...specific, input.url];
-}
-
-function terminate(child: ChildProcess): void {
-  if (child.exitCode !== null || child.pid === undefined) return;
-  if (process.platform === "win32") {
-    spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"], {
-      stdio: "ignore",
-      windowsHide: true,
-    }).on("error", () => {});
+/** Gives a browser failure its export code. Errors that already carry an Amble code are kept. */
+function browserError(browser: BrowserInfo, error: unknown, timeoutMs: number): Error {
+  const message = error instanceof Error ? error.message : String(error);
+  if (message.startsWith("LYRE_DESIGN_CHECK_TIMEOUT")) {
+    return new ExportError(
+      "LYRE_DESIGN_EXPORT_TIMEOUT",
+      `${browser.name} did not finish within ${Math.round(timeoutMs / 1000)} seconds.`,
+    );
   }
-  child.kill("SIGKILL");
+  if (error instanceof Error && message.startsWith("LYRE_")) return error;
+  if (/failed to launch|ENOENT|EACCES/iu.test(message)) {
+    return new ExportError(
+      "LYRE_DESIGN_EXPORT_BROWSER_FAILED",
+      `${browser.name} could not be started: ${message.slice(0, 200)}`,
+    );
+  }
+  return new ExportError(
+    "LYRE_DESIGN_EXPORT_FAILED",
+    `${browser.name} could not render the design: ${message.slice(0, 300)}`,
+  );
 }
 
 function magicOk(format: RenderFormat, bytes: Uint8Array): boolean {
@@ -118,86 +66,70 @@ function magicOk(format: RenderFormat, bytes: Uint8Array): boolean {
   return bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46;
 }
 
+export function assertRenderable(source: string): void {
+  if (new TextEncoder().encode(source).length > DESIGN_MAX_DOCUMENT_BYTES) {
+    throw new ExportError("LYRE_DESIGN_DOCUMENT_TOO_LARGE", "This design is too large to render.");
+  }
+}
+
 export interface RenderOptions {
   browser: BrowserInfo;
   format: RenderFormat;
+  /** The stored page. Its files are written in here, and a JSX source is wrapped upstream. */
   html: string;
+  files?: DesignFiles;
   viewport: RenderViewport;
   /** Scratch directory. A job folder is created inside it and removed afterwards. */
   workDirectory: string;
   timeoutMs?: number;
   maxBytes?: number;
-  spawnProcess?: SpawnFn;
+  core?: ChecksCore;
 }
 
-/** Render one design to bytes. Cleans up its scratch files whether or not it succeeds. */
+/**
+ * Render one design to bytes with upstream's exporters: a PNG of the whole page (decks stacked)
+ * and a PDF (one page per slide for decks). Cleans up its scratch files either way.
+ */
 export async function renderDesign(options: RenderOptions): Promise<Uint8Array> {
   const { browser, format, viewport } = options;
   const maxBytes = options.maxBytes ?? EXPORT_MAX_BYTES;
-  const run = options.spawnProcess ?? (spawn as SpawnFn);
-  if (new TextEncoder().encode(options.html).length > DESIGN_MAX_DOCUMENT_BYTES) {
-    throw new ExportError("LYRE_DESIGN_DOCUMENT_TOO_LARGE", "This design is too large to render.");
-  }
+  const timeoutMs = options.timeoutMs ?? RENDER_TIMEOUT_MS;
+  assertRenderable(options.html);
+  const core = options.core ?? loadChecksCore();
+  const files = options.files ?? new Map<string, Uint8Array>();
+  const { source } = resolveSource(core, options.html, files);
+  // Upstream wraps the source itself, so only the files are written in here.
+  const inlined = inlineExportAssets(source, designAssets(files));
   await mkdir(options.workDirectory, { recursive: true });
   const job = await mkdtemp(path.join(options.workDirectory, "job-"));
   try {
-    const source = path.join(job, "design.html");
     const output = path.join(job, format === "png" ? "design.png" : "design.pdf");
-    await writeFile(source, hardenForExport(options.html), "utf8");
-    const args = renderArguments({
-      format,
-      profile: path.join(job, "profile"),
-      output,
-      url: pathToFileURL(source).href,
-      viewport,
-    });
-    const diagnostics = await new Promise<string>((resolve, reject) => {
-      let log = "";
-      let timedOut = false;
-      const child = run(browser.executable, args, {
-        stdio: ["ignore", "ignore", "pipe"],
-        windowsHide: true,
-      });
-      const timer = setTimeout(() => {
-        timedOut = true;
-        terminate(child);
-      }, options.timeoutMs ?? RENDER_TIMEOUT_MS);
-      child.stderr?.on("data", (chunk: Buffer | string) => {
-        if (log.length < 8_192) log += String(chunk);
-      });
-      child.on("error", (error) => {
-        clearTimeout(timer);
-        reject(
-          new ExportError(
-            "LYRE_DESIGN_EXPORT_BROWSER_FAILED",
-            `${browser.name} could not be started: ${error.message}`,
-          ),
-        );
-      });
-      child.on("close", () => {
-        clearTimeout(timer);
-        if (timedOut) {
-          reject(
-            new ExportError(
-              "LYRE_DESIGN_EXPORT_TIMEOUT",
-              `${browser.name} did not finish within ${Math.round((options.timeoutMs ?? RENDER_TIMEOUT_MS) / 1000)} seconds.`,
-            ),
-          );
-        } else resolve(log);
-      });
-    });
-    // The browser exits 0 even when the page failed to load, so the output file is the proof.
+    const slot = guardLaunch(core.puppeteer);
+    const stop = new AbortController();
+    slot.signal = stop.signal;
+    try {
+      const render = format === "png" ? core.exportPng : core.exportPdf;
+      await withDeadline(
+        render(inlined, output, {
+          chromePath: browser.executable,
+          // The browser has no network, so a CDN script could only fail.
+          injectTailwind: false,
+          renderTimeoutMs: PAGE_TIMEOUT_MS,
+          ...(format === "png" ? { viewport } : {}),
+        }),
+        timeoutMs,
+        () => stop.abort(),
+      );
+    } catch (error) {
+      throw browserError(browser, error, timeoutMs);
+    } finally {
+      delete slot.signal;
+    }
     const info = await stat(output).catch(() => null);
     if (!info || !info.isFile() || info.size === 0) {
-      const reason =
-        diagnostics
-          .split("\n")
-          .map((line) => line.trim())
-          .filter(Boolean)
-          .at(-1) ?? "no output";
       throw new ExportError(
         "LYRE_DESIGN_EXPORT_FAILED",
-        `${browser.name} did not produce a ${format.toUpperCase()} (${reason.slice(0, 200)}).`,
+        `${browser.name} did not produce a ${format.toUpperCase()}.`,
       );
     }
     if (info.size > maxBytes) {
@@ -216,6 +148,74 @@ export async function renderDesign(options: RenderOptions): Promise<Uint8Array> 
     return bytes;
   } finally {
     await rm(job, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
+/** The visible boxes of a deck's slides, found the way upstream's picture export finds them. */
+const SLIDE_BOXES = `(() => {
+  let slides = Array.from(document.querySelectorAll('section'));
+  if (!slides.length) {
+    slides = Array.from(document.querySelectorAll('[data-slide], [data-pptx-slide], [data-slide-container], .slide'));
+  }
+  return slides
+    .map((el) => el.getBoundingClientRect())
+    .filter((box) => box.width > 0 && box.height > 0)
+    .map((box) => ({ x: Math.max(0, box.x + scrollX), y: Math.max(0, box.y + scrollY), width: box.width, height: box.height }));
+})()`;
+
+export interface SlideOptions {
+  browser: BrowserInfo;
+  /** Complete pages, ready to load. */
+  documents: readonly string[];
+  viewport: RenderViewport;
+  /** Picture each slide element found in the rendered page instead of the first screen. */
+  findSlides?: boolean;
+  timeoutMs?: number;
+  maxBytes: number;
+  core?: ChecksCore;
+}
+
+/** Pictures for a presentation, all from one isolated browser. */
+export async function renderSlideImages(options: SlideOptions): Promise<Uint8Array[]> {
+  const { browser, viewport, maxBytes } = options;
+  const timeoutMs = options.timeoutMs ?? RENDER_TIMEOUT_MS;
+  const core = options.core ?? loadChecksCore();
+  let total = 0;
+  try {
+    return await withBrowser(
+      { puppeteer: core.puppeteer, executable: browser.executable, timeoutMs },
+      async (instance) => {
+        const images: Uint8Array[] = [];
+        const keep = (png: Uint8Array) => {
+          total += png.length;
+          if (total > maxBytes) {
+            throw new ExportError(
+              "LYRE_DESIGN_EXPORT_TOO_LARGE",
+              `The slides add up to more than ${Math.floor(maxBytes / 1024 / 1024)} MiB. Export fewer slides or simplify the design.`,
+            );
+          }
+          images.push(png);
+        };
+        for (const document of options.documents) {
+          const page = await instance.newPage();
+          await page.setViewport(viewport);
+          await page.setContent(document, { waitUntil: "load", timeout: PAGE_TIMEOUT_MS });
+          await page.evaluate("document.fonts?.ready.then(() => true) ?? true");
+          const boxes = options.findSlides
+            ? await page.evaluate<{ x: number; y: number; width: number; height: number }[]>(
+                SLIDE_BOXES,
+              )
+            : [];
+          if (boxes.length === 0) keep(await page.screenshot({ type: "png" }));
+          for (const clip of boxes.slice(0, MAX_SLIDES)) {
+            keep(await page.screenshot({ type: "png", clip, captureBeyondViewport: true }));
+          }
+        }
+        return images;
+      },
+    );
+  } catch (error) {
+    throw browserError(browser, error, timeoutMs);
   }
 }
 

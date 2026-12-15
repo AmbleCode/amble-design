@@ -3,7 +3,7 @@
   "id": "html-ppt-knowledge-arch-blueprint",
   "kind": "template",
   "name": "html-ppt-knowledge-arch-blueprint",
-  "summary": "OpenDesign's incident retro: the daemon-restart data bug, the root cause, the fix, and the systemic follow-ups. Built as a decision-grade product management deck for engineering, SRE, leadership.",
+  "summary": "A product team's incident retro: the daemon-restart data bug, the root cause, the fix, and the systemic follow-ups. Built as a decision-grade product management deck for engineering, SRE, leadership.",
   "license": "Apache-2.0",
   "category": "Product",
   "fileCount": 2,
