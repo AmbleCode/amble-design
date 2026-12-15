@@ -18,13 +18,45 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
+import http from "node:http";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
+import { inflateRawSync } from "node:zlib";
 import { chromium } from "playwright";
 import { WebSocket } from "ws";
+
+/** The files of a zip archive (a PowerPoint file is one), read from its central directory. */
+function readZip(buffer) {
+  const files = new Map();
+  let end = buffer.length - 22;
+  while (end >= 0 && buffer.readUInt32LE(end) !== 0x06054b50) end -= 1;
+  if (end < 0) throw new Error("not a zip archive");
+  let offset = buffer.readUInt32LE(end + 16);
+  for (let index = buffer.readUInt16LE(end + 10); index > 0; index -= 1) {
+    const method = buffer.readUInt16LE(offset + 10);
+    const size = buffer.readUInt32LE(offset + 20);
+    const nameLength = buffer.readUInt16LE(offset + 28);
+    const extraLength = buffer.readUInt16LE(offset + 30);
+    const commentLength = buffer.readUInt16LE(offset + 32);
+    const local = buffer.readUInt32LE(offset + 42);
+    const name = buffer.toString("utf8", offset + 46, offset + 46 + nameLength);
+    const data = local + 30 + buffer.readUInt16LE(local + 26) + buffer.readUInt16LE(local + 28);
+    const raw = buffer.subarray(data, data + size);
+    files.set(name, method === 8 ? inflateRawSync(raw) : raw);
+    offset += 46 + nameLength + extraLength + commentLength;
+  }
+  return files;
+}
+
+const DECK_SLIDES = [
+  ["Roadmap kickoff", "Ship the Windows build"],
+  ["Budget review", "Spend stays under forty thousand"],
+  ["Launch plan", "Announce on Tuesday morning"],
+];
+const DECK = `<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;font-family:Arial,sans-serif}section{width:1280px;height:720px;padding:80px;box-sizing:border-box;background:#fff;color:#111}h1{font-size:64px}</style></head><body>${DECK_SLIDES.map(([title, line]) => `<section data-slide><h1>${title}</h1><p>${line}</p></section>`).join("")}</body></html>`;
 
 const [executableArgument, source, ref, outArgument, mode] = process.argv.slice(2);
 const executable = path.resolve(executableArgument);
@@ -397,8 +429,79 @@ try {
   };
   const first = await timed("editablePptx", exportDeck);
   const second = await timed("editablePptxAgain", exportDeck);
+
+  // A deck of several slides: each slide's own text must be in the file as real, editable text.
+  try {
+    const before = await call("list_design_artifacts");
+    await call("create_design_artifact", {
+      expectedRevision: before.revision,
+      title: "Three slide deck",
+      kind: "deck",
+      html: DECK,
+    });
+    const deckId = (await call("list_design_artifacts")).artifacts.find(
+      (item) => item.title === "Three slide deck",
+    ).id;
+    const exported = await call("export_design_pptx", { artifactId: deckId, editable: true });
+    const files = readZip(Buffer.from(exported.base64, "base64"));
+    const slides = [...files.keys()].filter((name) => /^ppt\/slides\/slide\d+\.xml$/u.test(name));
+    const text = (name) =>
+      [...files.get(name).toString("utf8").matchAll(/<a:t>([^<]*)<\/a:t>/gu)]
+        .map((found) => found[1])
+        .join(" ");
+    const perSlide = slides
+      .sort((a, b) => Number(a.match(/\d+/u)[0]) - Number(b.match(/\d+/u)[0]))
+      .map(text);
+    results.pptxText = { slides: slides.length, perSlide: perSlide.map((item) => item.slice(0, 120)) };
+    if (slides.length !== DECK_SLIDES.length) throw new Error(`${slides.length} slides`);
+    DECK_SLIDES.forEach(([title, line], index) => {
+      if (!perSlide[index].includes(title) || !perSlide[index].includes(line)) {
+        throw new Error(`slide ${index + 1} lacks its text: ${perSlide[index]}`);
+      }
+      const others = DECK_SLIDES.filter((_, other) => other !== index).flat();
+      if (others.some((item) => perSlide[index].includes(item))) {
+        throw new Error(`slide ${index + 1} holds another slide's text`);
+      }
+    });
+    results.pptxText.ok = true;
+  } catch (error) {
+    results.pptxText = { ...results.pptxText, ok: false, error: String(error).slice(0, 400) };
+  }
+  save();
+
+  // Development server preview: the studio shows a page served from another origin on this computer.
+  const devServer = http.createServer((_request, response) => {
+    response.setHeader("content-type", "text/html");
+    response.end("<!doctype html><title>dev</title><h1>Served by the dev server</h1>");
+  });
+  try {
+    await new Promise((resolve) => devServer.listen(0, "127.0.0.1", resolve));
+    const url = `http://127.0.0.1:${devServer.address().port}/`;
+    await call("set_design_preview", { artifactId, mode: "connected-url", url });
+    results.devServer = { url, saved: (await call("get_design_preview", { artifactId })).url === url };
+    await page.getByRole("button", { name: "Design", exact: true }).first().click().catch(() => {});
+    await root.getByRole("button", { name: "Files", exact: true }).first().click({ timeout: 20_000 }).catch(() => {});
+    await until("the dev server's page in the studio", async () => {
+      for (const frame of page.frames()) {
+        if (!frame.url().startsWith(url)) continue;
+        if (await frame.getByText("Served by the dev server").isVisible().catch(() => false)) {
+          return true;
+        }
+      }
+      return false;
+    });
+    await page.screenshot({ path: path.join(out, "dev-server.png") });
+    results.devServer.shown = true;
+  } catch (error) {
+    results.devServer = { ...results.devServer, shown: false, error: String(error).slice(0, 400) };
+    await page.screenshot({ path: path.join(out, "dev-server-failure.png") }).catch(() => {});
+  } finally {
+    devServer.close();
+    await call("set_design_preview", { artifactId, mode: "managed-file", url: null }).catch(() => {});
+  }
+  save();
   results.ok =
-    results.elementEdit === "ok" && results.designScripts === "run" && results.comment === "ok" && results.tweaks === "ok" && checked && first && second;
+    results.elementEdit === "ok" && results.designScripts === "run" && results.comment === "ok" && results.tweaks === "ok" && checked && first && second && results.pptxText?.ok === true && results.devServer?.shown === true;
 } catch (error) {
   if (!(error instanceof Stop)) {
     results.error = String(error?.stack ?? error).slice(0, 2000);
