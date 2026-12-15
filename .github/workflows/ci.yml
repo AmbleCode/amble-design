@@ -229,7 +229,8 @@ jobs:
           cp addon/.github/desktop/run.mjs amble/app/packages/desktop/e2e/zz-design-desktop.mjs
           run=()
           if [[ "$RUNNER_OS" == Linux ]]; then run=(xvfb-run -a -s "-screen 0 1440x900x24"); fi
-          "${run[@]}" node amble/app/packages/desktop/e2e/zz-design-desktop.mjs \
+          # macOS has bash 3.2, where an empty array counts as unset.
+          ${run[@]+"${run[@]}"} node amble/app/packages/desktop/e2e/zz-design-desktop.mjs \
             "$APP_EXECUTABLE" installed/amble-design "$RUNNER_TEMP/desktop"
       - name: Keep what the app showed
         if: always()

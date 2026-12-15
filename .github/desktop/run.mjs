@@ -113,6 +113,14 @@ try {
       .find((candidate) => !candidate.url().startsWith("devtools:") && candidate.url() !== "about:blank"),
   );
   results.appUrl = page.url();
+  // What the app's content policy refuses, which the browser build does not show.
+  const refused = new Set();
+  page.on("console", (message) => {
+    const directive = /Content Security Policy directive:? ['"]([a-z-]+)/u.exec(message.text());
+    if (!directive) return;
+    refused.add(directive[1]);
+    results.policyRefused = [...refused];
+  });
   await page.setViewportSize({ width: 1440, height: 900 }).catch(() => {});
 
   const { DaemonClient } = await import(
@@ -149,7 +157,7 @@ try {
 
   const empty = await call("list_design_artifacts");
   const html =
-    '<!doctype html><html><head><meta charset="utf-8"><style>body{margin:40px;font-family:sans-serif}</style></head><body><h1>Desktop check</h1><p>Made in CI.</p></body></html>';
+    '<!doctype html><html><head><meta charset="utf-8"><style>body{margin:40px;font-family:sans-serif}</style></head><body><h1>Desktop check</h1><p>Made in CI.</p><p id="probe">Script blocked</p><script>document.getElementById("probe").textContent = "Script ran";</script></body></html>';
   await call("create_design_artifact", {
     expectedRevision: empty.revision,
     title: "Desktop design",
@@ -166,58 +174,71 @@ try {
   results.studio = "ok";
   save();
 
-  await root.getByRole("button", { name: "index.html", exact: true }).first().click();
-  await root.getByRole("button", { name: "Expand inspector", exact: true }).click();
-  await root.getByRole("tab", { name: "Element" }).click();
-  const heading = async () => {
+  // A failure here is recorded and the remaining checks still run.
+  try {
+    await root.getByRole("button", { name: "index.html", exact: true }).first().click();
+    await root.getByRole("button", { name: "Expand inspector", exact: true }).click();
+    await root.getByRole("tab", { name: "Element" }).click();
+    const heading = async () => {
+      for (const frame of page.frames()) {
+        const found = frame.getByRole("heading", { name: "Desktop check" });
+        if (!(await found.isVisible().catch(() => false))) continue;
+        const box = await found.boundingBox();
+        if (box) return { x: box.x + 24, y: box.y + box.height / 2 };
+      }
+      return null;
+    };
+    // The preview reloads after the file tab opens: wait until the heading stays put.
+    let point = { x: 0, y: 0 };
+    await until("the heading to settle in the preview", async () => {
+      const found = await heading();
+      const settled = found && found.x === point.x && found.y === point.y;
+      if (found) point = found;
+      await delay(1000);
+      return settled;
+    });
+    let ran = false;
     for (const frame of page.frames()) {
-      const found = frame.getByRole("heading", { name: "Desktop check" });
-      if (!(await found.isVisible().catch(() => false))) continue;
-      const box = await found.boundingBox();
-      if (box) return { x: box.x + 24, y: box.y + box.height / 2 };
+      ran ||= await frame.getByText("Script ran").isVisible().catch(() => false);
     }
-    return null;
-  };
-  // The preview reloads after the file tab opens: wait until the heading stays put.
-  let point = { x: 0, y: 0 };
-  await until("the heading to settle in the preview", async () => {
-    const found = await heading();
-    const settled = found && found.x === point.x && found.y === point.y;
-    if (found) point = found;
-    await delay(1000);
-    return settled;
-  });
-  results.click = {
-    point,
-    onTop: await page.evaluate(
-      ({ x, y }) => document.elementFromPoint(x, y)?.outerHTML.slice(0, 300) ?? null,
+    results.designScripts = ran ? "run" : "blocked";
+    results.click = {
       point,
-    ),
-  };
-  const fields = root.locator('textarea, input:not([type]), input[type="text"]');
-  const values = () => fields.evaluateAll((nodes) => nodes.map((node) => node.value));
-  // A person clicks again when nothing is selected. The number of clicks is reported.
-  let index;
-  for (let clicks = 1; clicks <= 5 && !index; clicks += 1) {
-    await page.mouse.click(point.x, point.y);
-    results.click.clicks = clicks;
-    index = await until(
-      "the element's text in the inspector",
-      async () => {
-        const found = (await values()).indexOf("Desktop check");
-        return found < 0 ? null : { found };
-      },
-      5_000,
-    ).catch(() => undefined);
+      onTop: await page.evaluate(
+        ({ x, y }) => document.elementFromPoint(x, y)?.outerHTML.slice(0, 300) ?? null,
+        point,
+      ),
+    };
+    const fields = root.locator('textarea, input:not([type]), input[type="text"]');
+    const values = () => fields.evaluateAll((nodes) => nodes.map((node) => node.value));
+    // A person clicks again when nothing is selected. The number of clicks is reported.
+    let index;
+    for (let clicks = 1; clicks <= 5 && !index; clicks += 1) {
+      await page.mouse.click(point.x, point.y);
+      results.click.clicks = clicks;
+      index = await until(
+        "the element's text in the inspector",
+        async () => {
+          const found = (await values()).indexOf("Desktop check");
+          return found < 0 ? null : { found };
+        },
+        5_000,
+      ).catch(() => undefined);
+    }
+    if (!index) throw new Error("Clicking the heading did not show its text in the inspector");
+    await fields.nth(index.found).fill("Edited in the desktop app");
+    await fields.nth(index.found).press("Control+Enter");
+    await until("the saved edit", async () =>
+      (await call("read_design_artifact", { artifactId })).html.includes("Edited in the desktop app"),
+    );
+    await page.screenshot({ path: path.join(out, "element-edit.png") });
+    results.elementEdit = "ok";
+    save();
+
+  } catch (error) {
+    results.elementEdit = String(error).slice(0, 500);
+    await page.screenshot({ path: path.join(out, "failure.png") });
   }
-  if (!index) throw new Error("Clicking the heading did not show its text in the inspector");
-  await fields.nth(index.found).fill("Edited in the desktop app");
-  await fields.nth(index.found).press("Control+Enter");
-  await until("the saved edit", async () =>
-    (await call("read_design_artifact", { artifactId })).html.includes("Edited in the desktop app"),
-  );
-  await page.screenshot({ path: path.join(out, "element-edit.png") });
-  results.elementEdit = "ok";
   save();
 
   const deck = await call("export_design_pptx", { artifactId, editable: true });
@@ -225,7 +246,7 @@ try {
   results.editablePptx = { bytes: deck.bytes, slides: deck.slides };
   const check = await call("check_design", { artifactId });
   results.selfCheck = check.status;
-  results.ok = true;
+  results.ok = results.elementEdit === "ok" && results.designScripts === "run";
 } catch (error) {
   results.error = String(error?.stack ?? error).slice(0, 2000);
   await page?.screenshot({ path: path.join(out, "failure.png") }).catch(() => {});
