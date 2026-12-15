@@ -1,4 +1,4 @@
-// Prebundles Open CoDesign's interface (upstream/, v0.4.0) into one module for the add-on.
+// Prebundles Open CoDesign's interface (upstream/, main at the commit in upstream.json) into one module for the add-on.
 // The host's add-on compiler has no CSS or alias support, so both happen here.
 //
 // Upstream's source is not in this repository; point --upstream at a checkout of it.
@@ -500,7 +500,7 @@ function notices(inputs) {
       .filter((file) => /^(licen[cs]e|notice|copying)/i.test(file))
       .map((file) => readFileSync(path.join(directory, file), "utf8").trim())
       .join("\n\n");
-  const sections = [`Open CoDesign v0.4.0 (OpenCoworkAI/open-codesign)\n\n${licence(upstream)}`];
+  const sections = [`Open CoDesign, main after v0.4.0 (OpenCoworkAI/open-codesign)\n\n${licence(upstream)}`];
   for (const directory of [...packages].sort()) {
     const manifest = JSON.parse(readFileSync(path.join(directory, "package.json"), "utf8"));
     sections.push(

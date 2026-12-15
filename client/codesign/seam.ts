@@ -42,6 +42,7 @@ interface Comment {
     sourcePath?: string;
     outerHTML?: string;
     parentOuterHTML?: string;
+    videoAnchor?: Record<string, unknown>;
   };
 }
 interface Comments {
@@ -306,6 +307,7 @@ export function createSeam(backend: SeamBackend): Seam {
       outerHTML: target?.outerHTML ?? target?.snippet ?? "",
       ...(target?.parentOuterHTML ? { parentOuterHTML: target.parentOuterHTML } : {}),
       ...(target?.sourcePath ? { sourcePath: target.sourcePath } : {}),
+      ...(target?.videoAnchor ? { videoAnchor: target.videoAnchor } : {}),
       rect: target?.rect ?? { left: 0, top: 0, width: 0, height: 0 },
       text: comment.text,
       status: comment.status === "resolved" ? ("applied" as const) : ("pending" as const),
@@ -703,6 +705,7 @@ export function createSeam(backend: SeamBackend): Seam {
         outerHTML: string;
         parentOuterHTML?: string;
         sourcePath?: string;
+        videoAnchor?: Record<string, unknown>;
         text: string;
         rect: { left: number; top: number; width: number; height: number };
         scope?: string;
@@ -722,6 +725,7 @@ export function createSeam(backend: SeamBackend): Seam {
                   ? { parentOuterHTML: input.parentOuterHTML.slice(0, 4000) }
                   : {}),
                 ...(input.sourcePath ? { sourcePath: input.sourcePath } : {}),
+                ...(input.videoAnchor ? { videoAnchor: input.videoAnchor } : {}),
                 point: { x: 0.5, y: 0.5 },
                 rect: {
                   left: input.rect.left,

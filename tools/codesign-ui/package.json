@@ -2,7 +2,7 @@
   "name": "amble-design-codesign-ui-build",
   "version": "0.0.0",
   "private": true,
-  "description": "Build-time only. Versions follow upstream/pnpm-lock.yaml (Open CoDesign v0.4.0). Nothing here ships as a dependency.",
+  "description": "Build-time only. Versions follow upstream/pnpm-lock.yaml (Open CoDesign main). Nothing here ships as a dependency.",
   "license": "Apache-2.0",
   "dependencies": {
     "@babel/parser": "7.29.2",

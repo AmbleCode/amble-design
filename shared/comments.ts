@@ -33,6 +33,17 @@ export const commentTargetSchema = z.strictObject({
   /** Markup of the element and of its parent, cut short, for whoever acts on the comment. */
   outerHTML: z.string().max(4000).optional(),
   parentOuterHTML: z.string().max(4000).optional(),
+  /** Where on a video's timeline the comment was pinned. */
+  videoAnchor: z
+    .strictObject({
+      frame: z.number().int().min(0),
+      fps: z.number().positive(),
+      durationInFrames: z.number().int().positive().optional(),
+      sceneName: z.string().min(1).max(120).optional(),
+      sceneFrom: z.number().int().min(0).optional(),
+      sceneDurationInFrames: z.number().int().positive().optional(),
+    })
+    .optional(),
 });
 
 export const commentSchema = z.strictObject({

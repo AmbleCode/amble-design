@@ -335,7 +335,7 @@ for each area.
 ## The interface, from Open CoDesign
 
 `ui-src/`, `client/codesign/` and `tools/codesign-ui/` are Amble code that mounts the interface of
-Open CoDesign (v0.4.0, MIT, Copyright (c) 2026 OpenCoworkAI Contributors) in Amble's colours, type
+Open CoDesign (main after v0.4.0, commit 8895609c, MIT, Copyright (c) 2026 OpenCoworkAI Contributors) in Amble's colours, type
 and control shapes. Upstream's name and logo are not shown, and its chat, model and settings screens
 are left out.
 
