@@ -51,6 +51,10 @@ import {
   answerDesignQuestion,
   recordDesignDiagnostic,
   listDesignDiagnostics,
+  saveDesignToProject,
+  loadDesignFromProject,
+  linkProjectDesignSystem,
+  unlinkProjectDesignSystem,
 } from "../../shared/actions";
 import {
   exportDesign,
@@ -168,6 +172,10 @@ function useDesignRpc(): DesignRpc {
     answer_design_question: useRpc(answerDesignQuestion),
     record_design_diagnostic: useRpc(recordDesignDiagnostic),
     list_design_diagnostics: useRpc(listDesignDiagnostics),
+    save_design_to_project: useRpc(saveDesignToProject),
+    load_design_from_project: useRpc(loadDesignFromProject),
+    link_project_design_system: useRpc(linkProjectDesignSystem),
+    unlink_project_design_system: useRpc(unlinkProjectDesignSystem),
   } as Record<string, (input: never) => Promise<unknown>>;
   const ref = useRef(calls);
   ref.current = calls;
