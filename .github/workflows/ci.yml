@@ -18,9 +18,8 @@ permissions:
   contents: read
 
 env:
-  AMBLE_COMMIT: 26c25abe5cd70c70287caff2b901b699b766b345
-  # The released desktop app the packaged add-on is installed into.
-  AMBLE_RELEASE: v0.2.5
+  # Amble#294 (the isolated preview frame), which this add-on's previews need in the desktop app.
+  AMBLE_COMMIT: a68fb8fb6aa65621e0a0df67a2429eb5bdd404d4
   NPM_VERSION: '11.18.0'
 
 jobs:
@@ -172,7 +171,7 @@ jobs:
         # git-install: a clean install from Git works. app: the installed plugin can be used.
         check: [git-install, app]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+    timeout-minutes: 150
     defaults:
       run:
         shell: bash
@@ -202,54 +201,71 @@ jobs:
           npm install --global npm@${{ env.NPM_VERSION }} --ignore-scripts --no-audit --no-fund
           npm ci --ignore-scripts --no-audit --no-fund
           npm run build:server-deps
-      - name: Install the released desktop app
-        env:
-          BASE: https://github.com/AmbleCode/amble-releases/releases/download/${{ env.AMBLE_RELEASE }}
+      - name: Put Windows tar ahead of Git's
+        if: runner.os == 'Windows'
+        run: |
+          mkdir "$RUNNER_TEMP/wintar"
+          cp /c/Windows/System32/tar.exe "$RUNNER_TEMP/wintar/tar.exe"
+          echo "$(cygpath -w "$RUNNER_TEMP/wintar")" >> "$GITHUB_PATH"
+      - name: Install Linux build prerequisites
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb xauth build-essential pkg-config libpipewire-0.3-dev libspa-0.2-dev libei-dev
+      - name: Install the app's locked dependencies
+        working-directory: amble/app
+        timeout-minutes: 40
         run: |
           set -euo pipefail
-          version="${AMBLE_RELEASE#v}"
+          if [ "$RUNNER_OS" = Windows ]; then export PATH="$(cygpath -u "$RUNNER_TEMP/wintar"):$PATH"; fi
+          npm run postinstall
+          npm ci --prefix ../scripts/lib/source-map-policy/tooling --ignore-scripts --no-audit --no-fund --workspaces=false
+          node node_modules/electron/install.js
+          node node_modules/esbuild/install.js
+          node packages/app/node_modules/esbuild/install.js
+          node packages/server/node_modules/esbuild/install.js
+          node node_modules/node-pty/scripts/prebuild.js
+          case "$RUNNER_OS" in Linux) speech=linux-x64 ;; Windows) speech=win32-x64 ;; macOS) speech=darwin-arm64 ;; esac
+          if node -e 'const d=require("./packages/server/src/server/speech/providers/local/sherpa/native-runtime/source.json");process.exit(d.targets?.[process.argv[1]]?.qualification==="qualified"?0:1)' "$speech"; then
+            node packages/server/scripts/prepare-speech-runtime.mjs --target "$speech" --download
+          fi
+      - name: Point the Windows build at the reviewed driver package and compiler
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          vswhere="/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe"
+          install="$("$vswhere" -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath | tr -d '\r')"
+          echo "LYRE_VDD_VCVARS=$(cygpath -w "$install/VC/Auxiliary/Build/vcvars64.bat")" >> "$GITHUB_ENV"
+          echo "LYRE_VDD_PACKAGE_ROOT=$(cygpath -w "$GITHUB_WORKSPACE/amble/.github/inputs/windows-vdd-25.7.23")" >> "$GITHUB_ENV"
+      - name: Build the unpacked desktop app
+        working-directory: amble/app
+        timeout-minutes: 80
+        env:
+          APP_VARIANT: production
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          SHARP_IGNORE_GLOBAL_LIBVIPS: '1'
+          NODE_ENV: production
+          NODE_OPTIONS: '--max-old-space-size=6144'
+          LYRE_DESKTOP_EXPORT_MAX_WORKERS: '2'
+          NODE_PATH: ${{ github.workspace }}/amble/app/node_modules
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = Windows ]; then export PATH="$(cygpath -u "$RUNNER_TEMP/wintar"):$PATH"; fi
           case "$RUNNER_OS" in
-            Linux) asset="Amble-$version-amd64.deb" ;;
-            Windows) asset="Amble-Setup-$version-x64.exe" ;;
-            macOS) asset="Amble-$version-arm64.zip" ;;
+            Linux) target="--linux dir --x64" ;;
+            Windows) target="--win dir --x64" ;;
+            macOS) target="--mac dir --arm64 -c.mac.identity=null -c.mac.notarize=false -c.forceCodeSigning=false" ;;
           esac
-          mkdir -p "$RUNNER_TEMP/release" && cd "$RUNNER_TEMP/release"
-          curl --fail --location --silent --show-error -o "$asset" "$BASE/$asset"
-          curl --fail --location --silent --show-error -o SHA256SUMS.txt "$BASE/SHA256SUMS.txt"
-          grep -E "[ *]$asset\$" SHA256SUMS.txt > expected.txt
-          test -s expected.txt
-          if [[ "$RUNNER_OS" == macOS ]]; then shasum -a 256 -c expected.txt; else sha256sum -c expected.txt; fi
+          npm run build:desktop -- $target
+          release="$GITHUB_WORKSPACE/amble/app/packages/desktop/release"
           case "$RUNNER_OS" in
-            Linux)
-              sudo apt-get update
-              sudo apt-get install -y "./$asset" xvfb
-              executable="$(dpkg -L "$(dpkg-deb -f "$asset" Package)" | grep -m1 -E '/lyre$')"
-              ;;
-            Windows)
-              target="$(cygpath -w "$RUNNER_TEMP")\\app"
-              powershell -NoProfile -Command "Start-Process -Wait -FilePath './$asset' -ArgumentList '/S','/D=$target'"
-              executable="$target\\Amble.exe"
-              ;;
+            Linux) executable="$release/linux-unpacked/lyre" ;;
+            Windows) executable="$(cygpath -w "$release/win-unpacked/Amble.exe")" ;;
             macOS)
-              ditto -x -k "$asset" "$RUNNER_TEMP/app"
-              bundle="$(find "$RUNNER_TEMP/app" -maxdepth 1 -name '*.app' | head -1)"
-              name="$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$bundle/Contents/Info.plist")"
-              executable="$bundle/Contents/MacOS/$name"
-              ls "$bundle/Contents/MacOS"
+              bundle="$(find "$release" -maxdepth 2 -name '*.app' | head -1)"
+              executable="$bundle/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$bundle/Contents/Info.plist")"
               ;;
           esac
           test -f "$executable"
           echo "APP_EXECUTABLE=$executable" >> "$GITHUB_ENV"
-      - name: Probe the browser launch
-        if: runner.os == 'Windows' && matrix.check == 'git-install'
-        continue-on-error: true
-        timeout-minutes: 5
-        run: |
-          set -uo pipefail
-          mkdir -p "$RUNNER_TEMP/desktop"
-          core=built/server/codesign/generated/core.cjs
-          node addon/.github/desktop/browser-probe.mjs "$core" "$RUNNER_TEMP/desktop/probe.log"
-          ELECTRON_RUN_AS_NODE=1 "$APP_EXECUTABLE" addon/.github/desktop/browser-probe.mjs "$core" "$RUNNER_TEMP/desktop/probe.log"
       - name: Choose what to install from Git
         run: |
           set -euo pipefail
@@ -282,5 +298,39 @@ jobs:
         with:
           name: amble-design-desktop-${{ matrix.check }}-${{ matrix.os }}
           path: ${{ runner.temp }}/desktop
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # How long a browser takes on Windows with the flags the add-on uses. No desktop app is needed.
+  browser-probe:
+    name: Browser timing (windows-2025)
+    needs: design
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: addon
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.19.0'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: amble-design-built
+          path: built
+      - name: Launch the browser the way the add-on does, and time each step
+        run: |
+          mkdir -p "$RUNNER_TEMP/probe"
+          node addon/.github/desktop/browser-probe.mjs built/server/codesign/generated/core.cjs "$RUNNER_TEMP/probe/probe.log" || true
+          cat "$RUNNER_TEMP/probe/probe.log"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: amble-design-browser-timing
+          path: ${{ runner.temp }}/probe
           if-no-files-found: ignore
           retention-days: 7

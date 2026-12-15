@@ -45,6 +45,10 @@ const REPLACED = [
   ["TopBar.tsx", "./LanguageToggle", ui("stubs.tsx")],
   ["TopBar.tsx", "./ThemeToggle", ui("stubs.tsx")],
   ["store.ts", "./store/slices/theme", ui("scoped-theme.ts")],
+  ["FilesTabView.tsx", "./AmbleFrame", ui("frame.tsx")],
+  ["PreviewPane.tsx", "./AmbleFrame", ui("frame.tsx")],
+  ["DesignCardPreview.tsx", "./AmbleFrame", ui("frame.tsx")],
+  ["DesignSystemDetail.tsx", "./AmbleFrame", ui("frame.tsx")],
 ];
 
 /** Two upstream frame files have unclear provenance; Amble's own, in ui-src/frames, replace them. */
@@ -111,6 +115,14 @@ const rename = (text) =>
 const DEV_SERVER_SANDBOX = "allow-forms allow-scripts allow-same-origin";
 
 const REWRITES = {
+  "DesignCardPreview.tsx": [
+    [/^import /, 'import { AmbleFrame } from "./AmbleFrame";\nimport '],
+    [/<iframe\b/g, "<AmbleFrame"],
+  ],
+  "DesignSystemDetail.tsx": [
+    [/^import /, 'import { AmbleFrame } from "./AmbleFrame";\nimport '],
+    [/<iframe\b/g, "<AmbleFrame"],
+  ],
   // Focus the artifact tab when an existing design has a readable preview.
   "designs.ts": [
     [
@@ -158,6 +170,8 @@ const REWRITES = {
     ],
   ],
   "PreviewPane.tsx": [
+    [/^import /, 'import { AmbleFrame } from "./AmbleFrame";\nimport '],
+    [/<iframe\b/g, "<AmbleFrame"],
     [/^import /, 'import { sendDesignRequest } from "./AmbleWorkspaceBrief";\nimport '],
     [/^  const queueCommentForPrompt = .*\r?\n/m, ""],
     ["queueCommentForPrompt(result.row.id);", "await sendDesignRequest('', result.row.id);"],
@@ -173,6 +187,8 @@ const REWRITES = {
   ],
   "CommentBubble.tsx": [[/t\('commentBubble.sendToChat'\)/g, "'Save and send to chat'"]],
   "FilesTabView.tsx": [
+    [/^import /, 'import { AmbleFrame } from "./AmbleFrame";\nimport '],
+    [/<iframe\b/g, "<AmbleFrame"],
     [/^import /, 'import { usePreviewInspector } from "./AmblePreviewActions";\nimport '],
     // Amble owns the workspace, so there is no folder to change or open.
     [

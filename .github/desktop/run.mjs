@@ -206,7 +206,7 @@ try {
 
   const empty = await call("list_design_artifacts");
   const html =
-    '<!doctype html><html><head><meta charset="utf-8"><style>body{margin:40px;font-family:sans-serif}</style></head><body><h1>Desktop check</h1><p>Made in CI.</p><p id="probe">Script blocked</p><script>document.getElementById("probe").textContent = "Script ran";</script></body></html>';
+    '<!doctype html><html><head><meta charset="utf-8"><style>body{margin:40px;font-family:sans-serif}</style></head><body><h1>Desktop check</h1><p>Made in CI.</p><p id="probe">Script blocked</p><p id="tweak">Tweak: first</p><script>document.getElementById("probe").textContent = "Script ran";const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{"label":"first"}/*EDITMODE-END*/;addEventListener("message", (event) => { if (event.data && event.data.type === "codesign:tweaks:update") document.getElementById("tweak").textContent = "Tweak: " + event.data.tokens.label; });</script></body></html>';
   await call("create_design_artifact", {
     expectedRevision: empty.revision,
     title: "Desktop design",
@@ -299,6 +299,66 @@ try {
   }
   save();
 
+  // The same design, now saved by the element edit above: comments and tweaks.
+  const inPreview = async (run) => {
+    for (const frame of page.frames()) {
+      const value = await run(frame).catch(() => null);
+      if (value) return value;
+    }
+    return null;
+  };
+  try {
+    await root.getByRole("button", { name: "Comment mode" }).first().click({ timeout: 15_000 });
+    const target = await until("a heading to comment on", () =>
+      inPreview(async (frame) => {
+        const box = await frame.getByRole("heading").first().boundingBox();
+        return box ? { x: box.x + 24, y: box.y + box.height / 2 } : null;
+      }),
+    );
+    await page.mouse.click(target.x, target.y);
+    const note = root.getByPlaceholder("Describe the change, or leave a note for yourself…");
+    await note.waitFor({ timeout: 20_000 });
+    await note.fill("A note written in the desktop app");
+    await page.screenshot({ path: path.join(out, "comment.png") });
+    await root.getByRole("button", { name: "Save comment" }).first().click();
+    await until("the saved comment", async () =>
+      JSON.stringify(await call("list_design_comments", { artifactId, status: "all" })).includes(
+        "A note written in the desktop app",
+      ),
+    );
+    await root.getByRole("button", { name: "Comment mode" }).first().click().catch(() => {});
+    results.comment = "ok";
+  } catch (error) {
+    results.comment = String(error).slice(0, 500);
+    await page.screenshot({ path: path.join(out, "comment-failure.png") });
+  }
+  save();
+  try {
+    await root.getByRole("button", { name: "Open tweaks panel" }).first().click({ timeout: 15_000 });
+    const field = root.locator('input[type="text"]').filter({ hasText: "" });
+    const index = await until("the tweak control", async () => {
+      const values = await field.evaluateAll((nodes) => nodes.map((node) => node.value));
+      const found = values.indexOf("first");
+      return found < 0 ? null : { found };
+    });
+    await field.nth(index.found).fill("second");
+    await field.nth(index.found).press("Enter");
+    // Live: the page itself heard the change. Saved: the design's own source holds it.
+    await until("the page to show the tweak", () =>
+      inPreview((frame) => frame.getByText("Tweak: second").isVisible()),
+    );
+    results.tweakLive = "ok";
+    await until("the saved tweak", async () =>
+      (await call("read_design_artifact", { artifactId })).html.includes('"label":"second"') ||
+      (await call("read_design_artifact", { artifactId })).html.includes('"label": "second"'),
+    );
+    results.tweaks = "ok";
+  } catch (error) {
+    results.tweaks = String(error).slice(0, 500);
+    await page.screenshot({ path: path.join(out, "tweaks-failure.png") });
+  }
+  save();
+
   // Timed, because the host ends an add-on call after 30 seconds and a first browser launch is slow.
   const timed = async (name, run) => {
     const from = Date.now();
@@ -324,7 +384,7 @@ try {
   const first = await timed("editablePptx", exportDeck);
   const second = await timed("editablePptxAgain", exportDeck);
   results.ok =
-    results.elementEdit === "ok" && results.designScripts === "run" && checked && first && second;
+    results.elementEdit === "ok" && results.designScripts === "run" && results.comment === "ok" && results.tweaks === "ok" && checked && first && second;
 } catch (error) {
   if (!(error instanceof Stop)) {
     results.error = String(error?.stack ?? error).slice(0, 2000);

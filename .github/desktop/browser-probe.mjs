@@ -20,7 +20,24 @@ const isolation = [
   "--no-first-run",
   "--no-default-browser-check",
 ];
+// The whole list the add-on launches with, then the same without each of the network rules.
+const full = [
+  ...isolation,
+  "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+  "--webrtc-ip-handling-policy=disable_non_proxied_udp",
+  "--disable-background-networking",
+  "--disable-component-update",
+  "--disable-sync",
+  "--disable-extensions",
+  "--no-pings",
+  "--use-mock-keychain",
+  "--mute-audio",
+];
 const variants = [
+  { name: "pipe, full list", pipe: true, args: full },
+  { name: "pipe, full list without proxy", pipe: true, args: full.filter((a) => !a.startsWith("--proxy")) },
+  { name: "pipe, full list without resolver rule", pipe: true, args: full.filter((a) => !a.startsWith("--host-resolver")) },
+  { name: "pipe, full list without webrtc", pipe: true, args: full.filter((a) => !a.includes("webrtc")) },
   { name: "pipe, isolated", pipe: true, args: isolation },
   { name: "pipe, plain", pipe: true, args: [] },
   { name: "port, isolated", pipe: false, args: isolation },
@@ -46,8 +63,13 @@ for (const browserPath of executablePath) {
         }),
         new Promise((_, reject) => setTimeout(() => reject(new Error("no answer in 20s")), 20_000)),
       ]);
+      const launched = Date.now();
       const page = await browser.newPage();
-      await page.setContent("<h1>probe</h1>");
+      const opened = Date.now();
+      await page.setContent("<h1>probe</h1>", { waitUntil: "load", timeout: 40_000 });
+      const loaded = Date.now();
+      await page.screenshot({ type: "png" });
+      outcome = `ok; launch ${(launched - from) / 1000}s, page ${(opened - launched) / 1000}s, content ${(loaded - opened) / 1000}s, screenshot ${(Date.now() - loaded) / 1000}s`;
       await browser.close();
     } catch (error) {
       outcome = String(error).slice(0, 200);
