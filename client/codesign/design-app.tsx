@@ -54,6 +54,7 @@ import {
 } from "../../shared/actions";
 import {
   exportDesign,
+  exportDesignDocument,
   exportDesignPptx,
   getExportCapabilities,
 } from "../../shared/actions/stream-d";
@@ -180,12 +181,18 @@ function useDesignRpc(): DesignRpc {
   );
 }
 
+/** The interface's toast reads "Exported to <path>", followed by the warnings. */
+function exportNotice(path: string, warnings?: string[]) {
+  return { path, ...(warnings?.length ? { exportWarnings: warnings } : {}) };
+}
+
 function useExport(projectId: string, workspaceId: string, rpc: DesignRpc) {
   const capabilities = useRpc(getExportCapabilities);
   const render = useRpc(exportDesign);
   const renderPptx = useRpc(exportDesignPptx);
-  const ref = useRef({ capabilities, render, renderPptx });
-  ref.current = { capabilities, render, renderPptx };
+  const build = useRpc(exportDesignDocument);
+  const ref = useRef({ capabilities, render, renderPptx, build });
+  ref.current = { capabilities, render, renderPptx, build };
   return useMemo(
     () => async (format: string, artifactId: string, html: string) => {
       const scope = { projectId, workspaceId };
@@ -195,12 +202,17 @@ function useExport(projectId: string, workspaceId: string, rpc: DesignRpc) {
           ...scope,
           artifactId,
           editable: true,
-        } as never)) as { base64: string; mediaType: string; fileName: string };
+        } as never)) as {
+          base64: string;
+          mediaType: string;
+          fileName: string;
+          warnings?: string[];
+        };
         const target = exportBrowser();
         const bytes = decodeBase64(result.base64);
         if (!target || !bytes) throw new Error("The presentation could not be saved here.");
         downloadBytes(target, bytes, result.mediaType, result.fileName);
-        return;
+        return exportNotice(result.fileName, result.warnings);
       }
       const wanted = format === "pdf" && found.render ? "pdf-file" : format;
       const chosen = availableExportFormats("web", found).find((item) => item.id === wanted);
@@ -208,7 +220,7 @@ function useExport(projectId: string, workspaceId: string, rpc: DesignRpc) {
       const { artifact } = (await rpc("read_design_artifact", { ...scope, artifactId })) as {
         artifact: never;
       };
-      await chosen.run({
+      const saved = await chosen.run({
         artifact,
         scope,
         html,
@@ -219,7 +231,12 @@ function useExport(projectId: string, workspaceId: string, rpc: DesignRpc) {
           ref.current.render({ ...scope, artifactId, format: output } as never) as never,
         renderPptxOnServer: () =>
           ref.current.renderPptx({ ...scope, artifactId } as never) as never,
+        buildDocument: (output) => {
+          const request = { ...scope, artifactId, format: output, source: html };
+          return ref.current.build(request as never) as never;
+        },
       });
+      return saved ? exportNotice(saved.fileName, saved.warnings) : undefined;
     },
     [projectId, workspaceId, rpc],
   );

@@ -15,6 +15,7 @@ function seam(
   calls: { operation: string; input: Record<string, unknown> }[] = [],
   files = new Map<string, { content: string; encoding: "utf8" | "base64"; updatedAt: number }>(),
   exported: string[] = [],
+  notice?: { path: string; exportWarnings?: string[] },
 ) {
   let html = "<h1>one</h1>";
   let clock = 1_790_000_200_000;
@@ -24,7 +25,10 @@ function seam(
     workspaceName: "Sample",
     starterHtml: "<!doctype html>",
     language: "es-MX",
-    exportDesign: async (format) => void exported.push(format),
+    exportDesign: async (format) => {
+      exported.push(format);
+      return notice;
+    },
     openExternal: () => {},
     pickFiles: async () => [{ name: "DESIGN.md", dataBase64: btoa("# Ours") }],
     saveText: (filename, content) =>
@@ -130,6 +134,14 @@ describe("window.codesign", () => {
     await api.export({ ...request, renderMode: "native" });
     await api.export(request);
     expect(formats).toEqual(["pptx-editable", "pptx"]);
+  });
+
+  it("passes on what an export saved and warns about, for the interface's toast", async () => {
+    const notice = { path: "deck.pptx", exportWarnings: ["A font was replaced."] };
+    const api = seam([], new Map(), [], notice).api as unknown as { export: Call };
+    await expect(
+      api.export({ format: "pptx", designId: "landing", artifactSource: "" }),
+    ).resolves.toEqual({ status: "saved", ...notice });
   });
 
   it("keeps the same objects and functions across reads, so screens do not reload forever", () => {

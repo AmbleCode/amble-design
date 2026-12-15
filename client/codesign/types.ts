@@ -11,7 +11,12 @@ export interface SeamBackend {
   starterHtml: string;
   /** The computer's language tag, such as `es-MX`. */
   language: string;
-  exportDesign(format: string, designId: string, html: string): Promise<void>;
+  /** Saves a file and says what to tell the person; undefined when there is nothing to say. */
+  exportDesign(
+    format: string,
+    designId: string,
+    html: string,
+  ): Promise<{ path: string; exportWarnings?: string[] } | undefined>;
   openExternal(url: string): void;
   /** Lets the person choose files; empty when they cancel. */
   pickFiles(kind?: "any"): Promise<{ name: string; dataBase64: string }[]>;

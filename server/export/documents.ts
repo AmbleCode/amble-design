@@ -2,7 +2,11 @@
  * The documents an export is made from: the source a stub page points at, the design's files
  * written in, and upstream's standalone wrapper so a JSX source opens in any browser.
  */
-import { inlineExportAssets, type DesignAssets } from "../../shared/inline-assets";
+import {
+  inlineExportAssets,
+  type DesignAsset,
+  type DesignAssets,
+} from "../../shared/inline-assets";
 import type { ChecksCore } from "../checks/core";
 import { isTextPath } from "../files/store";
 
@@ -10,7 +14,7 @@ export type DesignFiles = ReadonlyMap<string, Uint8Array>;
 
 export function designAssets(files: DesignFiles): DesignAssets {
   return new Map(
-    [...files].map(([path, bytes]) => {
+    [...files].map(([path, bytes]): [string, DesignAsset] => {
       const encoding = isTextPath(path) ? ("utf8" as const) : ("base64" as const);
       return [path, { content: Buffer.from(bytes).toString(encoding), encoding }];
     }),

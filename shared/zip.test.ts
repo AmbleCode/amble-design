@@ -169,7 +169,7 @@ describe("buildDesignArchive", () => {
       document: html(),
       sourcePath: "App.jsx",
       designMd: "# Brand",
-      files: new Map([
+      files: new Map<string, Uint8Array>([
         ["styles.css", new TextEncoder().encode("h1{color:red}")],
         ["assets/images/asset-001.png", new Uint8Array([9])],
         ["README.txt", new TextEncoder().encode("mine")],

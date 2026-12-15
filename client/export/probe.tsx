@@ -2,11 +2,16 @@ import { useRpc } from "@amble/plugin/client";
 import { useEffect, useRef } from "react";
 import {
   exportDesign,
+  exportDesignDocument,
   exportDesignPptx,
   getExportCapabilities,
 } from "../../shared/actions/stream-d";
 import { useStudio } from "../state/studio-context";
-import { NO_EXPORT_CAPABILITIES, setExportCapabilities } from "./capabilities";
+import {
+  NO_EXPORT_CAPABILITIES,
+  setExportCapabilities,
+  type ExportCapabilities,
+} from "./capabilities";
 
 /**
  * Renders nothing. Asks the host once whether a local browser can render PNG and PDF files and
@@ -18,6 +23,9 @@ export function ExportProbe() {
   const probe = useRpc(getExportCapabilities);
   const render = useRpc(exportDesign);
   const renderPptx = useRpc(exportDesignPptx);
+  const build = useRpc(exportDesignDocument);
+  const buildRef = useRef(build);
+  buildRef.current = build;
   const renderRef = useRef(render);
   renderRef.current = render;
   const pptxRef = useRef(renderPptx);
@@ -30,6 +38,8 @@ export function ExportProbe() {
     probe({ projectId, workspaceId })
       .then((result) => {
         if (cancelled) return undefined;
+        const buildDocument: ExportCapabilities["buildDocument"] = (request) =>
+          buildRef.current({ projectId, workspaceId, ...request });
         setExportCapabilities(
           host.id,
           result.render
@@ -41,8 +51,9 @@ export function ExportProbe() {
                 renderPptx: result.formats.includes("pptx")
                   ? (request) => pptxRef.current({ projectId, workspaceId, ...request })
                   : undefined,
+                buildDocument,
               }
-            : NO_EXPORT_CAPABILITIES,
+            : { ...NO_EXPORT_CAPABILITIES, buildDocument },
         );
         return undefined;
       })

@@ -17,12 +17,11 @@ export const markdownExportFormat: ExportFormat = {
       title: artifact.title,
       deck: artifact.kind === "deck",
     });
-    if (!markdown.trim()) {
-      notify(t("export.markdown.empty"));
-      return;
-    }
+    // Thrown, not noted: nothing was saved, and both export screens show errors.
+    if (!markdown.trim()) throw new Error(t("export.markdown.empty"));
     const name = exportFileName(artifact.title, "md");
     downloadBytes(browser, markdown, "text/markdown;charset=utf-8", name);
     notify(t("export.done.file", { name }));
+    return { fileName: name };
   },
 };

@@ -45,7 +45,10 @@ export function printableDocument(html: string): string {
   const withStyle = /<\/head\s*>/iu.test(document)
     ? document.replace(/<\/head\s*>/iu, `${style}</head>`)
     : `${style}${document}`;
-  return /<\/body\s*>/iu.test(withStyle)
-    ? withStyle.replace(/<\/body\s*>/iu, `${script}</body>`)
-    : `${withStyle}${script}`;
+  // The last one: a bundled runtime can hold "</body>" inside its own script.
+  const ends = Array.from(withStyle.matchAll(/<\/body\s*>/giu));
+  const end = ends.length ? ends[ends.length - 1]!.index : undefined;
+  return end === undefined
+    ? `${withStyle}${script}`
+    : `${withStyle.slice(0, end)}${script}${withStyle.slice(end)}`;
 }

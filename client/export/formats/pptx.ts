@@ -25,5 +25,6 @@ export const pptxExportFormat: ExportFormat = {
     if (!bytes) throw new Error(t("export.error.badFile"));
     downloadBytes(browser, bytes, result.mediaType, result.fileName);
     notify(t("export.done.rendered", { name: result.fileName, size: formatBytes(result.bytes) }));
+    return { fileName: result.fileName, warnings: result.warnings };
   },
 };

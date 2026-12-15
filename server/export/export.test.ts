@@ -58,7 +58,7 @@ function fakeCore(options: FakeOptions = {}) {
     exportPng: exporter(PNG),
     exportPdf: exporter(PDF),
   };
-  function exporter(bytes: Uint8Array) {
+  function exporter(bytes: Uint8Array): ChecksCore["exportPng"] {
     return async (source: string, destination: string, exportOptions: ExporterOptions) => {
       exported.push({ source, options: exportOptions });
       if (options.fail) throw new Error("PNG export failed: Failed to launch the browser process");
@@ -324,7 +324,7 @@ describe("export service", () => {
   });
 
   const files = async () =>
-    new Map([
+    new Map<string, Uint8Array>([
       ["img/a.png", new Uint8Array([1, 2, 3])],
       ["styles.css", new TextEncoder().encode("h1{color:red}")],
     ]);

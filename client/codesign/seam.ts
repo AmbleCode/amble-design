@@ -878,8 +878,9 @@ export function createSeam(backend: SeamBackend): Seam {
         payload.format === "pptx" && payload.renderMode === "native"
           ? "pptx-editable"
           : payload.format;
-      await backend.exportDesign(format, payload.designId, payload.artifactSource);
-      return { status: "saved" as const };
+      const { designId, artifactSource } = payload;
+      const notice = await backend.exportDesign(format, designId, artifactSource);
+      return { status: "saved" as const, ...notice };
     },
     openExternal: async (url: string) => {
       // Plain HTTP only for a development server on this computer.

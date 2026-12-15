@@ -1,3 +1,4 @@
+import { decodeBase64 } from "../../../shared/bytes";
 import { t } from "../../i18n";
 import { canExportFiles, exportBrowser } from "../browser";
 import { printDesign } from "../print";
@@ -13,10 +14,17 @@ export const pdfPrintExportFormat: ExportFormat = {
   hint: () => t("export.pdf.hint"),
   order: 40,
   available: ({ platform }) => platform === "web" && canExportFiles(),
-  run({ html, notify }) {
+  async run({ html, notify, buildDocument }) {
     const browser = exportBrowser();
     if (!browser) return;
-    printDesign(browser, html);
+    let page = html;
+    if (buildDocument) {
+      // The print frame has no file server, and a JSX source needs its runtime.
+      const bytes = decodeBase64((await buildDocument("html")).base64);
+      if (!bytes) throw new Error(t("export.error.badFile"));
+      page = new TextDecoder().decode(bytes);
+    }
+    printDesign(browser, page);
     notify(t("export.printing"));
   },
 };
