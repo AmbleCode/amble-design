@@ -168,8 +168,8 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, windows-2025, macos-15]
-        # git-install: a clean install from Git works. app: the installed plugin can be used.
-        check: [git-install, app]
+        # app: installs the plugin from Git with the app's own CLI, then uses it (the install is part of the check).
+        check: [app]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 150
     defaults:
