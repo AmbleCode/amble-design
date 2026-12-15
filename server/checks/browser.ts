@@ -136,13 +136,26 @@ export async function withDeadline<T>(
   }
 }
 
+/**
+ * A fresh folder for one job. The temporary folder named by TEMP or TMP may be missing or unusable
+ * (a service account, a redirected profile), so the working folder is the fallback.
+ */
+async function makeProfileFolder(): Promise<string> {
+  const prefix = "amble-design-check-";
+  try {
+    return await mkdtemp(path.join(tmpdir(), prefix));
+  } catch {
+    return await mkdtemp(path.join(process.cwd(), `.${prefix}`));
+  }
+}
+
 /** Runs one job in a fresh isolated browser and always removes the browser and its profile. */
 export async function withBrowser<T>(
   input: { puppeteer: Puppeteer; executable: string; timeoutMs: number },
   run: (browser: Browser) => Promise<T>,
 ): Promise<T> {
   guardLaunch(input.puppeteer);
-  const profile = await mkdtemp(path.join(tmpdir(), "amble-design-check-"));
+  const profile = await makeProfileFolder();
   const stop = new AbortController();
   let browser: Browser | null = null;
   let stage = "starting the browser";
