@@ -241,12 +241,32 @@ try {
   }
   save();
 
-  const deck = await call("export_design_pptx", { artifactId, editable: true });
-  writeFileSync(path.join(out, deck.fileName), Buffer.from(deck.base64, "base64"));
-  results.editablePptx = { bytes: deck.bytes, slides: deck.slides };
-  const check = await call("check_design", { artifactId });
-  results.selfCheck = check.status;
-  results.ok = results.elementEdit === "ok" && results.designScripts === "run";
+  // Timed, because the host ends an add-on call after 30 seconds and a first browser launch is slow.
+  const timed = async (name, run) => {
+    const from = Date.now();
+    try {
+      const value = await run();
+      results[name] = { seconds: (Date.now() - from) / 1000, ...value };
+      return true;
+    } catch (error) {
+      results[name] = { seconds: (Date.now() - from) / 1000, error: String(error).slice(0, 300) };
+      return false;
+    } finally {
+      save();
+    }
+  };
+  const checked = await timed("selfCheck", async () => ({
+    status: (await call("check_design", { artifactId })).status,
+  }));
+  const exportDeck = async () => {
+    const deck = await call("export_design_pptx", { artifactId, editable: true });
+    writeFileSync(path.join(out, deck.fileName), Buffer.from(deck.base64, "base64"));
+    return { bytes: deck.bytes, slides: deck.slides };
+  };
+  const first = await timed("editablePptx", exportDeck);
+  const second = await timed("editablePptxAgain", exportDeck);
+  results.ok =
+    results.elementEdit === "ok" && results.designScripts === "run" && checked && first && second;
 } catch (error) {
   results.error = String(error?.stack ?? error).slice(0, 2000);
   await page?.screenshot({ path: path.join(out, "failure.png") }).catch(() => {});
