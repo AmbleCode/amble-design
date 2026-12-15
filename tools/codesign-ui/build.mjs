@@ -45,7 +45,7 @@ const REPLACED = [
   ["store.ts", "./store/slices/theme", ui("scoped-theme.ts")],
 ];
 
-/** Two upstream frame files are left out for unclear provenance; they load as empty text. */
+/** Two upstream frame files have unclear provenance; Amble's own, in ui-src/frames, replace them. */
 const WITHHELD_RAW = new Set(["design-canvas.jsx", "ios-frame.jsx"]);
 /** Third-party code upstream vendors as files, which the module graph cannot report by itself. */
 const VENDORED = {
@@ -57,8 +57,8 @@ const vendoredUsed = new Set();
 function loadRaw(file) {
   const name = path.basename(file);
   if (VENDORED[name]) vendoredUsed.add(name);
-  const withheld = WITHHELD_RAW.has(name) || !existsSync(file);
-  return { contents: withheld ? "" : readFileSync(file, "utf8"), loader: "text" };
+  if (WITHHELD_RAW.has(name)) file = ui(`frames/${name}`);
+  return { contents: existsSync(file) ? readFileSync(file, "utf8") : "", loader: "text" };
 }
 
 /**

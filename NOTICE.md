@@ -378,7 +378,8 @@ material (MIT, text in `LICENSE-open-design-sources`); Amble claims no affiliati
 The one copy of `@babel/standalone` (MIT) that the interface and the server both use is written to
 `shared/codesign/generated/babel.cjs`; its licence is in the same `THIRD-PARTY-NOTICES.txt`.
 Two vendored frame files (`design-canvas.jsx`, `ios-frame.jsx`) are not bundled, because where they
-came from is unclear.
+came from is unclear. Amble Design's own files of those names in `ui-src/frames/` define the same
+components (`IOSDevice`, `DesignCanvas` and their parts) in their place.
 
 The build changes upstream in these ways, all listed in `build.mjs`: the chat sidebar and agent
 stream are removed; requests and comments go to the Amble workspace chat box; settings, models,
