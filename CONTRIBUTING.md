@@ -24,6 +24,16 @@ source.
 - A file that should ship must be listed in
   [.github/package/product.json](.github/package/product.json); packaging fails otherwise.
 
+## The installable commit
+
+Users install a commit on the `installable` branch: a source commit plus the built files that git
+ignores on other branches. Nothing is built on their computer. To make one:
+
+1. Download the `amble-design-built` artifact of the source commit's CI run.
+2. On `installable`, set to that source commit, add those files with `git add -f` and commit.
+3. Push. CI rebuilds from the same source, fails if any built file differs, and installs the
+   commit from GitHub with the released app's CLI on Linux, Windows and macOS.
+
 ## Third-party material
 
 Do not copy code, text, images or presets from another project without checking its licence

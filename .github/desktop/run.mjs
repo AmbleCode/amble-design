@@ -1,13 +1,23 @@
 /**
- * Installs the packaged add-on into an installed Amble desktop app and uses it there. The app gets
+ * Installs the plugin from Git with an installed Amble desktop app's own CLI and uses it there. The app gets
  * its own home, profile and port, and an environment built from an allow list, so it cannot reach
  * anyone's daemon or credentials. CI copies this file into app/packages/desktop/e2e/ of its Amble
  * checkout so that playwright, ws and the built client resolve.
  *
- *   node zz-design-desktop.mjs <app executable> <unpacked add-on> <output directory>
+ *   node zz-design-desktop.mjs <app executable> <git source> <commit> <output directory> <mode>
+ *
+ * Mode `git-install` stops once the installed plugin's screen is open; `app` goes on to use it.
  */
 import { spawn, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -16,7 +26,9 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 import { WebSocket } from "ws";
 
-const [executable, addon, out] = process.argv.slice(2).map((value) => path.resolve(value));
+const [executableArgument, source, ref, outArgument, mode] = process.argv.slice(2);
+const executable = path.resolve(executableArgument);
+const out = path.resolve(outArgument);
 mkdirSync(out, { recursive: true });
 const scratch = mkdtempSync(path.join(os.tmpdir(), "design-desktop-"));
 const folder = (name) => {
@@ -78,7 +90,9 @@ Object.assign(env, {
   PASEO_ELECTRON_FLAGS: `--remote-debugging-address=127.0.0.1 --remote-debugging-port=${cdpPort} --use-mock-keychain`,
 });
 
-const results = { platform: process.platform };
+/** Ends a run early; not a failure. */
+class Stop extends Error {}
+const results = { platform: process.platform, mode };
 const save = () => writeFileSync(path.join(out, "results.json"), JSON.stringify(results, null, 2));
 const log = [];
 const app = spawn(executable, [], { env, detached: process.platform !== "win32" });
@@ -148,7 +162,42 @@ try {
 
   const skip = page.getByRole("button", { name: "Skip setup", exact: true });
   await skip.click({ timeout: 20_000 }).catch(() => {});
-  await client.installDirectoryPlugin(addon);
+  // The CLI the app ships, as `amble plugin install` runs it for a user.
+  const resources =
+    process.platform === "darwin"
+      ? path.join(path.dirname(executable), "../Resources")
+      : path.join(path.dirname(realpathSync(executable)), "resources");
+  const cli = path.join(resources, "bin", process.platform === "win32" ? "paseo.cmd" : "paseo");
+  const command = ["plugin", "install", source, "--ref", ref, "--host", `127.0.0.1:${port}`];
+  const from = Date.now();
+  const install =
+    process.platform === "win32"
+      ? spawnSync("cmd.exe", ["/d", "/c", cli, ...command], { env, encoding: "utf8" })
+      : spawnSync(cli, command, { env, encoding: "utf8" });
+  results.gitInstall = {
+    source: source.startsWith("file:") ? "local repository" : source,
+    ref,
+    seconds: (Date.now() - from) / 1000,
+    exitCode: install.status,
+  };
+  writeFileSync(path.join(out, "install.log"), `${install.stdout}${install.stderr}`);
+  save();
+  if (install.status !== 0) {
+    throw new Error(`Install failed: ${String(install.stderr || install.error).slice(-800)}`);
+  }
+  const sizeOf = (directory) =>
+    readdirSync(directory, { recursive: true, withFileTypes: true }).reduce(
+      (total, entry) =>
+        entry.isFile() ? total + statSync(path.join(entry.parentPath, entry.name)).size : total,
+      0,
+    );
+  const installed = path.join(home, "plugins");
+  results.gitInstall.installedMegabytes = +(sizeOf(installed) / 1e6).toFixed(1);
+  results.gitInstall.gitMegabytes = +(
+    readdirSync(installed, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && entry.name === ".git")
+      .reduce((total, entry) => total + sizeOf(path.join(entry.parentPath, entry.name)), 0) / 1e6
+  ).toFixed(1);
   await page
     .getByRole("button", { name: "Allow", exact: true })
     .click({ timeout: 60_000 });
@@ -173,6 +222,15 @@ try {
   await page.screenshot({ path: path.join(out, "studio.png") });
   results.studio = "ok";
   save();
+  if (mode === "git-install") {
+    // A call into the installed server code, including a built file.
+    const exported = await call("export_design_document", { artifactId, format: "html" });
+    results.exportedBytes = exported.bytes;
+    const preset = await call("get_design_preset", { kind: "system", id: "claude" });
+    results.preset = preset.preset.name;
+    results.ok = true;
+    throw new Stop();
+  }
 
   // A failure here is recorded and the remaining checks still run.
   try {
@@ -268,8 +326,10 @@ try {
   results.ok =
     results.elementEdit === "ok" && results.designScripts === "run" && checked && first && second;
 } catch (error) {
-  results.error = String(error?.stack ?? error).slice(0, 2000);
-  await page?.screenshot({ path: path.join(out, "failure.png") }).catch(() => {});
+  if (!(error instanceof Stop)) {
+    results.error = String(error?.stack ?? error).slice(0, 2000);
+    await page?.screenshot({ path: path.join(out, "failure.png") }).catch(() => {});
+  }
 } finally {
   save();
   writeFileSync(path.join(out, "app.log"), log.join(""));

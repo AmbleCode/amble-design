@@ -1,12 +1,16 @@
 # Amble Design
 
-Amble Design is an optional Amble add-on that turns a brief into an editable HTML
+Amble Design is an optional Amble plugin that turns a brief into an editable HTML
 design inside a workspace panel. Amble agents and the panel work on the same
 artifacts and share one revision history.
 
-It is downloaded on demand, not included in the Amble installer. Install it from the
-first-run Plugins step or Settings > Plugins, and review the source first: add-ons run
-trusted code.
+It is not included in the Amble installer. Install it from a commit that contains its built
+files, and review the source first: plugins run trusted code. [INSTALL.md](INSTALL.md) has the
+details.
+
+```bash
+amble plugin install github:AmbleCode/amble-design --ref <commit>
+```
 
 ## What it does
 
@@ -190,9 +194,8 @@ project access from this add-on.
 
 ## Status
 
-Source only. Public download, installed-build acceptance, preview rendering on
-finished desktop builds and print/PDF output are not verified yet. See the
-catalog entry in `app/packages/app/src/features/plugin-inventory/extensions/built-catalog.json`.
+Not released. CI installs it from Git into the released desktop app on Linux, Windows and macOS.
+In that app, scripts inside design previews are blocked (see [INSTALL.md](INSTALL.md)).
 
 ## Attribution
 
