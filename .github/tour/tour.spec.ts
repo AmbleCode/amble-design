@@ -244,7 +244,7 @@ test("Amble Design tour", async ({ page }) => {
         expectedRevision: tweakBase.revision,
         title: "Tweak page",
         kind: "page",
-        html: '<!doctype html><html><body><h1>Tweakable</h1><p id="tweak">Tweak: first</p><script>const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{"label":"first"}/*EDITMODE-END*/;addEventListener("message", (event) => { if (event.data && event.data.type === "codesign:tweaks:update") document.getElementById("tweak").textContent = "Tweak: " + event.data.tokens.label; });</script></body></html>',
+        html: '<!doctype html><html><body><h1>Tweakable</h1><p id="tweak">Tweak: first</p><script>const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{"label":"first"}/*EDITMODE-END*/;document.getElementById("tweak").textContent = "Tweak: " + TWEAK_DEFAULTS.label;addEventListener("message", (event) => { if (event.data && event.data.type === "codesign:tweaks:update") document.getElementById("tweak").textContent = "Tweak: " + event.data.tokens.label; });</script></body></html>',
       });
       const added = (await call("list_design_artifacts", {})).artifacts.find(
         (item: { title: string }) => item.title === "Research deck",

@@ -54,8 +54,9 @@ const executablePath = [
   "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
 ];
 const runtime = process.versions.electron ? "Amble.exe as Node" : "Node";
-for (const browserPath of executablePath) {
-  for (const { name, pipe, args, html } of variants) {
+const only = Boolean(process.env.PROBE_ONLY);
+for (const browserPath of only ? executablePath.slice(0, 1) : executablePath) {
+  for (const { name, pipe, args, html } of only ? [{ name: process.env.PROBE_ONLY, pipe: true, args: full }] : variants) {
     const from = Date.now();
     let outcome = "ok";
     let browser;

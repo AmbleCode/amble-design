@@ -327,6 +327,14 @@ jobs:
           mkdir -p "$RUNNER_TEMP/probe"
           node addon/.github/desktop/browser-probe.mjs built/server/codesign/generated/core.cjs "$RUNNER_TEMP/probe/probe.log" || true
           cat "$RUNNER_TEMP/probe/probe.log"
+          # The desktop check starts the app with an allow-listed environment. Does Chrome need more?
+          core=built/server/codesign/generated/core.cjs
+          p=addon/.github/desktop/probe-env.mjs
+          node $p $core "$RUNNER_TEMP/probe/env.log" "allow list only" || true
+          node $p $core "$RUNNER_TEMP/probe/env.log" "plus USERNAME COMPUTERNAME USERDOMAIN" USERNAME COMPUTERNAME USERDOMAIN || true
+          node $p $core "$RUNNER_TEMP/probe/env.log" "plus profile folders" USERPROFILE APPDATA LOCALAPPDATA HOMEDRIVE HOMEPATH || true
+          node $p $core "$RUNNER_TEMP/probe/env.log" "plus all-users variables" ALLUSERSPROFILE CommonProgramFiles "CommonProgramFiles(x86)" CommonProgramW6432 PUBLIC OS PROCESSOR_IDENTIFIER PROCESSOR_LEVEL PROCESSOR_REVISION || true
+          cat "$RUNNER_TEMP/probe/env.log" 2>/dev/null || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

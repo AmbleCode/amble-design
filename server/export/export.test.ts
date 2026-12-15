@@ -141,7 +141,7 @@ describe("renderDesign", () => {
     expect(launches[0].args!.join(" ")).not.toMatch(
       /remote-debugging|no-sandbox|disable-web-security/u,
     );
-    expect(launches[0]).toMatchObject({ pipe: process.platform !== "win32", headless: true });
+    expect(launches[0]).toMatchObject({ pipe: true, headless: true });
   });
 
   test("writes the design's files into the page it renders", async () => {

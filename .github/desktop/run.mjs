@@ -207,7 +207,7 @@ try {
 
   const empty = await call("list_design_artifacts");
   const html =
-    '<!doctype html><html><head><meta charset="utf-8"><style>body{margin:40px;font-family:sans-serif}</style></head><body><h1>Desktop check</h1><p>Made in CI.</p><p id="probe">Script blocked</p><p id="tweak">Tweak: first</p><script>document.getElementById("probe").textContent = "Script ran";const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{"label":"first"}/*EDITMODE-END*/;addEventListener("message", (event) => { if (event.data && event.data.type === "codesign:tweaks:update") document.getElementById("tweak").textContent = "Tweak: " + event.data.tokens.label; });</script></body></html>';
+    '<!doctype html><html><head><meta charset="utf-8"><style>body{margin:40px;font-family:sans-serif}</style></head><body><h1>Desktop check</h1><p>Made in CI.</p><p id="probe">Script blocked</p><p id="tweak">Tweak: first</p><script>document.getElementById("probe").textContent = "Script ran";const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{"label":"first"}/*EDITMODE-END*/;document.getElementById("tweak").textContent = "Tweak: " + TWEAK_DEFAULTS.label;addEventListener("message", (event) => { if (event.data && event.data.type === "codesign:tweaks:update") document.getElementById("tweak").textContent = "Tweak: " + event.data.tokens.label; });</script></body></html>';
   await call("create_design_artifact", {
     expectedRevision: empty.revision,
     title: "Desktop design",

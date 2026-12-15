@@ -37,10 +37,7 @@ export function isolatedOptions(options: LaunchOptions, signal?: AbortSignal): L
   return {
     ...options,
     headless: true,
-    // A pipe, except on Windows: launched from the desktop app's plugin host, Chrome never answered
-    // over one (it did from plain Node), so there the loopback DevTools port stays, and the isolation
-    // arguments still send every page request, loopback included, to a closed proxy.
-    pipe: process.platform !== "win32",
+    pipe: true,
     // The browser's own messages, for diagnosing a launch that never finishes. Off unless asked.
     ...(process.env.LYRE_DESIGN_DUMPIO ? { dumpio: true } : {}),
     downloadBehavior: { policy: "deny" },
