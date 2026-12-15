@@ -199,6 +199,39 @@ test("Amble Design tour", async ({ page }) => {
       );
     });
 
+    await test.step("research behind a deck", async () => {
+      const { sourceId } = await call("record_research_source", {
+        url: "https://example.com/report",
+        title: "Annual report",
+        excerpt: "Revenue grew 18 percent.",
+        originalRead: true,
+      });
+      const { evidenceId } = await call("record_research_evidence", {
+        claim: "Revenue grew 18 percent",
+        sourceIds: [sourceId],
+        kind: "fact",
+        quote: "Revenue grew 18 percent.",
+      });
+      const made = await call("list_design_artifacts", {});
+      await call("create_design_artifact", {
+        expectedRevision: made.revision,
+        title: "Research deck",
+        kind: "deck",
+        html: '<!doctype html><html><body><section data-slide-id="growth"><h1>Growth</h1></section></body></html>',
+      });
+      const added = (await call("list_design_artifacts", {})).artifacts.find(
+        (item: { title: string }) => item.title === "Research deck",
+      );
+      await call("link_research_slide", {
+        artifactId: added.id,
+        slideId: "growth",
+        evidenceIds: [evidenceId],
+      });
+      const sources = await call("export_research_sources", { artifactId: added.id });
+      expect(sources.warnings).toEqual([]);
+      expect(sources.markdown).toContain("https://example.com/report");
+    });
+
     /** Opens an exported page on its own, as someone who received the file would. */
     async function standalone(name: string, html: string, text: string) {
       const made = await call("list_design_artifacts", {});

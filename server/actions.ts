@@ -11,6 +11,7 @@ import { registerSourceEditActions } from "./actions/source-edits";
 import { registerDesignSystemActions } from "./actions/design-systems";
 import { registerCheckActions } from "./actions/checks";
 import { registerProjectActions } from "./actions/project";
+import { registerResearchActions } from "./actions/research";
 import { registerStudioStateActions } from "./actions/studio-state";
 import { registerVariantActions } from "./actions/variants";
 import { registerGuideActions } from "./actions/guide";
@@ -53,4 +54,5 @@ export function registerDesignActions(
   registerCheckActions(server, context);
   registerStudioStateActions(server, context);
   registerProjectActions(server, context);
+  registerResearchActions(server, context);
 }

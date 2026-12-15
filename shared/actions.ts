@@ -19,6 +19,7 @@ export * from "./actions/source-edits";
 export * from "./actions/design-systems";
 export * from "./actions/checks";
 export * from "./actions/project";
+export * from "./actions/research";
 export * from "./actions/studio-state";
 
 import { directEditOperationNames } from "./actions/direct-edit";
@@ -30,6 +31,7 @@ import { previewOperationNames } from "./actions/preview";
 import { designSystemOperationNames } from "./actions/design-systems";
 import { checkOperationNames } from "./actions/checks";
 import { projectOperationNames } from "./actions/project";
+import { researchOperationNames } from "./actions/research";
 import { studioStateOperationNames } from "./actions/studio-state";
 import { artifactOperationNames } from "./actions/artifacts";
 import { guideOperationNames } from "./actions/guide";
@@ -56,4 +58,5 @@ export const designAgentOperationNames = [
   ...checkOperationNames,
   ...studioStateOperationNames,
   ...projectOperationNames,
+  ...researchOperationNames,
 ] as const;

@@ -19,6 +19,7 @@ import {
   streamDPanelOperationNames,
   studioStateOperationNames,
   projectOperationNames,
+  researchOperationNames,
   studioStatePanelOperationNames,
 } from "../shared/actions";
 import { registerDesignActions } from "./actions";
@@ -53,6 +54,7 @@ const EXPECTED_AGENT_OPERATIONS = [
   ...checkOperationNames,
   ...studioStateOperationNames,
   ...projectOperationNames,
+  ...researchOperationNames,
 ];
 
 describe("RPC aggregators", () => {
