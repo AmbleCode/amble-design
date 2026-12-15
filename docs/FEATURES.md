@@ -57,7 +57,7 @@ review the source first: add-ons run trusted code.
   design skills, 18 Open CoDesign method skills, 13 OpenDesign craft rulebooks (typography,
   colour, motion, accessibility) and 48 Open CoDesign scaffolds, device frames and JSX component
   snippets through `list_design_presets` and `get_design_preset`. The two video scaffolds and the
-  `motion-video` skill need a frame runtime that the add-on does not include.
+  `motion-video` skill play in the preview with upstream's frame runtime.
 - **Starting points.** Blank page, landing page, deck and dashboard starters
   ship with the package. They are ordinary HTML you can replace.
 

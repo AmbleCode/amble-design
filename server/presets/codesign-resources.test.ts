@@ -65,16 +65,14 @@ describe("Open CoDesign resources", () => {
     const reel = groups.scaffold.presets.find((entry) => entry.preset.id === "reel")!;
     expect(reel.preset.files[0].content).toBe('const by = "AMBLE DESIGN";\n');
     expect(reel.modification).toContain("replaced");
-    expect(reel.preset.summary.startsWith("Needs a frame runtime")).toBe(true);
     expect(renameUpstream("Open CoDesign at codesign.local")).toBe("Amble Design at amble.local");
   });
 
-  test("keeps the licence beside a method skill and notes what is missing here", () => {
+  test("keeps the licence beside a method skill and notes how to use it here", () => {
     const [skill] = groups.skill.presets;
     expect(skill.preset.files.map((file) => file.path)).toEqual(["LICENSE", "SKILL.md"]);
     const body = skill.preset.files[1].content;
     expect(body.indexOf("> Amble Design note")).toBeGreaterThan(body.indexOf("name: motion"));
-    expect(body).toContain("does not include the frame runtime");
     expect(body).toContain("get_design_preset");
   });
 

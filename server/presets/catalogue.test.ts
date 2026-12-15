@@ -224,14 +224,14 @@ describe("catalogue contents", () => {
     }
   });
 
-  test("says when a resource needs a runtime the add-on does not have", () => {
+  test("ships the video resources the bundled runtime plays", () => {
     for (const [kind, id] of [
       ["scaffold", "product-launch-video"],
       ["scaffold", "social-reel-video"],
       ["skill", "motion-video"],
     ]) {
       const item = byKind(kind).find((candidate) => candidate.id === id)!;
-      expect(item.summary.startsWith("Needs a frame runtime")).toBe(true);
+      expect(item.summary).not.toContain("does not include");
     }
   });
 

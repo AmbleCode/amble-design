@@ -106,8 +106,8 @@ reproduced.
     scaffold`), such as `iphone-frame`, `browser-chrome` and `kanban-board`,
     including the five files of `frames/`. The manifest calls them
     "MIT-internal"; they are covered by its MIT licence. The two video
-    scaffolds need a frame runtime (`useFrame`, `Sequence`, `spring`) that this
-    add-on does not include, and their summaries say so.
+    scaffolds use the frame runtime (`useFrame`, `Sequence`, `spring`) of
+    `packages/runtime`, which is built into the add-on.
   - Component snippets: the 12 JSX files of `design-skills/` (`kind: scaffold`,
     category "Component snippets"). Company names in their sample copy are
     upstream's placeholders; no logo, image or font file is included.

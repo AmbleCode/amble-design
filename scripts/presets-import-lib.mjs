@@ -26,8 +26,6 @@ export const OPEN_CODESIGN = {
 export const IMPORTED_AT = "2026-11-02";
 /** Everything Open CoDesign ships as agent resources, relative to its checkout. */
 export const CODESIGN_TEMPLATES = "apps/desktop/resources/templates";
-const NEEDS_FRAME_RUNTIME =
-  "Needs a frame runtime (useFrame, Sequence, spring) that this add-on does not include. ";
 const CODESIGN_COPYRIGHT = "Copyright (c) 2026 OpenCoworkAI Contributors";
 const UNCHANGED =
   "None. File contents are the upstream text with CRLF normalised to LF, stored as JSON strings; binary files and oversize files are omitted.";
@@ -58,8 +56,6 @@ const UPSTREAM_TOOLS =
   /\b(?:preview|done|skill|scaffold|gen_image|inspect_workspace)\(|App\.jsx/u;
 export const UPSTREAM_TOOLS_NOTE =
   '> Amble Design note: this method was written for an agent with another set of tools. Here, `skill(name)` is get_design_preset with kind "skill" (a `brand:<slug>` reference is kind "system", id `brand-<slug>`), `scaffold()` is get_design_preset with kind "scaffold", and there is no `done()` or `gen_image()`. Store the result with create_design_artifact or update_design_artifact.';
-export const FRAME_RUNTIME_NOTE =
-  "> Amble Design note: this add-on does not include the frame runtime described here (`VIDEO_CONFIG`, `useFrame`, `interpolate`, `spring`, `Sequence`). Such source does not play here unless it defines them itself.";
 /** A template directory is kept when its text files total at most this many bytes. */
 export const TEMPLATE_TEXT_CAP_BYTES = 150 * 1024;
 /** Longest file the RPC schema (shared/actions/presets.ts) can return. */
@@ -101,7 +97,7 @@ const SCAFFOLD_CATEGORIES = {
   report: "Reports",
   "design-system": "Design systems",
   landing: "Landing",
-  video: "Video (needs a frame runtime)",
+  video: "Video",
 };
 
 export function mediaType(file) {
@@ -500,8 +496,7 @@ async function importScaffolds(codesign) {
         id,
         kind: "scaffold",
         name: titleCase(id),
-        // Say up front that the source will not play as it is.
-        summary: (video ? `${NEEDS_FRAME_RUNTIME}${summary}` : summary).slice(0, 400),
+        summary: summary.slice(0, 400),
         license: "MIT",
         category: SCAFFOLD_CATEGORIES[item.category] ?? titleCase(item.category ?? "Scaffold"),
         fileCount: 1,
@@ -576,7 +571,6 @@ async function importMethodSkills(codesign) {
     const read = await readCodesignText(path.join(root, file));
     const notes = [];
     if (UPSTREAM_TOOLS.test(read.content)) notes.push(UPSTREAM_TOOLS_NOTE);
-    if (/\buseFrame\b/u.test(read.content)) notes.push(FRAME_RUNTIME_NOTE);
     const content = notes.length ? addNote(read.content, notes.join("\n>\n")) : read.content;
     const meta = frontmatter(read.content);
     const sourcePath = `${CODESIGN_TEMPLATES}/skills/${file}`;
@@ -585,8 +579,7 @@ async function importMethodSkills(codesign) {
         id,
         kind: "skill",
         name: meta.top.name ?? id,
-        // The upstream description promises playback this add-on cannot do, so say so first.
-        summary: `${notes.includes(FRAME_RUNTIME_NOTE) ? NEEDS_FRAME_RUNTIME : ""}${meta.top.description ?? ""}`.slice(0, 2000),
+        summary: (meta.top.description ?? "").slice(0, 2000),
         license: "MIT",
         category: "Design method",
         fileCount: 2,
