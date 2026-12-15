@@ -5,6 +5,7 @@
  * channel is a pipe rather than a port, and the whole run has a deadline that kills the browser.
  */
 import { spawn } from "node:child_process";
+import { mkdirSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -32,14 +33,48 @@ const UNSAFE_ARGS =
   /^--(no-sandbox|disable-setuid-sandbox|remote-debugging|allow-file-access|disable-web-security)/u;
 const CLOSE_TIMEOUT_MS = 5_000;
 
+/** Folders a browser reads its home, application-data and temporary locations from. */
+const HOME_FOLDERS = ["home", "home/AppData/Roaming", "home/AppData/Local", "temp"] as const;
+
+/**
+ * The browser's own environment: its home, application-data and temporary folders are inside the
+ * job's profile folder, so a missing, unusual or unreadable USERPROFILE, APPDATA or LOCALAPPDATA
+ * of the process that started it (an installed app's service account, a redirected profile) can
+ * neither hang the launch nor leak the person's own profile into it. Nothing else is changed.
+ */
+export function browserEnv(
+  profile: string,
+  base: Record<string, string | undefined> = process.env,
+): Record<string, string | undefined> {
+  const [home, roaming, local, temp] = HOME_FOLDERS.map((name) => {
+    const folder = path.join(profile, name);
+    mkdirSync(folder, { recursive: true });
+    return folder;
+  });
+  return {
+    ...base,
+    HOME: home,
+    USERPROFILE: home,
+    ...(process.platform === "win32"
+      ? { HOMEDRIVE: path.parse(home).root.replace(/[\\/]$/u, ""), HOMEPATH: home.slice(2) }
+      : {}),
+    APPDATA: roaming,
+    LOCALAPPDATA: local,
+    TEMP: temp,
+    TMP: temp,
+    TMPDIR: temp,
+  };
+}
+
 export function isolatedOptions(options: LaunchOptions, signal?: AbortSignal): LaunchOptions {
   const own = (options.args ?? []).filter((arg) => !UNSAFE_ARGS.test(arg));
   return {
     ...options,
     headless: true,
     pipe: true,
-    // The browser's own messages, for diagnosing a launch that never finishes. Off unless asked.
-    ...(process.env.LYRE_DESIGN_DUMPIO ? { dumpio: true } : {}),
+    ...(options.userDataDir && !options.env
+      ? { env: browserEnv(options.userDataDir, process.env) }
+      : {}),
     downloadBehavior: { policy: "deny" },
     args: [...new Set([...own, ...ISOLATION_ARGS])],
     ...(options.signal || !signal ? {} : { signal }),
@@ -47,48 +82,6 @@ export function isolatedOptions(options: LaunchOptions, signal?: AbortSignal): L
 }
 
 const guarded = new WeakMap<Puppeteer, { signal?: AbortSignal }>();
-
-/**
- * What the browser was doing, with times, so a run that hits its deadline can say where it was.
- * A few short lines per job; they never hold page content.
- */
-let marks: { at: number; label: string }[] = [];
-let markedFrom = Date.now();
-function mark(label: string): void {
-  if (marks.length < 40) marks.push({ at: Date.now() - markedFrom, label });
-}
-function resetMarks(): void {
-  marks = [];
-  markedFrom = Date.now();
-}
-function describeMarks(): string {
-  return marks.map((item) => `${(item.at / 1000).toFixed(1)}s ${item.label}`).join(", ");
-}
-
-/** Marks the start and end of the page calls a job makes. */
-function traced(browser: Browser): Browser {
-  if (typeof browser.newPage !== "function") return browser;
-  const open = browser.newPage.bind(browser);
-  browser.newPage = async () => {
-    mark("newPage");
-    const page = await open();
-    mark("newPage done");
-    for (const name of ["setContent", "goto", "screenshot", "evaluate", "setViewport"] as const) {
-      const original = (page as unknown as Record<string, unknown>)[name];
-      if (typeof original !== "function") continue;
-      (page as unknown as Record<string, unknown>)[name] = async (...args: unknown[]) => {
-        mark(name);
-        try {
-          return await (original as (...rest: unknown[]) => Promise<unknown>).apply(page, args);
-        } finally {
-          mark(`${name} done`);
-        }
-      };
-    }
-    return page;
-  };
-  return browser;
-}
 
 /**
  * Makes every launch through this puppeteer instance isolated, including launches made inside
@@ -99,22 +92,7 @@ export function guardLaunch(puppeteer: Puppeteer): { signal?: AbortSignal } {
   if (!slot) {
     const current: { signal?: AbortSignal } = {};
     const launch = puppeteer.launch.bind(puppeteer);
-    puppeteer.launch = async (options) => {
-      resetMarks();
-      mark("launch");
-      const waiting = setTimeout(
-        () =>
-          mark(
-            `still launching (${process.platform}, ${process.versions.electron ? "electron " + process.versions.electron : "node " + process.version}, ${process.execPath.split(/[\\/]/u).pop()}, ${options.executablePath?.split(/[\\/]/u).pop()})`,
-          ),
-        5_000,
-      );
-      const browser = await launch(isolatedOptions(options, current.signal)).finally(() =>
-        clearTimeout(waiting),
-      );
-      mark("launched");
-      return traced(browser);
-    };
+    puppeteer.launch = (options) => launch(isolatedOptions(options, current.signal));
     guarded.set(puppeteer, current);
     slot = current;
   }
@@ -147,7 +125,7 @@ export async function withDeadline<T>(
           onTimeout();
           reject(
             new Error(
-              `LYRE_DESIGN_CHECK_TIMEOUT: The browser did not finish within ${Math.round(timeoutMs / 1000)} seconds. Steps: ${describeMarks() || "none reached"}.`,
+              `LYRE_DESIGN_CHECK_TIMEOUT: The browser did not finish within ${Math.round(timeoutMs / 1000)} seconds.`,
             ),
           );
         }, timeoutMs);
@@ -174,6 +152,7 @@ export async function withBrowser<T>(
         browser = await input.puppeteer.launch({
           executablePath: input.executable,
           userDataDir: profile,
+          env: browserEnv(profile),
           signal: stop.signal,
         });
         stage = "running the job in the browser";

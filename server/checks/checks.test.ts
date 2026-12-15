@@ -1,8 +1,9 @@
 import { existsSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { findBrowser } from "../export/browser";
 import { inlineDesignFiles, renderEditablePptx, slideSelector } from "../export/pptx-native";
-import { guardLaunch, ISOLATION_ARGS } from "./browser";
+import { browserEnv, guardLaunch, ISOLATION_ARGS, withBrowser } from "./browser";
 import { loadChecksCore, type LaunchOptions, type Puppeteer } from "./core";
 import { routeRequest, runDesignPreview, type PreviewReport } from "./preview";
 import { runtimeFindings } from "./tools";
@@ -39,6 +40,54 @@ describe("isolated browser launch", () => {
     const own = new AbortController().signal;
     await puppeteer.launch({ signal: own });
     expect(launched[0]!.signal).toBe(own);
+  });
+
+  it("gives the browser its own home, application-data and temporary folders in the job's profile", async () => {
+    const hostile = {
+      USERPROFILE: "Z:\\no\\such\\profile",
+      HOME: "/no/such/home",
+      APPDATA: "Z:\\no\\such\\roaming",
+      LOCALAPPDATA: "Z:\\no\\such\\local",
+      HOMEDRIVE: "Z:",
+      HOMEPATH: "\\no\\such",
+      TEMP: "Z:\\no\\such\\temp",
+    };
+    const saved = Object.fromEntries(Object.keys(hostile).map((key) => [key, process.env[key]]));
+    Object.assign(process.env, hostile);
+    try {
+      const seen: LaunchOptions[] = [];
+      const puppeteer: Puppeteer = {
+        launch: (options) => {
+          seen.push(options);
+          return Promise.resolve({ close: () => Promise.resolve() } as never);
+        },
+      };
+      await withBrowser({ puppeteer, executable: "chrome", timeoutMs: 5_000 }, () =>
+        Promise.resolve(),
+      );
+      const env = seen[0]!.env!;
+      const profile = seen[0]!.userDataDir!;
+      for (const key of ["HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "TEMP", "TMP"]) {
+        expect(path.relative(profile, env[key]!).startsWith("..")).toBe(false);
+        expect(env[key]).not.toContain("no");
+      }
+      expect(env.APPDATA).not.toBe(env.LOCALAPPDATA);
+      // Variables that are not about the profile are left alone.
+      expect(env.PATH ?? env.Path).toBe(process.env.PATH ?? process.env.Path);
+    } finally {
+      for (const [key, value] of Object.entries(saved)) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+    }
+  });
+
+  it("builds that environment from any profile folder", () => {
+    const profile = path.resolve("profile-folder");
+    const env = browserEnv(profile, { PATH: "x", USERPROFILE: "elsewhere" });
+    expect(env.PATH).toBe("x");
+    expect(env.USERPROFILE).toBe(path.join(profile, "home"));
+    expect(env.LOCALAPPDATA).toBe(path.join(profile, "home", "AppData", "Local"));
   });
 
   it("serves only the document and its own files", () => {
@@ -111,6 +160,32 @@ describe.skipIf(!built)("with a real browser", () => {
     expect(report.screenshot?.length).toBeGreaterThan(100);
     expect(report.consoleErrors.map((entry) => entry.message)).toContain("boom");
     expect(report.blockedRemote).toContain("http://127.0.0.1:6767/");
+  }, 60_000);
+
+  it("starts the browser and finishes a job when the process's profile variables are unusable", async () => {
+    const browser = await findBrowser();
+    if (!browser) return;
+    const names = ["USERPROFILE", "APPDATA", "LOCALAPPDATA", "HOMEDRIVE", "HOMEPATH"] as const;
+    const saved = Object.fromEntries(names.map((name) => [name, process.env[name]]));
+    const scratch = path.join(process.cwd(), "no-such-profile-folder");
+    process.env.USERPROFILE = scratch;
+    process.env.APPDATA = path.join(scratch, "roaming");
+    process.env.LOCALAPPDATA = path.join(scratch, "local");
+    process.env.HOMEDRIVE = "Z:";
+    process.env.HOMEPATH = "\\no\\such";
+    try {
+      const started = Date.now();
+      const report = await runDesignPreview(loadChecksCore(), browser.executable, {
+        html: "<h1>Hi</h1>",
+      });
+      expect(report.screenshot?.length).toBeGreaterThan(100);
+      expect(Date.now() - started).toBeLessThan(20_000);
+    } finally {
+      for (const [name, value] of Object.entries(saved)) {
+        if (value === undefined) delete process.env[name];
+        else process.env[name] = value;
+      }
+    }
   }, 60_000);
 
   it("writes an editable deck", async () => {

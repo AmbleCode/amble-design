@@ -92,7 +92,6 @@ Object.assign(env, {
     ? {}
     : { USERPROFILE: userHome, APPDATA: folder("appdata"), LOCALAPPDATA: folder("localappdata") }),
   AMBLE_HOME: home,
-  LYRE_DESIGN_DUMPIO: "1",
   PASEO_HOME: home,
   PASEO_LISTEN: `127.0.0.1:${port}`,
   PASEO_ELECTRON_USER_DATA_DIR: userData,

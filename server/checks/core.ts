@@ -7,8 +7,8 @@ export interface LaunchOptions {
   executablePath?: string;
   headless?: boolean;
   pipe?: boolean;
-  dumpio?: boolean;
   userDataDir?: string;
+  env?: Record<string, string | undefined>;
   args?: string[];
   signal?: AbortSignal;
   downloadBehavior?: { policy: "deny" };
