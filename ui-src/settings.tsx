@@ -5,8 +5,17 @@ import { useCodesignStore } from "../upstream/apps/desktop/src/renderer/src/stor
 import { ambleText } from "./text";
 
 type Kind = "workspace" | "user";
+interface Linked {
+  folder: string;
+  summary: string;
+  sourceFiles: string[];
+}
+interface Project {
+  link(folder: string): Promise<Linked>;
+  unlink(): Promise<unknown>;
+}
 interface Memory {
-  get(): Promise<Record<Kind, string>>;
+  get(): Promise<Record<Kind, string> & { designSystem: Linked | null }>;
   save(kind: Kind, content: string): Promise<Record<Kind, string>>;
 }
 
@@ -51,13 +60,69 @@ function Note({ kind, label, initial }: { kind: Kind; label: string; initial: st
   );
 }
 
+/** Upstream's "link a design system repo", for the folder this workspace already is. */
+function ProjectStyles({ initial }: { initial: Linked | null }) {
+  const [linked, setLinked] = useState(initial);
+  const [folder, setFolder] = useState("");
+  const project = () => (__amble.api as { project: Project }).project;
+  async function run(work: () => Promise<Linked | null>) {
+    try {
+      setLinked(await work());
+    } catch (cause) {
+      useCodesignStore.getState().pushToast({
+        variant: "error",
+        title: cause instanceof Error ? cause.message : String(cause),
+      });
+    }
+  }
+  return (
+    <section className="mt-8 flex max-w-[46rem] flex-col gap-3 text-[var(--text-sm)]">
+      <h2 className="text-[var(--text-lg)] font-semibold">{ambleText("stylesTitle")}</h2>
+      <p className="text-[var(--text-xs)] text-[var(--color-text-muted)]">
+        {ambleText("stylesHint")}
+      </p>
+      <span className="flex gap-2">
+        <input
+          aria-label={ambleText("stylesFolder")}
+          placeholder={ambleText("stylesFolder")}
+          value={folder}
+          onChange={(event) => setFolder(event.target.value)}
+          className="h-8 min-w-0 flex-1 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3"
+        />
+        <button type="button" className={button} onClick={() => void run(() => project().link(folder.trim()))}>
+          {ambleText("stylesLink")}
+        </button>
+        {linked ? (
+          <button
+            type="button"
+            className={button}
+            onClick={() => void run(() => project().unlink().then(() => null))}
+          >
+            {ambleText("memoryClear")}
+          </button>
+        ) : null}
+      </span>
+      {linked ? (
+        <div data-testid="linked-design-system">
+          <p>{linked.summary}</p>
+          <p className="font-mono text-[var(--text-xs)] text-[var(--color-text-muted)]">
+            {linked.sourceFiles.join(", ")}
+          </p>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 export function Settings() {
-  const [notes, setNotes] = useState<Record<Kind, string> | null>(null);
+  const [notes, setNotes] = useState<(Record<Kind, string> & { designSystem: Linked | null }) | null>(
+    null,
+  );
   useEffect(() => {
     void memory()
       .get()
       .then(setNotes)
-      .catch(() => setNotes({ workspace: "", user: "" }));
+      .catch(() => setNotes({ workspace: "", user: "", designSystem: null }));
   }, []);
   return (
     <div className="h-full overflow-auto p-[var(--space-8)]">
@@ -76,6 +141,7 @@ export function Settings() {
           </>
         ) : null}
       </section>
+      {notes ? <ProjectStyles initial={notes.designSystem} /> : null}
       <section className="mt-8">
         <DiagnosticsPanel />
       </section>

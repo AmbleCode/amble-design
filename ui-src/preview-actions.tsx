@@ -27,6 +27,24 @@ async function addFiles(): Promise<void> {
   }
 }
 
+/** Writes the open design into the project folder, or reads the edited files back. */
+async function projectFiles(action: "save" | "load"): Promise<void> {
+  const { currentDesignId, pushToast } = useCodesignStore.getState();
+  if (!currentDesignId) return;
+  try {
+    const api = __amble.api as {
+      project: Record<typeof action, (designId: string) => Promise<{ folder: string }>>;
+    };
+    const { folder } = await api.project[action](currentDesignId);
+    pushToast({
+      variant: "success",
+      title: `${ambleText(action === "save" ? "projectSaved" : "projectLoaded")} ${folder}`,
+    });
+  } catch (cause) {
+    pushToast({ variant: "error", title: cause instanceof Error ? cause.message : String(cause) });
+  }
+}
+
 type InspectorAction = (() => void) | null;
 const InspectorContext = createContext<{
   expandInspector: InspectorAction;
@@ -115,6 +133,12 @@ export function PreviewActions({ children }: { children: ReactNode }) {
           <>
             <button type="button" className="codesign-preview-control" onClick={() => void addFiles()}>
               {ambleText("addFiles")}
+            </button>
+            <button type="button" className="codesign-preview-control" onClick={() => void projectFiles("save")}>
+              {ambleText("projectSave")}
+            </button>
+            <button type="button" className="codesign-preview-control" onClick={() => void projectFiles("load")}>
+              {ambleText("projectLoad")}
             </button>
             <button
               type="button"

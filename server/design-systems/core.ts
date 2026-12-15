@@ -48,6 +48,16 @@ export interface DesignSystemCore {
     designMd: string,
   ): { severity: "error" | "warning" | "info"; path: string; message: string }[];
   builtinDesignMd: Record<string, string>;
+  scanDesignSystem(rootPath: string): Promise<{
+    summary: string;
+    sourceFiles: string[];
+    colors: string[];
+    fonts: string[];
+    spacing: string[];
+    radius: string[];
+    shadows: string[];
+    extractedAt: string;
+  }>;
 }
 
 /** Null in a checkout where tools/codesign-ui/build.mjs has not run. */

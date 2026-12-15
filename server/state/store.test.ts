@@ -29,11 +29,31 @@ describe("studio state", () => {
     expect(await store().memory(scope, context)).toEqual({
       workspace: "# Project",
       user: "Likes air.",
+      designSystem: null,
     });
     expect(await store().memory({ ...scope, workspaceId: "other" }, context)).toEqual({
       workspace: "",
       user: "Likes air.",
+      designSystem: null,
     });
+  });
+
+  test("keeps the design system read from the project until it is unlinked", async () => {
+    const system = {
+      folder: ".",
+      summary: "Two colours.",
+      sourceFiles: ["tailwind.config.js"],
+      colors: ["#111111"],
+      fonts: [],
+      spacing: [],
+      radius: [],
+      shadows: [],
+      extractedAt: "2026-01-01T00:00:00.000Z",
+    };
+    await store().link(scope, context, system);
+    expect((await store().memory(scope, context)).designSystem).toEqual(system);
+    expect(await store().unlink(scope, context)).toBe(true);
+    expect((await store().memory(scope, context)).designSystem).toBeNull();
   });
 
   test("a question is answered once", async () => {

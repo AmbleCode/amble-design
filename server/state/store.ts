@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { PluginHandlerContext } from "@amble/plugin/server";
+import type { ProjectDesignSystem } from "../../shared/actions/project";
 import type {
   DesignDiagnostic,
   DesignMemory,
@@ -53,10 +54,21 @@ export function createStudioStateStore(options: {
   }
   const userMemoryFile = path.join(options.dataDirectory, "user-memory.md");
 
+  async function linked(folder: string): Promise<ProjectDesignSystem | null> {
+    const raw = await read(path.join(folder, "project-design-system.json"));
+    if (raw === null) return null;
+    try {
+      return JSON.parse(raw) as ProjectDesignSystem;
+    } catch {
+      return null;
+    }
+  }
+
   async function memory(folder: string): Promise<DesignMemory> {
     return {
       workspace: (await read(path.join(folder, "MEMORY.md"))) ?? "",
       user: (await read(userMemoryFile)) ?? "",
+      designSystem: await linked(folder),
     };
   }
 
@@ -74,6 +86,21 @@ export function createStudioStateStore(options: {
       return enqueue(async () => {
         await write(kind === "user" ? userMemoryFile : path.join(folder, "MEMORY.md"), content);
         return memory(folder);
+      });
+    },
+    async link(scope: DesignScope, context: PluginHandlerContext, system: ProjectDesignSystem) {
+      const folder = await directory(scope, context);
+      return enqueue(async () => {
+        await write(path.join(folder, "project-design-system.json"), JSON.stringify(system));
+        return system;
+      });
+    },
+    async unlink(scope: DesignScope, context: PluginHandlerContext) {
+      const folder = await directory(scope, context);
+      return enqueue(async () => {
+        const present = (await linked(folder)) !== null;
+        await rm(path.join(folder, "project-design-system.json"), { force: true });
+        return present;
       });
     },
     async ask(

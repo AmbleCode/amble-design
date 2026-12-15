@@ -38,6 +38,8 @@ export const DESIGN_GUIDE =
     "   decisions, save them with write_design_memory.",
     "10. When a choice would change the result, ask_design_question shows it in the Design",
     "    screen; read the reply with read_design_answers.",
+    "11. To work on a design as files in the project, save_design_to_project, edit them, then",
+    "    load_design_from_project. link_project_design_system reads the project's own styles.",
     "",
     "Act on reversible layout, copy and style details. State material assumptions briefly.",
     "Ask only for facts that cannot be inferred or a choice that blocks a correct result.",

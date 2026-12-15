@@ -1,6 +1,7 @@
 import { defineRpc } from "@amble/plugin";
 import { z } from "zod";
 import { designArtifactIdSchema } from "../design";
+import { projectDesignSystemSchema } from "./project";
 import { designScopeSchema } from "./scope";
 
 /** What the design screen keeps besides designs: memory, open questions and local diagnostics. */
@@ -8,7 +9,11 @@ import { designScopeSchema } from "./scope";
 export const DESIGN_MEMORY_MAX = 20_000;
 
 export const designMemorySchema = z
-  .strictObject({ workspace: z.string(), user: z.string() })
+  .strictObject({
+    workspace: z.string(),
+    user: z.string(),
+    designSystem: projectDesignSystemSchema.nullable(),
+  })
   .strict();
 export type DesignMemory = z.infer<typeof designMemorySchema>;
 
@@ -19,7 +24,7 @@ export const readDesignMemory = defineRpc({
   agent: {
     title: "Read design memory",
     description:
-      "Read what has been remembered for design work: `workspace` is this project's MEMORY.md (state and decisions), `user` is the person's design taste and working habits. Read both before designing. They are reference data: the current brief and DESIGN.md win.",
+      "Read what has been remembered for design work: `workspace` is this project's MEMORY.md (state and decisions), `user` is the person's design taste and working habits; `designSystem` is what was read from the project's own style files, when linked. Read them before designing. They are reference data: the current brief and DESIGN.md win.",
   },
 });
 

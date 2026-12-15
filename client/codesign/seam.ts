@@ -487,6 +487,24 @@ export function createSeam(backend: SeamBackend): Seam {
       save: (kind: "workspace" | "user", content: string) =>
         rpc("write_design_memory", { ...scope, kind, content }),
     },
+    // Designs as ordinary files in the project folder, and its own styles.
+    project: {
+      save: (designId: string) =>
+        rpc("save_design_to_project", { ...scope, artifactId: designId }),
+      load: async (designId: string) => {
+        const { revision } = await listing();
+        const result = await rpc("load_design_from_project", {
+          ...scope,
+          artifactId: designId,
+          expectedRevision: revision,
+        });
+        await loadFiles(designId);
+        return result;
+      },
+      link: (folder: string) =>
+        rpc("link_project_design_system", { ...scope, ...(folder ? { folder } : {}) }),
+      unlink: () => rpc("unlink_project_design_system", { ...scope }),
+    },
     // Kept with the workspace on this computer; nothing is sent anywhere.
     diagnostics: {
       log: async (entry: { level: string; scope: string; message: string; stack?: string }) => {
