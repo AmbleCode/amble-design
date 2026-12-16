@@ -305,7 +305,8 @@ try {
   const root = page.locator(".codesign-root").first();
 
   await page.getByRole("button", { name: "Design", exact: true }).first().click({ timeout: 30_000 });
-  await root.getByText("Desktop design").first().click({ timeout: 90_000 });
+  // The card, not its text: one copy of the text is for screen readers only and cannot be clicked.
+  await root.getByRole("button", { name: /^Open Desktop design/u }).first().click({ timeout: 90_000 });
   await delay(2000);
   await page.screenshot({ path: path.join(out, "studio.png") });
   results.studio = "ok";
