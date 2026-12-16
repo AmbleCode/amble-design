@@ -79,7 +79,8 @@ export interface Seam {
   assets(designId: string): DesignAssets;
   assetUrl(designId: string, path: string): string | undefined;
   /** Reads the project once and tells the interface when an agent or another client changed it. */
-  poll(): Promise<void>;
+  /** True when something the list of designs holds has changed and it must be read again. */
+  poll(): Promise<boolean>;
 }
 
 export function createSeam(backend: SeamBackend): Seam {
@@ -88,6 +89,8 @@ export function createSeam(backend: SeamBackend): Seam {
   let seen = new Map<string, number>();
   const loaded = new Map<string, { signature: string; assets: Map<string, DesignAsset> }>();
   const previews = new Map<string, Preview>();
+  /** Designs the studio has shown, whose preview setting is therefore watched. */
+  const opened = new Set<string>();
 
   interface Question {
     requestId: string;
@@ -278,6 +281,7 @@ export function createSeam(backend: SeamBackend): Seam {
     };
   }
   async function entries(designId: string) {
+    opened.add(designId);
     const [document, files] = await Promise.all([read(designId), listFiles(designId)]);
     const { content: _content, ...page } = file(document);
     return [page, ...files.map(fileEntry)];
@@ -951,6 +955,16 @@ export function createSeam(backend: SeamBackend): Seam {
         else if (await loadFiles(id)) touched.add(id);
       }
       for (const id of touched) notify(id);
+      // A preview setting moves no revision and no file, so it is compared on its own. Reading
+      // the list again is what takes the new value, so a failed read is noticed next time.
+      for (const id of opened) {
+        if (!seen.has(id)) opened.delete(id);
+        const known = opened.has(id) ? previews.get(id) : undefined;
+        if (!known) continue;
+        const found = (await rpc("get_design_preview", { ...scope, artifactId: id })) as Preview;
+        if (found.mode !== known.mode || found.url !== known.url) return true;
+      }
+      return false;
     },
   };
 }

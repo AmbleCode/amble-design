@@ -278,7 +278,7 @@ interface Tools {
 }
 
 interface Loaded extends CodesignBundle {
-  poll(): Promise<void>;
+  poll(): Promise<boolean>;
 }
 
 export function DesignApp(props: DesignStudioProps) {
@@ -335,8 +335,15 @@ export function DesignApp(props: DesignStudioProps) {
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
     }
-    const timer = setInterval(() => void seam.poll().catch(() => {}), POLL_MS);
-    void seam.poll().catch(() => {});
+    const poll = () =>
+      void seam
+        .poll()
+        .then((changed) => {
+          if (changed) reload.current(null);
+        })
+        .catch(() => {});
+    const timer = setInterval(poll, POLL_MS);
+    poll();
     return () => clearInterval(timer);
   }, [projectId, workspaceId, workspaceName, rpc, exportDesignFile]);
 

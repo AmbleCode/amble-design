@@ -30,7 +30,7 @@ the CI workflow `ci.yml`. Run numbers are at the end.
 | Preview pane, viewports (desktop, tablet, phone), zoom, fullscreen | Not proven | Opening the studio is proven; the controls are not driven |
 | Source (code) view and Save revision | Not proven | `unit` covers the store, not the control |
 | Files tab: several files per design, add, delete, preview a file | Browser only | `tour` "files beside a design" and `unit`; includes a 5 MB attachment |
-| Development server preview (Connected URL) | Desktop app | `desktop` `devServer`: the address is typed into the Preview setting and the served page is shown; also `tour` 03-dev-server |
+| Development server preview (Connected URL) | Desktop app | `desktop` `devServer`: the address is typed into the Preview setting and the served page is shown, then changed from outside while the studio is open and followed; also `tour` 03-dev-server |
 | Design's own scripts run in the preview | Desktop app | `desktop` `designScripts` |
 | Install from a Git source | Desktop app | `desktop` `gitInstall`, with the app's own `plugin install` |
 | Comment mode: pin, note, save | Desktop app | `desktop` comment step (saved comment read back) |
@@ -75,10 +75,3 @@ CI run `49751469953` on `AmbleCode/amble-design`, commit `71a23f7`: build, test,
 Windows browser timing; and the desktop app check on Windows, Linux and macOS, all passed. The app
 under test was built from `AmbleCode/Amble` commit `ec7ac84` (draft PR #327, previews in a separate
 web view).
-
-## Known problems
-
-- On Windows, saving the preview address once showed `EPERM ... rename preview.json` (one of several
-  local runs). The address was still saved. Not fixed.
-- The open studio does not re-read the preview setting when something other than the studio changes
-  it. Not fixed.

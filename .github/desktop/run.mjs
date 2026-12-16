@@ -548,9 +548,10 @@ try {
 
   phase("development server preview");
   // Development server preview: the studio shows a page served from another origin on this computer.
-  const devServer = http.createServer((_request, response) => {
+  const devServer = http.createServer((request, response) => {
     response.setHeader("content-type", "text/html");
-    response.end("<!doctype html><title>dev</title><h1>Served by the dev server</h1>");
+    const heading = request.url === "/second" ? "Second page of the dev server" : "Served by the dev server";
+    response.end(`<!doctype html><title>dev</title><h1>${heading}</h1>`);
   });
   try {
     await new Promise((resolve) => devServer.listen(0, "127.0.0.1", resolve));
@@ -602,18 +603,24 @@ try {
       )
       .catch(() => []);
     results.devServer.frames = allFrames().map((frame) => frame.url().slice(0, 80));
-    await until("the dev server's page in the studio", async () => {
-      for (const frame of allFrames()) {
-        if (!frame.url().startsWith(url)) continue;
-        const shown = bounded(frame.getByText("Served by the dev server").isVisible());
-        if (await shown.catch(() => false)) {
-          return true;
+    const showing = (address, words) =>
+      until(`"${words}" in the studio`, async () => {
+        for (const frame of allFrames()) {
+          if (frame.url() !== address) continue;
+          if (await bounded(frame.getByText(words).isVisible()).catch(() => false)) return true;
         }
-      }
-      return false;
-    });
+        return false;
+      });
+    await showing(url, "Served by the dev server");
     await page.screenshot({ path: path.join(out, "dev-server.png") });
     results.devServer.shown = true;
+    // The studio's own save must not have failed, even if the address was stored anyway.
+    results.devServer.saveError = await page.getByText("Could not update preview").first().isVisible();
+    // Changed from outside, as an agent does, with the studio still open on the design.
+    await call("set_design_preview", { artifactId, mode: "connected-url", url: `${url}second` });
+    await showing(`${url}second`, "Second page of the dev server");
+    await page.screenshot({ path: path.join(out, "dev-server-changed.png") });
+    results.devServer.followedOutsideChange = true;
   } catch (error) {
     results.devServer = { ...results.devServer, shown: false, error: String(error).slice(0, 400) };
     await page.screenshot({ path: path.join(out, "dev-server-failure.png") }).catch(() => {});
@@ -623,7 +630,7 @@ try {
   }
   save();
   results.ok =
-    results.elementEdit === "ok" && results.designScripts === "run" && results.comment === "ok" && results.tweaks === "ok" && checked && first && second && results.pptxText?.ok === true && results.devServer?.shown === true;
+    results.elementEdit === "ok" && results.designScripts === "run" && results.comment === "ok" && results.tweaks === "ok" && checked && first && second && results.pptxText?.ok === true && results.devServer?.shown === true && results.devServer?.saveError === false && results.devServer?.followedOutsideChange === true;
 } catch (error) {
   if (!(error instanceof Stop)) {
     results.error = String(error?.stack ?? error).slice(0, 2000);

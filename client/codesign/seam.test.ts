@@ -16,6 +16,7 @@ function seam(
   files = new Map<string, { content: string; encoding: "utf8" | "base64"; updatedAt: number }>(),
   exported: string[] = [],
   notice?: { path: string; exportWarnings?: string[] },
+  outside: { preview?: Record<string, unknown> } = {},
 ) {
   let html = "<h1>one</h1>";
   let clock = 1_790_000_200_000;
@@ -52,7 +53,7 @@ function seam(
         files.set(String(input.path), { content, encoding, updatedAt: (clock += 1) });
         return { path: input.path, bytes: content.length, updatedAt: clock, encoding };
       }
-      if (operation === "get_design_preview") return preview;
+      if (operation === "get_design_preview") return outside.preview ?? preview;
       if (operation === "set_design_preview") {
         preview = { mode: input.mode, url: input.url };
         return preview;
@@ -273,5 +274,27 @@ describe("bundled design systems", () => {
     expect(found.system.description).toBe("Plain and square.");
     expect(found.designMd).toBe("content of DESIGN.md");
     expect(found.previewSource).toBe("content of components.html");
+  });
+});
+
+describe("a preview setting changed outside the open studio", () => {
+  it("is noticed by the next poll and taken when the list is read again", async () => {
+    const outside: { preview?: Record<string, unknown> } = {};
+    const made = seam([], new Map(), [], undefined, outside);
+    const api = made.api as unknown as {
+      snapshots: { listDesigns(): Promise<{ previewUrl: string | null }[]> };
+      files: { list(designId: string): Promise<unknown> };
+    };
+    await api.snapshots.listDesigns();
+    // Opening the design is what lists its files.
+    await api.files.list("landing");
+    expect(await made.poll()).toBe(false);
+
+    outside.preview = { mode: "connected-url", url: "http://127.0.0.1:5173/" };
+    expect(await made.poll()).toBe(true);
+    expect((await api.snapshots.listDesigns())[0]).toMatchObject({
+      previewUrl: "http://127.0.0.1:5173/",
+    });
+    expect(await made.poll()).toBe(false);
   });
 });
