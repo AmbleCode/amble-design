@@ -277,6 +277,12 @@ try {
   // the app window adds where the web view sits; with a plain iframe the offset is zero.
   const allFrames = () =>
     page.context().browser().contexts().flatMap((context) => context.pages()).flatMap((p) => p.frames());
+  // The design's own document: the isolated frame when there is one, else any frame but the app's.
+  const previewFrames = () => {
+    const frames = allFrames();
+    const isolated = frames.filter((frame) => frame.url().includes("/isolated-frame/"));
+    return isolated.length ? isolated : frames.filter((frame) => frame !== page.mainFrame());
+  };
   const viewOffset = async () =>
     (await page.evaluate(() => {
       const view = document.querySelector("webview");
@@ -284,7 +290,7 @@ try {
       return box ? { x: box.x, y: box.y } : null;
     })) ?? { x: 0, y: 0 };
   const inPreview = async (run) => {
-    for (const frame of allFrames()) {
+    for (const frame of previewFrames()) {
       const value = await run(frame).catch(() => null);
       if (value) return value;
     }
@@ -298,7 +304,7 @@ try {
     let spot = { x: 0, y: 0 };
     await until("the heading to settle for the comment", async () => {
       const found = await inPreview(async (frame) => {
-        const box = await frame.getByRole("heading").first().boundingBox();
+        const box = await frame.getByRole("heading").first().boundingBox({ timeout: 2000 });
         return box ? { x: box.x + 24, y: box.y + box.height / 2 } : null;
       });
       const settled = found && found.x === spot.x && found.y === spot.y;
@@ -333,10 +339,10 @@ try {
     await root.getByRole("button", { name: "Expand inspector", exact: true }).click();
     await root.getByRole("tab", { name: "Element" }).click();
     const heading = async () => {
-      for (const frame of allFrames()) {
+      for (const frame of previewFrames()) {
         const found = frame.getByRole("heading", { name: "Desktop check" });
         if (!(await found.isVisible().catch(() => false))) continue;
-        const box = await found.boundingBox();
+        const box = await found.boundingBox({ timeout: 2000 });
         if (box) return { x: box.x + 24, y: box.y + box.height / 2 };
       }
       return null;
@@ -351,7 +357,7 @@ try {
       return settled;
     });
     let ran = false;
-    for (const frame of allFrames()) {
+    for (const frame of previewFrames()) {
       ran ||= await frame.getByText("Script ran").isVisible().catch(() => false);
     }
     results.designScripts = ran ? "run" : "blocked";
