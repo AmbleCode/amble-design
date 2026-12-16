@@ -501,8 +501,9 @@ try {
     const atHub = () => live().getByRole("button", { name: "Examples", exact: true }).isVisible();
     await step("go to the hub", async () => {
       for (let attempt = 0; attempt < 4 && !(await atHub()); attempt += 1) {
+        // In the studio the design's own crumb leads back to the hub (the "Designs" crumb does not).
         await live()
-          .getByRole("button", { name: "Designs", exact: true })
+          .getByRole("button", { name: "Desktop design", exact: true })
           .first()
           .click({ timeout: 5_000 })
           .catch(() => {});
