@@ -71,7 +71,7 @@ the CI workflow `ci.yml`. Run numbers are at the end.
 
 ## Run behind the states above
 
-CI run `49751469953` on `AmbleCode/amble-design`, commit `71a23f7`: build, test, package and tour;
+CI run `49846049751` on `AmbleCode/amble-design`, commit `e5f798d`: build, test, package and tour;
 Windows browser timing; and the desktop app check on Windows, Linux and macOS, all passed. The app
 under test was built from `AmbleCode/Amble` commit `ec7ac84` (draft PR #327, previews in a separate
 web view).
