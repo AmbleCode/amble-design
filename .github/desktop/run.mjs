@@ -495,20 +495,20 @@ try {
     const live = () => page.locator(".codesign-root:visible").last();
     results.devServer.roots = await page.locator(".codesign-root").count();
     await page.screenshot({ path: path.join(out, "dev-1-before.png") });
-    // The studio is open on the design already (its breadcrumb would go back to the hub), so the
-    // Files tab is next to index.html. From the hub, open the design first.
-    const filesTab = () =>
-      live().getByRole("button", { name: "Files", exact: true }).first().click({ timeout: 10_000 });
-    try {
-      await filesTab();
-      trail.push("Files tab: ok");
-    } catch {
-      await step("open the design from the hub", () =>
-        live().getByText("Desktop design", { exact: true }).first().click({ timeout: 10_000 }),
-      );
-      await delay(2500);
-      await step("Files tab", filesTab);
-    }
+    // The studio reads a design's preview setting when it opens the design, so leave to the hub
+    // (the "Designs" crumb) and open the design again, as a person who changed it would.
+    await step("back to the hub", () =>
+      live().getByRole("button", { name: "Designs", exact: true }).first().click({ timeout: 10_000 }),
+    );
+    await delay(1500);
+    await step("open the design", () =>
+      live().getByText("Desktop design", { exact: true }).first().click({ timeout: 15_000 }),
+    );
+    await delay(2500);
+    await page.screenshot({ path: path.join(out, "dev-2-opened.png") });
+    await step("Files tab", () =>
+      live().getByRole("button", { name: "Files", exact: true }).first().click({ timeout: 15_000 }),
+    );
     await delay(1500);
     await page.screenshot({ path: path.join(out, "dev-3-files.png") });
     results.devServer.buttons = await live()
