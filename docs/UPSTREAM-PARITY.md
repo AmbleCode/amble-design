@@ -20,8 +20,8 @@ the CI workflow `ci.yml`. Run numbers are at the end.
 | Upstream feature | State | Evidence |
 | --- | --- | --- |
 | **Hub** | | |
-| Hub with Recent, All designs, Examples and Design systems tabs | Desktop app | `desktop` opens the hub and the studio; the screenshots in the artifact show the tabs |
-| Card thumbnails of the real design | Desktop app | `desktop` screenshots (cards show each design) |
+| Hub with Recent, All designs, Examples and Design systems tabs | Browser only | `tour` step 01-hub and the design system steps. `desktop` only opens a design from its hub card |
+| Card thumbnails of the real design | Browser only | `tour` step 01-hub screenshot |
 | Card menu (rename, delete, more actions) | Not proven | The button exists; no check uses it |
 | Search and filter | Not proven | |
 | Examples: prompt packs and input packs | Browser only | `tour` step 09-demo-pack |
@@ -30,7 +30,9 @@ the CI workflow `ci.yml`. Run numbers are at the end.
 | Preview pane, viewports (desktop, tablet, phone), zoom, fullscreen | Not proven | Opening the studio is proven; the controls are not driven |
 | Source (code) view and Save revision | Not proven | `unit` covers the store, not the control |
 | Files tab: several files per design, add, delete, preview a file | Browser only | `tour` "files beside a design" and `unit`; includes a 5 MB attachment |
-| Development server preview | See the dev-server row below | |
+| Development server preview (Connected URL) | Desktop app | `desktop` `devServer`: the address is typed into the Preview setting and the served page is shown; also `tour` 03-dev-server |
+| Design's own scripts run in the preview | Desktop app | `desktop` `designScripts` |
+| Install from a Git source | Desktop app | `desktop` `gitInstall`, with the app's own `plugin install` |
 | Comment mode: pin, note, save | Desktop app | `desktop` comment step (saved comment read back) |
 | Tweaks (`EDITMODE` values): live and saved | Desktop app | `desktop` tweaks step |
 | Element inspector and edit-and-save | Desktop app | `desktop` element edit (the saved source holds the edit) |
@@ -47,7 +49,7 @@ the CI workflow `ci.yml`. Run numbers are at the end.
 | Design systems tab, detail page, create, validate, apply, export `DESIGN.md` | Browser only | `tour` "design systems" and steps 06 and 07 |
 | Design system from the project's own style files | Browser only | `tour` "design system from the project" |
 | **Export** | | |
-| HTML, Markdown, ZIP | Desktop app | `desktop` exports HTML; the others are `unit` and `tour` |
+| HTML, Markdown, ZIP | Browser only | `unit` and `tour` step 04-export. The desktop HTML export call runs only in the `git-install` mode, which CI does not use |
 | PDF and PNG (rendered by Chrome or Edge on the computer) | Browser only | `unit` with a real browser (`export.test.ts`), Linux |
 | Editable PowerPoint with real text, several slides | Desktop app | `desktop` `pptxText`: a three-slide deck, each slide's own text found in its slide file and none from another |
 | Playable video in an exported page | Browser only | `tour` "video plays in an exported page" |
@@ -66,3 +68,17 @@ the CI workflow `ci.yml`. Run numbers are at the end.
 | Web search for slides (needs a search provider) | Left out | The records and export are built; the search itself is an agent's job |
 | Auto-update, telemetry, upstream cloud, logos | Left out | Owner decision |
 | Phone | Left out | Desktop and browser only (2026-12-14) |
+
+## Run behind the states above
+
+CI run `49751469953` on `AmbleCode/amble-design`, commit `71a23f7`: build, test, package and tour;
+Windows browser timing; and the desktop app check on Windows, Linux and macOS, all passed. The app
+under test was built from `AmbleCode/Amble` commit `ec7ac84` (draft PR #327, previews in a separate
+web view).
+
+## Known problems
+
+- On Windows, saving the preview address once showed `EPERM ... rename preview.json` (one of several
+  local runs). The address was still saved. Not fixed.
+- The open studio does not re-read the preview setting when something other than the studio changes
+  it. Not fixed.
