@@ -272,8 +272,19 @@ try {
     throw new Stop();
   }
 
+  // A preview in the app's separate web view is a page of its own, with the document in a frame of
+  // that page, so frames come from every page. Its coordinates are the web view's, so a click on
+  // the app window adds where the web view sits; with a plain iframe the offset is zero.
+  const allFrames = () =>
+    page.context().browser().contexts().flatMap((context) => context.pages()).flatMap((p) => p.frames());
+  const viewOffset = async () =>
+    (await page.evaluate(() => {
+      const view = document.querySelector("webview");
+      const box = view?.getBoundingClientRect();
+      return box ? { x: box.x, y: box.y } : null;
+    })) ?? { x: 0, y: 0 };
   const inPreview = async (run) => {
-    for (const frame of page.frames()) {
+    for (const frame of allFrames()) {
       const value = await run(frame).catch(() => null);
       if (value) return value;
     }
@@ -295,7 +306,10 @@ try {
       await delay(1000);
       return settled;
     });
-    await page.mouse.click(spot.x, spot.y);
+    {
+      const offset = await viewOffset();
+      await page.mouse.click(spot.x + offset.x, spot.y + offset.y);
+    }
     const note = root.getByPlaceholder("Describe the change, or leave a note for yourself…");
     await note.waitFor({ timeout: 20_000 });
     await note.fill("A note written in the desktop app");
@@ -319,7 +333,7 @@ try {
     await root.getByRole("button", { name: "Expand inspector", exact: true }).click();
     await root.getByRole("tab", { name: "Element" }).click();
     const heading = async () => {
-      for (const frame of page.frames()) {
+      for (const frame of allFrames()) {
         const found = frame.getByRole("heading", { name: "Desktop check" });
         if (!(await found.isVisible().catch(() => false))) continue;
         const box = await found.boundingBox();
@@ -337,7 +351,7 @@ try {
       return settled;
     });
     let ran = false;
-    for (const frame of page.frames()) {
+    for (const frame of allFrames()) {
       ran ||= await frame.getByText("Script ran").isVisible().catch(() => false);
     }
     results.designScripts = ran ? "run" : "blocked";
@@ -345,7 +359,7 @@ try {
       point,
       onTop: await page.evaluate(
         ({ x, y }) => document.elementFromPoint(x, y)?.outerHTML.slice(0, 300) ?? null,
-        point,
+        { x: point.x + (await viewOffset()).x, y: point.y + (await viewOffset()).y },
       ),
     };
     const fields = root.locator('textarea, input:not([type]), input[type="text"]');
@@ -353,7 +367,10 @@ try {
     // A person clicks again when nothing is selected. The number of clicks is reported.
     let index;
     for (let clicks = 1; clicks <= 5 && !index; clicks += 1) {
-      await page.mouse.click(point.x, point.y);
+      {
+        const offset = await viewOffset();
+        await page.mouse.click(point.x + offset.x, point.y + offset.y);
+      }
       results.click.clicks = clicks;
       index = await until(
         "the element's text in the inspector",
@@ -530,9 +547,9 @@ try {
           .slice(0, 60),
       )
       .catch(() => []);
-    results.devServer.frames = page.frames().map((frame) => frame.url().slice(0, 80));
+    results.devServer.frames = allFrames().map((frame) => frame.url().slice(0, 80));
     await until("the dev server's page in the studio", async () => {
-      for (const frame of page.frames()) {
+      for (const frame of allFrames()) {
         if (!frame.url().startsWith(url)) continue;
         if (await frame.getByText("Served by the dev server").isVisible().catch(() => false)) {
           return true;

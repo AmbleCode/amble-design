@@ -19,7 +19,7 @@ permissions:
 
 env:
   # Amble#294 (the isolated preview frame), which this add-on's previews need in the desktop app.
-  AMBLE_COMMIT: c2d5c911eb1d0ab379e9d90209bc925c98fd55fd
+  AMBLE_COMMIT: ec7ac84bf35475b190625fed71f74d192f77dfe0
   NPM_VERSION: '11.18.0'
 
 jobs:
