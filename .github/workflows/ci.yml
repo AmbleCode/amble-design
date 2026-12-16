@@ -284,6 +284,7 @@ jobs:
           echo "PLUGIN_SOURCE=$source" >> "$GITHUB_ENV"
           echo "PLUGIN_REF=$(git -C addon rev-parse HEAD)" >> "$GITHUB_ENV"
       - name: Install the plugin from Git and use it
+        timeout-minutes: 30
         run: |
           set -euo pipefail
           cp addon/.github/desktop/run.mjs amble/app/packages/desktop/e2e/zz-design-desktop.mjs

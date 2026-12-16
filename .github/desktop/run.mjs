@@ -154,9 +154,48 @@ async function until(label, run, timeout = 90_000) {
   throw new Error(`Timed out waiting for ${label}${last ? `: ${last}` : ""}`);
 }
 
+const stopApp = () => {
+  if (process.platform === "win32") {
+    spawnSync("taskkill", ["/pid", String(app.pid), "/t", "/f"]);
+  } else {
+    try {
+      process.kill(-app.pid, "SIGKILL");
+    } catch {
+      app.kill("SIGKILL");
+    }
+  }
+};
+
+// Every step has its own limit, so a call that never returns fails the run in minutes and says
+// which step it was in, instead of running into the job's limit.
+let watchdog;
+function phase(name, minutes = 5) {
+  clearTimeout(watchdog);
+  console.error(new Date().toISOString(), "step:", name);
+  watchdog = setTimeout(() => {
+    results.hung = `${name}: no result after ${minutes} minutes`;
+    console.error(results.hung);
+    save();
+    writeFileSync(path.join(out, "app.log"), log.join(""));
+    stopApp();
+    process.exit(1);
+  }, minutes * 60_000);
+}
+
+// A frame that is being replaced, or never got a document, can leave a call into it unanswered,
+// past the call's own timeout.
+const bounded = (promise, ms = 5_000) =>
+  Promise.race([
+    promise,
+    delay(ms, undefined, { ref: false }).then(() => {
+      throw new Error("The frame did not answer");
+    }),
+  ]);
+
 let page;
 let client;
 try {
+  phase("start the app");
   const browser = await until("the debugging endpoint", () =>
     chromium.connectOverCDP(`http://127.0.0.1:${cdpPort}`),
   );
@@ -202,6 +241,7 @@ try {
 
   const skip = page.getByRole("button", { name: "Skip setup", exact: true });
   await skip.click({ timeout: 20_000 }).catch(() => {});
+  phase("install the plugin");
   // The CLI the app ships, as `amble plugin install` runs it for a user.
   const resources =
     process.platform === "darwin"
@@ -210,10 +250,18 @@ try {
   const cli = path.join(resources, "bin", process.platform === "win32" ? "paseo.cmd" : "paseo");
   const command = ["plugin", "install", source, "--ref", ref, "--host", `127.0.0.1:${port}`];
   const from = Date.now();
-  const install =
-    process.platform === "win32"
-      ? spawnSync("cmd.exe", ["/d", "/c", cli, ...command], { env, encoding: "utf8" })
-      : spawnSync(cli, command, { env, encoding: "utf8" });
+  // Not spawnSync: blocking this process for a slow install drops the daemon connection above.
+  const install = await new Promise((resolve) => {
+    const child =
+      process.platform === "win32"
+        ? spawn("cmd.exe", ["/d", "/c", cli, ...command], { env })
+        : spawn(cli, command, { env });
+    const output = { stdout: "", stderr: "", status: null, error: undefined };
+    child.stdout.on("data", (chunk) => (output.stdout += chunk));
+    child.stderr.on("data", (chunk) => (output.stderr += chunk));
+    child.once("error", (error) => resolve({ ...output, error }));
+    child.once("close", (status) => resolve({ ...output, status }));
+  });
   results.gitInstall = {
     source: source.startsWith("file:") ? "local repository" : source,
     ref,
@@ -291,11 +339,12 @@ try {
     })) ?? { x: 0, y: 0 };
   const inPreview = async (run) => {
     for (const frame of previewFrames()) {
-      const value = await run(frame).catch(() => null);
+      const value = await bounded(run(frame)).catch(() => null);
       if (value) return value;
     }
     return null;
   };
+  phase("comment");
   // Comments first: with an element selected for editing, a click is not a comment.
   try {
     await root.getByRole("button", { name: "index.html", exact: true }).first().click();
@@ -333,6 +382,7 @@ try {
   }
   save();
 
+  phase("element edit");
   // A failure here is recorded and the remaining checks still run.
   try {
     await root.getByRole("button", { name: "index.html", exact: true }).first().click();
@@ -341,8 +391,8 @@ try {
     const heading = async () => {
       for (const frame of previewFrames()) {
         const found = frame.getByRole("heading", { name: "Desktop check" });
-        if (!(await found.isVisible().catch(() => false))) continue;
-        const box = await found.boundingBox({ timeout: 2000 });
+        if (!(await bounded(found.isVisible()).catch(() => false))) continue;
+        const box = await bounded(found.boundingBox({ timeout: 2000 })).catch(() => null);
         if (box) return { x: box.x + 24, y: box.y + box.height / 2 };
       }
       return null;
@@ -358,7 +408,7 @@ try {
     });
     let ran = false;
     for (const frame of previewFrames()) {
-      ran ||= await frame.getByText("Script ran").isVisible().catch(() => false);
+      ran ||= await bounded(frame.getByText("Script ran").isVisible()).catch(() => false);
     }
     results.designScripts = ran ? "run" : "blocked";
     results.click = {
@@ -403,6 +453,7 @@ try {
   }
   save();
 
+  phase("tweaks");
   try {
     await root.getByRole("tab", { name: "Page" }).click({ timeout: 15_000 });
     const field = root.locator('input[type="text"]');
@@ -428,6 +479,7 @@ try {
   }
   save();
 
+  phase("design check and PowerPoint export");
   // Timed, because the host ends an add-on call after 30 seconds and a first browser launch is slow.
   const timed = async (name, run) => {
     const from = Date.now();
@@ -453,6 +505,7 @@ try {
   const first = await timed("editablePptx", exportDeck);
   const second = await timed("editablePptxAgain", exportDeck);
 
+  phase("text in a deck of several slides");
   // A deck of several slides: each slide's own text must be in the file as real, editable text.
   try {
     const before = await call("list_design_artifacts");
@@ -492,6 +545,7 @@ try {
   }
   save();
 
+  phase("development server preview");
   // Development server preview: the studio shows a page served from another origin on this computer.
   const devServer = http.createServer((_request, response) => {
     response.setHeader("content-type", "text/html");
@@ -500,12 +554,10 @@ try {
   try {
     await new Promise((resolve) => devServer.listen(0, "127.0.0.1", resolve));
     const url = `http://127.0.0.1:${devServer.address().port}/`;
-    await call("set_design_preview", { artifactId, mode: "connected-url", url });
-    results.devServer = { url, saved: (await call("get_design_preview", { artifactId })).url === url };
-    // Into the design whose preview was just changed, from wherever the studio is now. Each step
-    // is recorded, so a failure says where it stopped.
+    // Set in the studio itself, as a person would: it does not re-read a preview setting that was
+    // changed behind its back. Each step is recorded, so a failure says where it stopped.
     const trail = [];
-    results.devServer.trail = trail;
+    results.devServer = { url, trail };
     const step = async (name, run) => {
       try {
         await run();
@@ -516,31 +568,26 @@ try {
     };
     // More than one studio can be mounted by now; the one on screen is the one to use.
     const live = () => page.locator(".codesign-root:visible").last();
-    results.devServer.roots = await page.locator(".codesign-root").count();
-    await page.screenshot({ path: path.join(out, "dev-1-before.png") });
-    // The studio reads a design's preview setting when it opens the design, so be at the hub (the
-    // studio's "Designs" crumb leads there) and open the design again, as a person who changed it
-    // would. The hub has the "Examples" tab; the studio does not.
-    const atHub = () => live().getByRole("button", { name: "Examples", exact: true }).isVisible();
-    await step("go to the hub", async () => {
-      for (let attempt = 0; attempt < 4 && !(await atHub()); attempt += 1) {
-        // In the studio the design's own crumb leads back to the hub (the "Designs" crumb does not).
-        await live()
-          .getByRole("button", { name: "Desktop design", exact: true })
-          .first()
-          .click({ timeout: 5_000 })
-          .catch(() => {});
-        await delay(1500);
-      }
-      if (!(await atHub())) throw new Error("the hub did not open");
-    });
-    await step("open the design card", () =>
-      live().getByRole("button", { name: "Desktop design", exact: true }).first().click({ timeout: 15_000 }),
-    );
-    await delay(2500);
-    await page.screenshot({ path: path.join(out, "dev-2-opened.png") });
     await step("Files tab", () =>
       live().getByRole("button", { name: "Files", exact: true }).first().click({ timeout: 15_000 }),
+    );
+    await step("preview options", () =>
+      live().getByRole("button", { name: /^Preview ·/u }).first().click({ timeout: 15_000 }),
+    );
+    await step("connected URL mode", () =>
+      live().locator("select").first().selectOption("connected-url", { timeout: 15_000 }),
+    );
+    await step("preview URL", async () => {
+      const field = live().getByPlaceholder("localhost:5173");
+      await field.fill(url, { timeout: 15_000 });
+      await field.press("Enter");
+    });
+    await step("saved", () =>
+      until(
+        "the saved preview URL",
+        async () => (await call("get_design_preview", { artifactId })).url === url,
+        20_000,
+      ),
     );
     await delay(1500);
     await page.screenshot({ path: path.join(out, "dev-3-files.png") });
@@ -557,7 +604,8 @@ try {
     await until("the dev server's page in the studio", async () => {
       for (const frame of allFrames()) {
         if (!frame.url().startsWith(url)) continue;
-        if (await frame.getByText("Served by the dev server").isVisible().catch(() => false)) {
+        const shown = bounded(frame.getByText("Served by the dev server").isVisible());
+        if (await shown.catch(() => false)) {
           return true;
         }
       }
@@ -581,6 +629,7 @@ try {
     await page?.screenshot({ path: path.join(out, "failure.png") }).catch(() => {});
   }
 } finally {
+  phase("close the app", 2);
   save();
   writeFileSync(path.join(out, "app.log"), log.join(""));
   try {
@@ -589,15 +638,8 @@ try {
     // The daemon never started.
   }
   await client?.close().catch(() => {});
-  if (process.platform === "win32") {
-    spawnSync("taskkill", ["/pid", String(app.pid), "/t", "/f"]);
-  } else {
-    try {
-      process.kill(-app.pid, "SIGKILL");
-    } catch {
-      app.kill("SIGKILL");
-    }
-  }
+  stopApp();
+  clearTimeout(watchdog);
 }
 console.log(JSON.stringify(results, null, 2));
 process.exit(results.ok ? 0 : 1);
