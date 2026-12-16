@@ -495,14 +495,23 @@ try {
     const live = () => page.locator(".codesign-root:visible").last();
     results.devServer.roots = await page.locator(".codesign-root").count();
     await page.screenshot({ path: path.join(out, "dev-1-before.png") });
-    // The studio reads a design's preview setting when it opens the design, so leave to the hub
-    // (the "Designs" crumb) and open the design again, as a person who changed it would.
-    await step("back to the hub", () =>
-      live().getByRole("button", { name: "Designs", exact: true }).first().click({ timeout: 10_000 }),
-    );
-    await delay(1500);
-    await step("open the design", () =>
-      live().getByText("Desktop design", { exact: true }).first().click({ timeout: 15_000 }),
+    // The studio reads a design's preview setting when it opens the design, so be at the hub (the
+    // studio's "Designs" crumb leads there) and open the design again, as a person who changed it
+    // would. The hub has the "Examples" tab; the studio does not.
+    const atHub = () => live().getByRole("button", { name: "Examples", exact: true }).isVisible();
+    await step("go to the hub", async () => {
+      for (let attempt = 0; attempt < 4 && !(await atHub()); attempt += 1) {
+        await live()
+          .getByRole("button", { name: "Designs", exact: true })
+          .first()
+          .click({ timeout: 5_000 })
+          .catch(() => {});
+        await delay(1500);
+      }
+      if (!(await atHub())) throw new Error("the hub did not open");
+    });
+    await step("open the design card", () =>
+      live().getByRole("button", { name: "Desktop design", exact: true }).first().click({ timeout: 15_000 }),
     );
     await delay(2500);
     await page.screenshot({ path: path.join(out, "dev-2-opened.png") });
