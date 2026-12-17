@@ -102,13 +102,36 @@ writeFileSync(
 
 // Only what a desktop program needs to start. No tokens, keys or Amble settings of the machine.
 const ALLOWED = [
-  "PATH", "Path", "PATHEXT", "SystemRoot", "SystemDrive", "windir", "ComSpec", "ProgramData",
-  "ProgramFiles", "ProgramFiles(x86)", "ProgramW6432", "NUMBER_OF_PROCESSORS",
-  "PROCESSOR_ARCHITECTURE", "TEMP", "TMP", "TMPDIR", "LANG", "USER", "LOGNAME", "SHELL",
-  "DISPLAY", "XAUTHORITY", "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS",
+  "PATH",
+  "Path",
+  "PATHEXT",
+  "SystemRoot",
+  "SystemDrive",
+  "windir",
+  "ComSpec",
+  "ProgramData",
+  "ProgramFiles",
+  "ProgramFiles(x86)",
+  "ProgramW6432",
+  "NUMBER_OF_PROCESSORS",
+  "PROCESSOR_ARCHITECTURE",
+  "TEMP",
+  "TMP",
+  "TMPDIR",
+  "LANG",
+  "USER",
+  "LOGNAME",
+  "SHELL",
+  "DISPLAY",
+  "XAUTHORITY",
+  "XDG_RUNTIME_DIR",
+  "DBUS_SESSION_BUS_ADDRESS",
 ];
 const env = Object.fromEntries(
-  ALLOWED.filter((name) => process.env[name] !== undefined).map((name) => [name, process.env[name]]),
+  ALLOWED.filter((name) => process.env[name] !== undefined).map((name) => [
+    name,
+    process.env[name],
+  ]),
 );
 // On Windows, Chrome (which the add-on launches) does not start if these name folders that do not
 // exist as a profile: it hangs. Measured by probe-env.mjs. The runner is a throwaway machine, so the
@@ -203,7 +226,10 @@ try {
     browser
       .contexts()
       .flatMap((context) => context.pages())
-      .find((candidate) => !candidate.url().startsWith("devtools:") && candidate.url() !== "about:blank"),
+      .find(
+        (candidate) =>
+          !candidate.url().startsWith("devtools:") && candidate.url() !== "about:blank",
+      ),
   );
   results.appUrl = page.url();
   // What the app's content policy refuses, which the browser build does not show.
@@ -286,9 +312,7 @@ try {
       .filter((entry) => entry.isDirectory() && entry.name === ".git")
       .reduce((total, entry) => total + sizeOf(path.join(entry.parentPath, entry.name)), 0) / 1e6
   ).toFixed(1);
-  await page
-    .getByRole("button", { name: "Allow", exact: true })
-    .click({ timeout: 60_000 });
+  await page.getByRole("button", { name: "Allow", exact: true }).click({ timeout: 60_000 });
   results.installed = "ok";
   save();
 
@@ -304,9 +328,15 @@ try {
   const artifactId = (await call("list_design_artifacts")).artifacts[0].id;
   const root = page.locator(".codesign-root").first();
 
-  await page.getByRole("button", { name: "Design", exact: true }).first().click({ timeout: 30_000 });
+  await page
+    .getByRole("button", { name: "Design", exact: true })
+    .first()
+    .click({ timeout: 30_000 });
   // The card, not its text: one copy of the text is for screen readers only and cannot be clicked.
-  await root.getByRole("button", { name: /^Open Desktop design/u }).first().click({ timeout: 90_000 });
+  await root
+    .getByRole("button", { name: /^Open Desktop design/u })
+    .first()
+    .click({ timeout: 90_000 });
   await delay(2000);
   await page.screenshot({ path: path.join(out, "studio.png") });
   results.studio = "ok";
@@ -325,7 +355,12 @@ try {
   // that page, so frames come from every page. Its coordinates are the web view's, so a click on
   // the app window adds where the web view sits; with a plain iframe the offset is zero.
   const allFrames = () =>
-    page.context().browser().contexts().flatMap((context) => context.pages()).flatMap((p) => p.frames());
+    page
+      .context()
+      .browser()
+      .contexts()
+      .flatMap((context) => context.pages())
+      .flatMap((p) => p.frames());
   // The design's own document: the isolated frame when there is one, else any frame but the app's.
   const previewFrames = () => {
     const frames = allFrames();
@@ -375,7 +410,11 @@ try {
         "A note written in the desktop app",
       ),
     );
-    await root.getByRole("button", { name: "Comment mode" }).first().click().catch(() => {});
+    await root
+      .getByRole("button", { name: "Comment mode" })
+      .first()
+      .click()
+      .catch(() => {});
     results.comment = "ok";
   } catch (error) {
     results.comment = String(error).slice(0, 500);
@@ -442,12 +481,13 @@ try {
     await fields.nth(index.found).fill("Edited in the desktop app");
     await fields.nth(index.found).press("Control+Enter");
     await until("the saved edit", async () =>
-      (await call("read_design_artifact", { artifactId })).html.includes("Edited in the desktop app"),
+      (await call("read_design_artifact", { artifactId })).html.includes(
+        "Edited in the desktop app",
+      ),
     );
     await page.screenshot({ path: path.join(out, "element-edit.png") });
     results.elementEdit = "ok";
     save();
-
   } catch (error) {
     results.elementEdit = String(error).slice(0, 500);
     await page.screenshot({ path: path.join(out, "failure.png") });
@@ -495,9 +535,14 @@ try {
       save();
     }
   };
-  const checked = await timed("selfCheck", async () => ({
-    status: (await call("check_design", { artifactId })).status,
-  }));
+  // `loadSeconds` is the part up to a loaded and settled page (browser start included); the rest of
+  // `seconds` is the layout inspection, the screenshot and closing the browser.
+  const check = async () => {
+    const { status, metrics } = await call("check_design", { artifactId });
+    return { status, loadSeconds: metrics.loadMs / 1000 };
+  };
+  const checked = await timed("selfCheck", check);
+  await timed("selfCheckAgain", check);
   const exportDeck = async () => {
     const deck = await call("export_design_pptx", { artifactId, editable: true });
     writeFileSync(path.join(out, deck.fileName), Buffer.from(deck.base64, "base64"));
@@ -523,13 +568,21 @@ try {
     const files = readZip(Buffer.from(exported.base64, "base64"));
     const slides = [...files.keys()].filter((name) => /^ppt\/slides\/slide\d+\.xml$/u.test(name));
     const text = (name) =>
-      [...files.get(name).toString("utf8").matchAll(/<a:t>([^<]*)<\/a:t>/gu)]
+      [
+        ...files
+          .get(name)
+          .toString("utf8")
+          .matchAll(/<a:t>([^<]*)<\/a:t>/gu),
+      ]
         .map((found) => found[1])
         .join(" ");
     const perSlide = slides
       .sort((a, b) => Number(a.match(/\d+/u)[0]) - Number(b.match(/\d+/u)[0]))
       .map(text);
-    results.pptxText = { slides: slides.length, perSlide: perSlide.map((item) => item.slice(0, 120)) };
+    results.pptxText = {
+      slides: slides.length,
+      perSlide: perSlide.map((item) => item.slice(0, 120)),
+    };
     if (slides.length !== DECK_SLIDES.length) throw new Error(`${slides.length} slides`);
     DECK_SLIDES.forEach(([title, line], index) => {
       if (!perSlide[index].includes(title) || !perSlide[index].includes(line)) {
@@ -550,7 +603,8 @@ try {
   // Development server preview: the studio shows a page served from another origin on this computer.
   const devServer = http.createServer((request, response) => {
     response.setHeader("content-type", "text/html");
-    const heading = request.url === "/second" ? "Second page of the dev server" : "Served by the dev server";
+    const heading =
+      request.url === "/second" ? "Second page of the dev server" : "Served by the dev server";
     response.end(`<!doctype html><title>dev</title><h1>${heading}</h1>`);
   });
   try {
@@ -574,7 +628,10 @@ try {
       live().getByRole("button", { name: "Files", exact: true }).first().click({ timeout: 15_000 }),
     );
     await step("preview options", () =>
-      live().getByRole("button", { name: /^Preview ·/u }).first().click({ timeout: 15_000 }),
+      live()
+        .getByRole("button", { name: /^Preview ·/u })
+        .first()
+        .click({ timeout: 15_000 }),
     );
     await step("connected URL mode", () =>
       live().locator("select").first().selectOption("connected-url", { timeout: 15_000 }),
@@ -615,7 +672,10 @@ try {
     await page.screenshot({ path: path.join(out, "dev-server.png") });
     results.devServer.shown = true;
     // The studio's own save must not have failed, even if the address was stored anyway.
-    results.devServer.saveError = await page.getByText("Could not update preview").first().isVisible();
+    results.devServer.saveError = await page
+      .getByText("Could not update preview")
+      .first()
+      .isVisible();
     // Changed from outside, as an agent does, with the studio still open on the design.
     await call("set_design_preview", { artifactId, mode: "connected-url", url: `${url}second` });
     await showing(`${url}second`, "Second page of the dev server");
@@ -626,11 +686,23 @@ try {
     await page.screenshot({ path: path.join(out, "dev-server-failure.png") }).catch(() => {});
   } finally {
     devServer.close();
-    await call("set_design_preview", { artifactId, mode: "managed-file", url: null }).catch(() => {});
+    await call("set_design_preview", { artifactId, mode: "managed-file", url: null }).catch(
+      () => {},
+    );
   }
   save();
   results.ok =
-    results.elementEdit === "ok" && results.designScripts === "run" && results.comment === "ok" && results.tweaks === "ok" && checked && first && second && results.pptxText?.ok === true && results.devServer?.shown === true && results.devServer?.saveError === false && results.devServer?.followedOutsideChange === true;
+    results.elementEdit === "ok" &&
+    results.designScripts === "run" &&
+    results.comment === "ok" &&
+    results.tweaks === "ok" &&
+    checked &&
+    first &&
+    second &&
+    results.pptxText?.ok === true &&
+    results.devServer?.shown === true &&
+    results.devServer?.saveError === false &&
+    results.devServer?.followedOutsideChange === true;
 } catch (error) {
   if (!(error instanceof Stop)) {
     results.error = String(error?.stack ?? error).slice(0, 2000);

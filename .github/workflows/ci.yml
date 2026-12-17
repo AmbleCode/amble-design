@@ -283,6 +283,9 @@ jobs:
           fi
           echo "PLUGIN_SOURCE=$source" >> "$GITHUB_ENV"
           echo "PLUGIN_REF=$(git -C addon rev-parse HEAD)" >> "$GITHUB_ENV"
+      - name: Start the runner's browser for the first time, and time it
+        timeout-minutes: 5
+        run: node addon/.github/desktop/first-launch.mjs built/server/codesign/generated/core.cjs "$RUNNER_TEMP/desktop/browser-first-launch.log"
       - name: Install the plugin from Git and use it
         timeout-minutes: 30
         run: |
