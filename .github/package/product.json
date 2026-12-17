@@ -644,6 +644,7 @@
     "server/preview/detect.ts",
     "server/preview/document.ts",
     "server/preview/store.ts",
+    "server/replace-file.ts",
     "server/project/folder.ts",
     "server/research/service.ts",
     "server/source-edit/core.ts",

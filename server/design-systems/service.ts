@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import {
   lstat,
   mkdir,
@@ -6,7 +5,6 @@ import {
   readFile,
   readdir,
   realpath,
-  rename,
   rm,
   writeFile,
 } from "node:fs/promises";
@@ -20,6 +18,7 @@ import type { DesignPresetStore } from "../../shared/presets";
 import type { DesignScope, DesignService } from "../design-service";
 import type { DesignFileStore } from "../files/store";
 import type { DesignSystemCore, Library, LibraryDetail, LibrarySystem } from "./core";
+import { replaceFile } from "../replace-file";
 
 /** The rendering check, shaped like upstream's preview runtime. */
 export interface SystemRenderRequest {
@@ -346,9 +345,7 @@ export function createDesignSystemService(options: {
         if ((await lstat(target).catch(() => null))?.isSymbolicLink()) {
           fail("LYRE_DESIGN_SYSTEM_INVALID", "Links are not supported.");
         }
-        const temporary = `${target}.${randomUUID()}.tmp`;
-        await writeFile(temporary, input.content, "utf8");
-        await rename(temporary, target);
+        await replaceFile(target, input.content);
         const next = await library.syncPreview(input.id);
         await mirror(scope, context, next);
         return detail(scope, context, next);

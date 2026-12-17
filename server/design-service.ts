@@ -1,5 +1,4 @@
-import { randomUUID } from "node:crypto";
-import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
+import { readdir, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import type { PluginHandlerContext } from "@amble/plugin/server";
 import { z } from "zod";
@@ -24,6 +23,7 @@ import {
   type DesignState,
 } from "../shared/design";
 import { parseArtifactMarkup } from "../shared/artifact-markup";
+import { readReplaced, replaceFile } from "./replace-file";
 
 export interface DesignScope {
   projectId: string;
@@ -269,13 +269,6 @@ function documentBytes(html: string): number {
   return bytes;
 }
 
-async function writeAtomic(file: string, contents: string): Promise<void> {
-  await mkdir(path.dirname(file), { recursive: true });
-  const temporary = `${file}.${randomUUID()}.tmp`;
-  await writeFile(temporary, contents, "utf8");
-  await rename(temporary, file);
-}
-
 async function fileExists(file: string): Promise<boolean> {
   const info = await stat(file).catch(() => null);
   return info?.isFile() ?? false;
@@ -333,7 +326,7 @@ export function createDesignService(options: {
 
   async function load(directory: string): Promise<DesignIndex> {
     const file = path.join(directory, "index.json");
-    const raw = await readFile(file, "utf8").catch((error: NodeJS.ErrnoException) => {
+    const raw = await readReplaced(file, "utf8").catch((error: NodeJS.ErrnoException) => {
       if (error?.code === "ENOENT") return null;
       throw error;
     });
@@ -352,7 +345,7 @@ export function createDesignService(options: {
   }
 
   async function save(directory: string, index: DesignIndex): Promise<void> {
-    await writeAtomic(path.join(directory, "index.json"), JSON.stringify(index));
+    await replaceFile(path.join(directory, "index.json"), JSON.stringify(index));
   }
 
   async function readRevisionMeta(
@@ -361,7 +354,7 @@ export function createDesignService(options: {
   ): Promise<Record<string, RevisionMeta>> {
     // Revision notes are advisory (time and origin). A missing or damaged file never blocks a
     // read; the listing falls back to the revision file's own timestamp.
-    const raw = await readFile(
+    const raw = await readReplaced(
       path.join(artifactDirectory(directory, artifactId), REVISION_META_FILE),
       "utf8",
     ).catch(() => null);
@@ -382,11 +375,10 @@ export function createDesignService(options: {
     note?: { source: RevisionSource; from?: number },
   ): Promise<void> {
     const file = revisionFile(directory, artifactId, revision);
-    await mkdir(path.dirname(file), { recursive: true });
-    await writeAtomic(file, html);
+    await replaceFile(file, html);
     const meta = await readRevisionMeta(directory, artifactId);
     meta[String(revision)] = { at: now(), ...note };
-    await writeAtomic(
+    await replaceFile(
       path.join(artifactDirectory(directory, artifactId), REVISION_META_FILE),
       JSON.stringify(meta),
     );
@@ -397,7 +389,7 @@ export function createDesignService(options: {
     artifactId: string,
     revision: number,
   ): Promise<string> {
-    return readFile(revisionFile(directory, artifactId, revision), "utf8").catch(() => {
+    return readReplaced(revisionFile(directory, artifactId, revision), "utf8").catch(() => {
       fail("LYRE_DESIGN_DOCUMENT_MISSING", "The stored design revision is unavailable.");
     });
   }
@@ -422,7 +414,7 @@ export function createDesignService(options: {
       Object.entries(meta).filter(([revision]) => keep.has(Number(revision))),
     );
     if (Object.keys(kept).length !== Object.keys(meta).length) {
-      await writeAtomic(path.join(parent, REVISION_META_FILE), JSON.stringify(kept));
+      await replaceFile(path.join(parent, REVISION_META_FILE), JSON.stringify(kept));
     }
   }
 

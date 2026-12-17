@@ -1,7 +1,8 @@
-import { readFile, readdir } from "node:fs/promises";
+import { readdir } from "node:fs/promises";
 import path from "node:path";
 import { checkDesignSource } from "../checks";
 import { findBrowser } from "../export/browser";
+import { readReplaced } from "../replace-file";
 import type { SystemRenderCheck } from "./service";
 
 const MAX_FILES = 80;
@@ -13,7 +14,7 @@ async function filesUnder(root: string, prefix = "", found = new Map<string, Uin
     // Links are never followed out of the system's own folder.
     if (entry.isDirectory()) await filesUnder(root, relative, found);
     else if (entry.isFile() && entry.name !== "system.json") {
-      found.set(relative, await readFile(path.join(root, relative)));
+      found.set(relative, await readReplaced(path.join(root, relative)));
     }
   }
   return found;
@@ -23,7 +24,7 @@ async function filesUnder(root: string, prefix = "", found = new Map<string, Uin
 export const renderSystemSample: SystemRenderCheck = async (request) => {
   if (!(await findBrowser())) return null;
   const report = await checkDesignSource({
-    source: await readFile(path.join(request.workspaceRoot, request.path), "utf8"),
+    source: await readReplaced(path.join(request.workspaceRoot, request.path), "utf8"),
     path: request.path,
     viewport: request.viewport,
     steps: request.steps,

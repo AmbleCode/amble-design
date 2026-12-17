@@ -1,5 +1,4 @@
-import { randomUUID } from "node:crypto";
-import { lstat, mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
+import { lstat, readdir, rm } from "node:fs/promises";
 import path from "node:path";
 import type { PluginHandlerContext } from "@amble/plugin/server";
 import {
@@ -11,6 +10,7 @@ import {
   type DesignFile,
 } from "../../shared/actions/files";
 import type { DesignScope, DesignService } from "../design-service";
+import { readReplaced, replaceFile } from "../replace-file";
 
 /** Extensions stored and returned as text; everything else travels as base64. */
 const TEXT = /\.(md|markdown|txt|csv|tsv|json|html?|css|js|mjs|jsx|ts|tsx|svg|yaml|yml|xml)$/iu;
@@ -141,7 +141,7 @@ export function createDesignFileStore(options: {
         bytes: info.size,
         updatedAt: Math.max(0, Math.round(info.mtimeMs)),
         encoding,
-        content: (await readFile(target)).toString(encoding),
+        content: (await readReplaced(target)).toString(encoding),
       };
     },
     async write(scope, context, artifactId, file, content, encoding) {
@@ -159,10 +159,7 @@ export function createDesignFileStore(options: {
         if (others.length >= DESIGN_FILES_MAX || total > DESIGN_FILES_MAX_BYTES) {
           fail("LYRE_DESIGN_FILE_LIMIT", "This design reached its file limit.");
         }
-        await mkdir(path.dirname(target), { recursive: true });
-        const temporary = `${target}.${randomUUID()}.tmp`;
-        await writeFile(temporary, bytes);
-        await rename(temporary, target);
+        await replaceFile(target, bytes);
         return {
           path: file,
           bytes: bytes.byteLength,

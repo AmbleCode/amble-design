@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
+import { stat } from "node:fs/promises";
 import path from "node:path";
 import type { PluginHandlerContext } from "@amble/plugin/server";
 import {
@@ -15,6 +15,7 @@ import {
 } from "../shared/comments";
 import { designArtifactIdSchema, type DesignArtifact, type DesignSnapshot } from "../shared/design";
 import type { DesignScope, DesignService } from "./design-service";
+import { readReplaced, replaceFile } from "./replace-file";
 
 /** One file is at most a few hundred KB (200 comments of bounded text); refuse anything bigger. */
 const MAX_FILE_BYTES = 1024 * 1024;
@@ -76,13 +77,6 @@ function segment(value: string): string {
   return encoded;
 }
 
-async function writeAtomic(file: string, contents: string): Promise<void> {
-  await mkdir(path.dirname(file), { recursive: true });
-  const temporary = `${file}.${randomUUID()}.tmp`;
-  await writeFile(temporary, contents, "utf8");
-  await rename(temporary, file);
-}
-
 function findArtifact(snapshot: DesignSnapshot, artifactId: string): DesignArtifact {
   const artifact = snapshot.artifacts.find((candidate) => candidate.id === artifactId);
   if (!artifact) throw new Error("LYRE_DESIGN_NOT_FOUND: No design has that id.");
@@ -135,7 +129,7 @@ export function createCommentStore(options: {
     }
     let parsed: unknown;
     try {
-      parsed = JSON.parse(await readFile(file, "utf8"));
+      parsed = JSON.parse(await readReplaced(file, "utf8"));
     } catch {
       throw new Error("LYRE_DESIGN_COMMENTS_CORRUPT: The comments file is not valid JSON.");
     }
@@ -180,7 +174,7 @@ export function createCommentStore(options: {
       const current = await load(target, artifact);
       const next = change(current, artifact);
       const serialized = JSON.stringify(commentFileSchema.parse(next.file));
-      await writeAtomic(target, serialized);
+      await replaceFile(target, serialized);
       return state(artifactId, next.file, { commentId: next.commentId });
     });
   }

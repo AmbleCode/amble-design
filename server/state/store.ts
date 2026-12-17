@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { rm } from "node:fs/promises";
 import path from "node:path";
 import type { PluginHandlerContext } from "@amble/plugin/server";
 import type { ProjectDesignSystem } from "../../shared/actions/project";
@@ -9,6 +9,7 @@ import type {
   DesignQuestionRequest,
 } from "../../shared/actions/studio-state";
 import type { DesignScope, DesignService } from "../design-service";
+import { readReplaced, replaceFile } from "../replace-file";
 
 const QUESTIONS_KEPT = 40;
 const DIAGNOSTICS_KEPT = 200;
@@ -35,13 +36,7 @@ export function createStudioStateStore(options: {
       encodeURIComponent(scope.workspaceId),
     );
   }
-  const read = (file: string) => readFile(file, "utf8").catch(() => null);
-  async function write(file: string, content: string) {
-    await mkdir(path.dirname(file), { recursive: true });
-    const temporary = `${file}.${randomUUID()}.tmp`;
-    await writeFile(temporary, content, "utf8");
-    await rename(temporary, file);
-  }
+  const read = (file: string) => readReplaced(file, "utf8").catch(() => null);
   async function readList<T>(file: string): Promise<T[]> {
     const raw = await read(file);
     if (raw === null) return [];
@@ -84,14 +79,17 @@ export function createStudioStateStore(options: {
     ) {
       const folder = await directory(scope, context);
       return enqueue(async () => {
-        await write(kind === "user" ? userMemoryFile : path.join(folder, "MEMORY.md"), content);
+        await replaceFile(
+          kind === "user" ? userMemoryFile : path.join(folder, "MEMORY.md"),
+          content,
+        );
         return memory(folder);
       });
     },
     async link(scope: DesignScope, context: PluginHandlerContext, system: ProjectDesignSystem) {
       const folder = await directory(scope, context);
       return enqueue(async () => {
-        await write(path.join(folder, "project-design-system.json"), JSON.stringify(system));
+        await replaceFile(path.join(folder, "project-design-system.json"), JSON.stringify(system));
         return system;
       });
     },
@@ -125,7 +123,7 @@ export function createStudioStateStore(options: {
       const file = path.join(folder, "questions.json");
       return enqueue(async () => {
         const all = [...(await readList<DesignQuestionRequest>(file)), request];
-        await write(file, JSON.stringify(all.slice(-QUESTIONS_KEPT)));
+        await replaceFile(file, JSON.stringify(all.slice(-QUESTIONS_KEPT)));
         return request;
       });
     },
@@ -151,7 +149,7 @@ export function createStudioStateStore(options: {
         }
         found.status = input.status;
         found.answers = input.answers;
-        await write(file, JSON.stringify(all));
+        await replaceFile(file, JSON.stringify(all));
         return found;
       });
     },
@@ -182,7 +180,7 @@ export function createStudioStateStore(options: {
             count: 1,
           });
         }
-        await write(file, JSON.stringify(all.slice(-DIAGNOSTICS_KEPT)));
+        await replaceFile(file, JSON.stringify(all.slice(-DIAGNOSTICS_KEPT)));
         return all.at(-1)!.id;
       });
     },
