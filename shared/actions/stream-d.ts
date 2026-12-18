@@ -1,12 +1,15 @@
 import { defineRpc } from "@amble/plugin";
 import { z } from "zod";
-import { designArtifactIdSchema } from "../design";
+import { DESIGN_MAX_DOCUMENT_CHARS, designArtifactIdSchema } from "../design";
 import { DESIGN_MD_MAX_CHARS } from "../design-md";
 import { TOKEN_SOURCE_MAX_CHARS } from "../design-tokens";
 import { designScopeSchema } from "./scope";
 
 /** Largest rendered PNG or PDF the server returns. The file is also kept under dataDirectory/exports. */
-export const EXPORT_MAX_BYTES = 6 * 1024 * 1024;
+export const EXPORT_MAX_BYTES = 16 * 1024 * 1024;
+
+/** Largest HTML file or ZIP the server builds: the design, its files and a JSX source's runtime. */
+export const DOCUMENT_EXPORT_MAX_BYTES = 24 * 1024 * 1024;
 
 /** Largest .pptx the server returns: one PNG per slide, so it is larger than a single export. */
 export const PPTX_EXPORT_MAX_BYTES = 24 * 1024 * 1024;
@@ -189,7 +192,13 @@ export const exportDesign = defineRpc({
 /** UI only: one picture per slide (or one for a page that is not a deck). Carries file bytes. */
 export const exportDesignPptx = defineRpc({
   name: "export_design_pptx",
-  input: designScopeSchema.extend({ artifactId: designArtifactIdSchema }).strict(),
+  input: designScopeSchema
+    .extend({
+      artifactId: designArtifactIdSchema,
+      /** Text, shapes and tables stay editable instead of one picture per slide. */
+      editable: z.boolean().optional(),
+    })
+    .strict(),
   output: z
     .strictObject({
       fileName: z.string().min(1).max(120),
@@ -198,6 +207,30 @@ export const exportDesignPptx = defineRpc({
       slides: z.number().int().min(1).max(200),
       path: z.string().max(1_000),
       base64: z.string().max(Math.ceil((PPTX_EXPORT_MAX_BYTES * 4) / 3) + 8),
+      warnings: z.array(z.string().max(400)).max(40).optional(),
+    })
+    .strict(),
+});
+
+/** UI only: the design as one HTML file or a ZIP, with its files. Needs no browser. */
+export const exportDesignDocument = defineRpc({
+  name: "export_design_document",
+  input: designScopeSchema
+    .extend({
+      artifactId: designArtifactIdSchema,
+      format: z.enum(["html", "zip"]),
+      /** The source on screen, including unsaved edits. Omit for the saved revision. */
+      source: z.string().max(DESIGN_MAX_DOCUMENT_CHARS).optional(),
+    })
+    .strict(),
+  output: z
+    .strictObject({
+      fileName: z.string().min(1).max(120),
+      mediaType: z.string().max(80),
+      bytes: z.number().int().min(1).max(DOCUMENT_EXPORT_MAX_BYTES),
+      /** Files in the archive; 1 for HTML. */
+      files: z.number().int().min(1),
+      base64: z.string().max(Math.ceil((DOCUMENT_EXPORT_MAX_BYTES * 4) / 3) + 8),
     })
     .strict(),
 });
@@ -216,7 +249,7 @@ export const getExportCapabilities = defineRpc({
     .strict(),
 });
 
-/** Agent-visible operations. `export_design` and `get_export_capabilities` serve the panel only. */
+/** Agent-visible operations. The export operations and `get_export_capabilities` serve the panel only. */
 export const streamDOperationNames = [
   getWorkspaceDesignSystem.name,
   setWorkspaceDesignSystem.name,
@@ -227,5 +260,6 @@ export const streamDOperationNames = [
 export const streamDPanelOperationNames = [
   exportDesign.name,
   exportDesignPptx.name,
+  exportDesignDocument.name,
   getExportCapabilities.name,
 ] as const;

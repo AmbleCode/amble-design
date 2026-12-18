@@ -1,0 +1,348 @@
+name: CI
+
+# Builds, checks, packages and drives the add-on. The SDK, the packaging script and the isolated
+# test host come from AmbleCode/Amble at the commit pinned below. Uses no secrets, publishes
+# nothing, and runs the same way for pull requests from forks. Do not add a pull_request_target
+# trigger.
+on:
+  pull_request:
+  push:
+    # `installable` holds a source commit plus its built files, which users install from Git.
+    branches: [main, installable]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Amble#294 (the isolated preview frame), which this add-on's previews need in the desktop app.
+  AMBLE_COMMIT: ec7ac84bf35475b190625fed71f74d192f77dfe0
+  NPM_VERSION: '11.18.0'
+
+jobs:
+  design:
+    name: Build, test, package and tour
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: addon
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: AmbleCode/Amble
+          ref: ${{ env.AMBLE_COMMIT }}
+          path: amble
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: amble/.nvmrc
+          cache: npm
+          cache-dependency-path: amble/app/package-lock.json
+      - name: Put this add-on into the Amble checkout
+        run: |
+          set -euo pipefail
+          rm -rf amble/app/extensions/amble-design
+          mkdir amble/app/extensions/amble-design
+          git -C addon archive HEAD | tar -x -C amble/app/extensions/amble-design
+          node addon/.github/package/use-product.mjs amble
+      - name: Pin npm
+        run: npm install --global npm@${{ env.NPM_VERSION }} --ignore-scripts --no-audit --no-fund
+      - name: Install
+        working-directory: amble/app
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run postinstall
+          node node_modules/esbuild/install.js
+          node packages/app/node_modules/esbuild/install.js
+          node packages/server/node_modules/esbuild/install.js
+      - name: Build the host and the web app's packages
+        working-directory: amble/app
+        env:
+          NODE_OPTIONS: '--max-old-space-size=6144'
+        run: |
+          set -euo pipefail
+          npm run build:server
+          npm run build:app-deps
+      - name: Build the interface from its pinned source
+        working-directory: amble
+        run: |
+          set -euo pipefail
+          tool=app/extensions/amble-design/tools/codesign-ui
+          repository="$(node -p "require('./$tool/upstream.json').repository")"
+          commit="$(node -p "require('./$tool/upstream.json').commit")"
+          git init --quiet "$RUNNER_TEMP/upstream"
+          git -C "$RUNNER_TEMP/upstream" fetch --quiet --depth 1 "https://github.com/$repository" "$commit"
+          git -C "$RUNNER_TEMP/upstream" checkout --quiet --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/upstream" rev-parse HEAD)" = "$commit"
+          npm ci --prefix "$tool" --workspaces=false --ignore-scripts --no-audit --no-fund
+          node "$tool/build.mjs" --upstream "$RUNNER_TEMP/upstream" --esbuild "$PWD/app/node_modules/esbuild/lib/main.js"
+      - name: Collect the built files
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/built"
+          cd amble/app/extensions/amble-design
+          find client/codesign/generated server/codesign/generated shared/codesign/generated -type f |
+            sort | while read -r file; do install -D -m 644 "$file" "$RUNNER_TEMP/built/$file"; done
+          # A commit that already carries built files must carry exactly these.
+          tracked="$(git -C "$GITHUB_WORKSPACE/addon" ls-files '*/codesign/generated/*' | sort)"
+          if [[ -n "$tracked" ]]; then
+            test "$tracked" = "$(cd "$RUNNER_TEMP/built" && find . -type f | sed 's|^\./||' | sort)"
+            for file in $tracked; do cmp "$GITHUB_WORKSPACE/addon/$file" "$RUNNER_TEMP/built/$file"; done
+          fi
+      - name: Keep the built files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: amble-design-built
+          path: ${{ runner.temp }}/built
+          if-no-files-found: error
+          retention-days: 7
+      - name: Typecheck and test
+        working-directory: amble/app/extensions/amble-design
+        run: |
+          set -euo pipefail
+          npx --no-install tsc --noEmit -p tsconfig.json
+          npx --no-install vitest run --maxWorkers=1
+      - name: Package from the reviewed file list
+        working-directory: amble
+        run: |
+          set -euo pipefail
+          amble_version="$(node -p "require('./app/packages/desktop/package.json').version")"
+          status=0
+          python3 -B scripts/built-extension-delivery/delivery.py prepare --ids amble-design \
+            --amble-version "$amble_version" --output "$RUNNER_TEMP/delivery" || status=$?
+          # Exit 2 means some other product is held; this add-on must have no blocker and an archive.
+          [[ "$status" == 0 || "$status" == 2 ]] || exit "$status"
+          run="$(find "$RUNNER_TEMP/delivery" -mindepth 1 -maxdepth 1 -type d | sort | tail -n 1)"
+          node -e '
+            const report = require(process.argv[1]);
+            const product = report.products.find((entry) => entry.id === "amble-design");
+            if (!product) throw new Error("amble-design is not in the delivery report");
+            if (product.blockers.length) {
+              console.error(JSON.stringify(product.blockers, null, 2));
+              throw new Error("amble-design is held");
+            }
+          ' "$run/inventory.json"
+          mkdir "$RUNNER_TEMP/installed" "$RUNNER_TEMP/package"
+          unzip -q "$run"/amble-design-*.zip -d "$RUNNER_TEMP/installed"
+          cp "$run"/amble-design-*.zip* "$RUNNER_TEMP/package/"
+      - name: Keep the package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: amble-design-package
+          path: ${{ runner.temp }}/package
+          if-no-files-found: error
+          retention-days: 7
+      - name: Install the browser
+        working-directory: amble/app/packages/app
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Drive the packaged add-on in an isolated host
+        env:
+          # The first web bundle takes about two minutes on this runner, which is the harness default.
+          E2E_METRO_WARMUP_TIMEOUT_MS: '600000'
+        run: |
+          set -euo pipefail
+          cp addon/.github/tour/tour.spec.ts amble/app/packages/app/e2e/browser/zz-amble-design-tour.spec.ts
+          cd amble/app/packages/app
+          DESIGN_TOUR_OUT="$RUNNER_TEMP/tour" DESIGN_TOUR_PACKAGE="$RUNNER_TEMP/installed/amble-design" \
+            npx --no-install playwright test --project=browser \
+            e2e/browser/zz-amble-design-tour.spec.ts --retries=0 --reporter=list
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: amble-design-tour
+          path: ${{ runner.temp }}/tour
+          if-no-files-found: ignore
+          retention-days: 7
+
+  desktop:
+    name: Desktop ${{ matrix.check }} (${{ matrix.os }})
+    needs: design
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+        # app: installs the plugin from Git with the app's own CLI, then uses it (the install is part of the check).
+        check: [app]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: addon
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: AmbleCode/Amble
+          ref: ${{ env.AMBLE_COMMIT }}
+          path: amble
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: amble/.nvmrc
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: amble-design-built
+          path: built
+      - name: Build the client the check talks to the app with
+        working-directory: amble/app
+        run: |
+          set -euo pipefail
+          npm install --global npm@${{ env.NPM_VERSION }} --ignore-scripts --no-audit --no-fund
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build:server-deps
+      - name: Put Windows tar ahead of Git's
+        if: runner.os == 'Windows'
+        run: |
+          mkdir "$RUNNER_TEMP/wintar"
+          cp /c/Windows/System32/tar.exe "$RUNNER_TEMP/wintar/tar.exe"
+          echo "$(cygpath -w "$RUNNER_TEMP/wintar")" >> "$GITHUB_PATH"
+      - name: Install Linux build prerequisites
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb xauth build-essential pkg-config libpipewire-0.3-dev libspa-0.2-dev libei-dev
+      - name: Install the app's locked dependencies
+        working-directory: amble/app
+        timeout-minutes: 40
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = Windows ]; then export PATH="$(cygpath -u "$RUNNER_TEMP/wintar"):$PATH"; fi
+          npm run postinstall
+          npm ci --prefix ../scripts/lib/source-map-policy/tooling --ignore-scripts --no-audit --no-fund --workspaces=false
+          node node_modules/electron/install.js
+          node node_modules/esbuild/install.js
+          node packages/app/node_modules/esbuild/install.js
+          node packages/server/node_modules/esbuild/install.js
+          node node_modules/node-pty/scripts/prebuild.js
+          case "$RUNNER_OS" in Linux) speech=linux-x64 ;; Windows) speech=win32-x64 ;; macOS) speech=darwin-arm64 ;; esac
+          if node -e 'const d=require("./packages/server/src/server/speech/providers/local/sherpa/native-runtime/source.json");process.exit(d.targets?.[process.argv[1]]?.qualification==="qualified"?0:1)' "$speech"; then
+            node packages/server/scripts/prepare-speech-runtime.mjs --target "$speech" --download
+          fi
+      - name: Point the Windows build at the reviewed driver package and compiler
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          vswhere="/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe"
+          install="$("$vswhere" -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath | tr -d '\r')"
+          echo "LYRE_VDD_VCVARS=$(cygpath -w "$install/VC/Auxiliary/Build/vcvars64.bat")" >> "$GITHUB_ENV"
+          echo "LYRE_VDD_PACKAGE_ROOT=$(cygpath -w "$GITHUB_WORKSPACE/amble/.github/inputs/windows-vdd-25.7.23")" >> "$GITHUB_ENV"
+      - name: Build the unpacked desktop app
+        working-directory: amble/app
+        timeout-minutes: 80
+        env:
+          APP_VARIANT: production
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          SHARP_IGNORE_GLOBAL_LIBVIPS: '1'
+          NODE_ENV: production
+          NODE_OPTIONS: '--max-old-space-size=6144'
+          LYRE_DESKTOP_EXPORT_MAX_WORKERS: '2'
+          NODE_PATH: ${{ github.workspace }}/amble/app/node_modules
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = Windows ]; then export PATH="$(cygpath -u "$RUNNER_TEMP/wintar"):$PATH"; fi
+          case "$RUNNER_OS" in
+            Linux) target="--linux dir --x64" ;;
+            Windows) target="--win dir --x64" ;;
+            macOS) target="--mac dir --arm64 -c.mac.identity=null -c.mac.notarize=false -c.forceCodeSigning=false" ;;
+          esac
+          npm run build:desktop -- $target
+          release="$GITHUB_WORKSPACE/amble/app/packages/desktop/release"
+          case "$RUNNER_OS" in
+            Linux) executable="$release/linux-unpacked/lyre" ;;
+            Windows) executable="$(cygpath -w "$release/win-unpacked/Amble.exe")" ;;
+            macOS)
+              bundle="$(find "$release" -maxdepth 2 -name '*.app' | head -1)"
+              executable="$bundle/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$bundle/Contents/Info.plist")"
+              ;;
+          esac
+          test -f "$executable"
+          echo "APP_EXECUTABLE=$executable" >> "$GITHUB_ENV"
+      - name: Choose what to install from Git
+        run: |
+          set -euo pipefail
+          if git -C addon ls-files --error-unmatch client/codesign/generated/ui.cjs > /dev/null 2>&1; then
+            # This commit is installable as it stands: install it from GitHub.
+            source="github:$GITHUB_REPOSITORY"
+          else
+            # Commit the freshly built files on top, and install that from a local repository.
+            cp -R built/. addon/
+            git -C addon add -f client/codesign/generated server/codesign/generated shared/codesign/generated
+            git -C addon -c user.name=ci -c user.email=ci@localhost commit --quiet -m "built files"
+            repository="$GITHUB_WORKSPACE/addon"
+            if [[ "$RUNNER_OS" == Windows ]]; then repository="/$(cygpath -m "$repository")"; fi
+            source="file://$repository"
+          fi
+          echo "PLUGIN_SOURCE=$source" >> "$GITHUB_ENV"
+          echo "PLUGIN_REF=$(git -C addon rev-parse HEAD)" >> "$GITHUB_ENV"
+      - name: Start the runner's browser for the first time, and time it
+        timeout-minutes: 5
+        run: node addon/.github/desktop/first-launch.mjs built/server/codesign/generated/core.cjs "$RUNNER_TEMP/desktop/browser-first-launch.log"
+      - name: Install the plugin from Git and use it
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          cp addon/.github/desktop/run.mjs amble/app/packages/desktop/e2e/zz-design-desktop.mjs
+          run=()
+          if [[ "$RUNNER_OS" == Linux ]]; then run=(xvfb-run -a -s "-screen 0 1440x900x24"); fi
+          # macOS has bash 3.2, where an empty array counts as unset.
+          ${run[@]+"${run[@]}"} node amble/app/packages/desktop/e2e/zz-design-desktop.mjs \
+            "$APP_EXECUTABLE" "$PLUGIN_SOURCE" "$PLUGIN_REF" "$RUNNER_TEMP/desktop" "${{ matrix.check }}"
+      - name: Keep what the app showed
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: amble-design-desktop-${{ matrix.check }}-${{ matrix.os }}
+          path: ${{ runner.temp }}/desktop
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # How long a browser takes on Windows with the flags the add-on uses. No desktop app is needed.
+  browser-probe:
+    name: Browser timing (windows-2025)
+    needs: design
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: addon
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.19.0'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: amble-design-built
+          path: built
+      - name: Launch the browser the way the add-on does, and time each step
+        run: |
+          mkdir -p "$RUNNER_TEMP/probe"
+          node addon/.github/desktop/browser-probe.mjs built/server/codesign/generated/core.cjs "$RUNNER_TEMP/probe/probe.log" || true
+          cat "$RUNNER_TEMP/probe/probe.log"
+          # The desktop check starts the app with an allow-listed environment. Does Chrome need more?
+          core=built/server/codesign/generated/core.cjs
+          p=addon/.github/desktop/probe-env.mjs
+          node $p $core "$RUNNER_TEMP/probe/env.log" "allow list only" || true
+          node $p $core "$RUNNER_TEMP/probe/env.log" "plus USERNAME COMPUTERNAME USERDOMAIN" USERNAME COMPUTERNAME USERDOMAIN || true
+          node $p $core "$RUNNER_TEMP/probe/env.log" "plus profile folders" USERPROFILE APPDATA LOCALAPPDATA HOMEDRIVE HOMEPATH || true
+          node $p $core "$RUNNER_TEMP/probe/env.log" "plus all-users variables" ALLUSERSPROFILE CommonProgramFiles "CommonProgramFiles(x86)" CommonProgramW6432 PUBLIC OS PROCESSOR_IDENTIFIER PROCESSOR_LEVEL PROCESSOR_REVISION || true
+          cat "$RUNNER_TEMP/probe/env.log" 2>/dev/null || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: amble-design-browser-timing
+          path: ${{ runner.temp }}/probe
+          if-no-files-found: ignore
+          retention-days: 7

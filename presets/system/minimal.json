@@ -3,7 +3,7 @@
   "id": "minimal",
   "kind": "system",
   "name": "Minimal",
-  "summary": "Bundled OpenDesign package for Minimal, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Minimal, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Modern & Minimal",
   "fileCount": 24,

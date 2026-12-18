@@ -3,7 +3,7 @@
   "id": "kami",
   "kind": "system",
   "name": "kami (紙 / 纸)",
-  "summary": "Bundled OpenDesign package for kami (紙 / 纸), derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for kami (紙 / 纸), derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Editorial & Print",
   "fileCount": 24,

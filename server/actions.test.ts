@@ -5,11 +5,22 @@ import {
   tokenExportOperationNames,
   variantOperationNames,
   a11yOperationNames,
+  filesOperationNames,
+  previewOperationNames,
+  previewPanelOperationNames,
+  designSystemOperationNames,
+  designSystemPanelOperationNames,
+  sourceEditOperationNames,
+  checkOperationNames,
   streamBOperationNames,
   streamBPanelOperationNames,
   streamCOperationNames,
   streamDOperationNames,
   streamDPanelOperationNames,
+  studioStateOperationNames,
+  projectOperationNames,
+  researchOperationNames,
+  studioStatePanelOperationNames,
 } from "../shared/actions";
 import { registerDesignActions } from "./actions";
 import type { DesignService } from "./design-service";
@@ -36,6 +47,14 @@ const EXPECTED_AGENT_OPERATIONS = [
   ...tokenExportOperationNames,
   ...variantOperationNames,
   ...a11yOperationNames,
+  // Multi-file designs, preview sources and the design-system library.
+  ...filesOperationNames,
+  ...previewOperationNames,
+  ...designSystemOperationNames,
+  ...checkOperationNames,
+  ...studioStateOperationNames,
+  ...projectOperationNames,
+  ...researchOperationNames,
 ];
 
 describe("RPC aggregators", () => {
@@ -54,6 +73,10 @@ describe("RPC aggregators", () => {
         ...EXPECTED_AGENT_OPERATIONS,
         ...streamBPanelOperationNames,
         ...streamDPanelOperationNames,
+        ...previewPanelOperationNames,
+        ...designSystemPanelOperationNames,
+        ...sourceEditOperationNames,
+        ...studioStatePanelOperationNames,
         "search_design_attachments",
       ].sort(),
     );

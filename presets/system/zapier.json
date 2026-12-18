@@ -3,7 +3,7 @@
   "id": "zapier",
   "kind": "system",
   "name": "Zapier",
-  "summary": "Bundled OpenDesign package for Zapier, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Zapier, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Productivity & SaaS",
   "fileCount": 24,

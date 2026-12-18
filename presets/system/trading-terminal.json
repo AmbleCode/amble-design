@@ -3,7 +3,7 @@
   "id": "trading-terminal",
   "kind": "system",
   "name": "Trading Terminal Design System",
-  "summary": "Bundled OpenDesign package for Trading Terminal Design System, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Trading Terminal Design System, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Themed & Unique",
   "fileCount": 24,

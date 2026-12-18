@@ -1,7 +1,7 @@
-import { copyText } from "@amble/plugin/client/react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { COMMENT_MAX_TEXT, type CommentTarget, type DesignComment } from "../../shared/comments";
+import { useHandoff } from "../chat/handoff";
 import { t } from "../i18n";
 import type { StudioPanel } from "../panels/registry";
 import { useStudio } from "../state/studio-context";
@@ -78,6 +78,10 @@ function CommentRow({
     { revision: comment.artifactRevision },
   )}`;
   const belowRow = { paddingHorizontal: SPACE.lg, paddingBottom: SPACE.sm };
+  const leading = useMemo(
+    () => <CommentNumber number={comment.number} resolved={resolved} />,
+    [comment.number, resolved],
+  );
   return (
     <View>
       <ListRow
@@ -86,7 +90,7 @@ function CommentRow({
         selected={selected}
         onPress={onSelect}
         accessibilityLabel={t("comments.show", { n: comment.number })}
-        leading={<CommentNumber number={comment.number} resolved={resolved} />}
+        leading={leading}
       />
 
       {editing !== null ? (
@@ -178,6 +182,7 @@ function CommentRow({
 
 function CommentsBody() {
   const studio = useStudio();
+  const handoff = useHandoff();
   const { styles, theme, data, actions } = studio;
   const api = useDesignComments();
   const bridge = useBridgeSnapshot();
@@ -237,9 +242,10 @@ function CommentsBody() {
   function submit() {
     if (!pending) return;
     void api.add(text, pending.target).then((ok) => {
-      if (!ok) return;
+      if (!ok) return undefined;
       setPending(null);
       setText("");
+      return undefined;
     });
   }
 
@@ -252,8 +258,8 @@ function CommentsBody() {
       revision: api.revision,
       comments,
     });
-    void copyText(brief)
-      .then(() => actions.setNotice(t("comments.briefCopied")))
+    void handoff(brief)
+      .then((how) => actions.setNotice(t(how === "sent" ? "chat.sent" : "comments.briefCopied")))
       .catch(() => actions.setNotice(t("comments.copyUnavailable")));
   }
 
@@ -345,7 +351,7 @@ function CommentsBody() {
             {t("comments.openCount", { count: open })}
           </Text>
           <Button
-            label={t("comments.copyBrief")}
+            label={t("chat.send")}
             variant="ghost"
             disabled={open === 0}
             onPress={copyBrief}

@@ -16,13 +16,22 @@ export function exportEntries(studio: StudioApi): MenuEntry[] {
     disabled: !document,
     onPress: () => {
       if (!document) return;
-      const { renderDesign, renderPptx } = capabilities;
+      const { renderDesign, renderPptx, buildDocument } = capabilities;
       const context: ExportContext = {
         artifact: document.artifact,
         scope: studio.data.scope,
         html: studio.draft.value || document.html,
+        buildDocument: buildDocument
+          ? (format) =>
+              buildDocument({
+                artifactId: document.artifact.id,
+                format,
+                source: studio.draft.value || document.html,
+              })
+          : undefined,
         platform: studio.platform,
         notify: studio.actions.setNotice,
+        send: studio.handoff,
         renderBrowser: capabilities.browser,
         renderPptxOnServer: renderPptx
           ? () => renderPptx({ artifactId: document.artifact.id })

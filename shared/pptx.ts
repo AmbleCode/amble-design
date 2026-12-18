@@ -16,9 +16,18 @@ export interface PptxSlide {
 export const PPTX_MAX_SLIDES = 200;
 const EMU_PER_PX = 9525;
 
+function stripInvalidXmlControls(value: string): string {
+  let output = "";
+  for (const character of value) {
+    const code = character.codePointAt(0) ?? 0;
+    if (code <= 0x08 || code === 0x0b || code === 0x0c || (code >= 0x0e && code <= 0x1f)) continue;
+    output += character;
+  }
+  return output;
+}
+
 function xml(value: string): string {
-  return value
-    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/gu, "")
+  return stripInvalidXmlControls(value)
     .replace(/&/gu, "&amp;")
     .replace(/</gu, "&lt;")
     .replace(/>/gu, "&gt;")

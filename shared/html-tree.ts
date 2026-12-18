@@ -263,13 +263,15 @@ export function scanHtml(source: string): HtmlElement {
         .slice(lt + 2, gt < 0 ? source.length : gt)
         .trim()
         .toLowerCase();
-      for (let depth = stack.length - 1; depth > 0; depth -= 1) {
-        if (stack[depth]!.tag === name) {
+      const closeMatching = () => {
+        for (let depth = stack.length - 1; depth > 0; depth -= 1) {
+          if (stack[depth]!.tag !== name) continue;
           while (stack.length - 1 > depth) closeTop(lt, -1);
           closeTop(stop, lt);
-          break;
+          return;
         }
-      }
+      };
+      closeMatching();
       index = stop;
       continue;
     }
@@ -282,18 +284,20 @@ export function scanHtml(source: string): HtmlElement {
     const { tag } = parsed;
     // Implicit end tags before this start tag.
     if (BLOCK_CLOSES_P.has(tag) && stack.at(-1)?.tag === "p") closeTop(lt, -1);
-    const closes = IMPLICIT_CLOSE[tag];
-    if (closes) {
+    const closeImplicit = () => {
+      const closes = IMPLICIT_CLOSE[tag];
+      if (!closes) return;
       for (let depth = stack.length - 1; depth > 0; depth -= 1) {
         const candidate = stack[depth]!.tag;
         if (closes.includes(candidate)) {
           while (stack.length - 1 >= depth) closeTop(lt, -1);
-          break;
+          return;
         }
         if (candidate === "table" || candidate === "ul" || candidate === "ol" || candidate === "dl")
-          break;
+          return;
       }
-    }
+    };
+    closeImplicit();
     count += 1;
     if (count > HTML_TREE_MAX_ELEMENTS || stack.length > HTML_TREE_MAX_DEPTH) return root;
     const parent = stack.at(-1)!;

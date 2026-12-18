@@ -2,7 +2,7 @@
 export const EN_STREAM_D: Readonly<Record<string, string>> = {
   // Export formats
   "export.lyre": "Export to Amble",
-  "export.lyre.hint": "Copy a prompt for an agent",
+  "export.lyre.hint": "Ask an agent to build it in your project",
   "export.lyre.copied":
     "Prompt copied. Paste it into an agent message to build this design into the project.",
   "export.lyre.unavailable": "Copy is unavailable on this client.",
@@ -10,13 +10,13 @@ export const EN_STREAM_D: Readonly<Record<string, string>> = {
   "export.markdown.hint": "Text outline",
   "export.markdown.empty": "This design has no text to export.",
   "export.zip": "Download ZIP",
-  "export.zip.hint": "HTML, images, README",
+  "export.zip.hint": "HTML, files, DESIGN.md",
   "export.pdf": "Print or save as PDF",
   "export.pdf.hint": "Browser print dialog",
   "export.pdfFile": "Download PDF file",
   "export.pdfFile.hint": "Made by {browser}",
   "export.png": "Download PNG",
-  "export.png.hint": "First screen, by {browser}",
+  "export.png.hint": "Whole page, by {browser}",
   "export.pptx": "Download PowerPoint",
   "export.pptx.hint": "Slides as pictures, by {browser}",
   "export.done.file": "Saved {name}",

@@ -1,3 +1,1 @@
-The Amble Design icon (icon.png) is original Amble artwork generated for this
-package. It contains no third-party icon, font or image. It is distributed under
-the same terms as the rest of this package; see NOTICE.md.
+Original Amble artwork. Copyright 2026 Amble Contributors. Licensed under Apache-2.0.

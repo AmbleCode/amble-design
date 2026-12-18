@@ -1,6 +1,6 @@
 # Notice
 
-Amble Design is an Amble add-on bundled with the Amble desktop app. It can be
+Amble Design is an Amble add-on downloaded on demand from Settings > Plugins. It can be
 disabled or removed, and Amble works unchanged without it.
 
 ## Original code
@@ -29,18 +29,15 @@ upstream licence text is in `LICENSE-open-codesign` beside this file.
   restated for stored HTML artifacts.
 
 UI geometry adapted from Open CoDesign (same copyright and MIT licence): the
-radius, control-size and tab-text scales from `packages/ui/src/tokens.css`, the button and tab
-styling of `Button` and `CanvasTabBar`, and the 56px top-bar layout of `TopBar`, re-expressed in
-`client/ui/tokens.ts`, `client/ui/styles.ts`, `client/studio/tab-strip.tsx` and
-`client/studio/header.tsx`; also the hub tab arrangement (`HubView`, Recent / All / Examples /
-Resources) in `client/gallery/hub.tsx` and `client/gallery/gallery.tsx`, and the toast placement and
-4-second dismissal of `Toast` in `client/studio/toast.tsx`; the preview-toolbar control style (`PreviewToolbar`), hub card and dashed new-design
-tile (`client/gallery/design-card.tsx`, `new-design-tile.tsx`), tweak rows (`TweakPanel`), comment composer
-card (`InlineCommentComposer`) and file-tab strip (`CanvasTabBar`) in `client/ui/controls.tsx`,
-`client/tweaks/tweaks-panel.tsx`, `client/comments/comments-panel.tsx` and `client/source/source-editor.tsx`.
+radius, control-size and tab-text scales from `packages/ui/src/tokens.css`, the button styling of
+`Button` and the 56px top-bar layout of `TopBar`, re-expressed in `client/ui/tokens.ts`,
+`client/ui/styles.ts` and `client/studio/header.tsx`; the toast placement and 4-second dismissal of
+`Toast` in `client/studio/toast.tsx`; and the preview-toolbar control style (`PreviewToolbar`), tweak
+rows (`TweakPanel`), comment composer card (`InlineCommentComposer`) and file-tab strip
+(`CanvasTabBar`) in `client/ui/controls.tsx`, `client/tweaks/tweaks-panel.tsx`,
+`client/comments/comments-panel.tsx` and `client/source/source-editor.tsx`.
 No upstream component code, logo, wordmark, font or brand colour is
 included, and no upstream package was added as a dependency.
-
 
 No upstream images, exporters, provider adapters or application shell are
 included. The bundled scaffolds are listed in the presets section below.
@@ -52,7 +49,9 @@ The `presets/` folder bundles reference material. Each preset is one JSON file
 lists metadata only. `presets/provenance.json` records every file, digest,
 licence, skipped item and the reason. Regenerate everything with
 `node scripts/import-open-design-presets.mjs --source <open-design checkout> --codesign <open-codesign checkout>`
-at the pinned commits. The importer, the wrapper JSON, the index and the
+at the pinned commits, then derive the recorded digests from the resulting files
+with `node scripts/stamp-preset-provenance.mjs` (`--check` fails when they are
+stale). The importer, the stamp step, the wrapper JSON, the index and the
 provenance file are original Amble work.
 
 ### Sources and licences
@@ -60,7 +59,7 @@ provenance file are original Amble work.
 | Source                                                                                                                                                                                                                                                                                                                           | Pinned commit                                                          | Licence                                                         | Where it applies                                                                      |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | [OpenDesign](https://github.com/nexu-io/open-design) (`nexu-io/open-design`), Copyright the OpenDesign contributors                                                                                                                                                                                                              | `12d970eacc8971150e3c76470d2a9afe16dc2ed1` (imported November 2, 2026) | Apache License 2.0, text in `LICENSE-open-design`               | Design systems, craft rulebooks, templates, and skills without their own licence file |
-| [Open CoDesign](https://github.com/OpenCoworkAI/open-codesign) (`OpenCoworkAI/open-codesign`), Copyright (c) 2026 OpenCoworkAI Contributors                                                                                                                                                                                      | `5daa34e6c07103f45a40201a4ffefb5c3855562b`                             | MIT, text in `LICENSE-open-codesign`                            | Scaffolds and device frames (`kind: scaffold`)                                        |
+| [Open CoDesign](https://github.com/OpenCoworkAI/open-codesign) (`OpenCoworkAI/open-codesign`), Copyright (c) 2026 OpenCoworkAI Contributors                                                                                                                                                                                      | `8895609c92847365aae88983b121415430072366`                             | MIT, text in `LICENSE-open-codesign`                            | Scaffolds, snippets, method skills and brand references                               |
 | Authors named in individual `LICENSE` files                                                                                                                                                                                                                                                                                      | as pinned for OpenDesign                                               | MIT or Apache-2.0; each file is kept inside its preset          | Bundled skills and templates that ship their own licence                              |
 | [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md), [bergside/awesome-design-skills](https://github.com/bergside/awesome-design-skills), [Tom-Opencart/tom-modern-html-style-rule](https://github.com/Tom-Opencart/tom-modern-html-style-rule), [cloudflare/kumo](https://github.com/cloudflare/kumo) | not pinned by Amble                                                    | MIT; texts and copyright lines in `LICENSE-open-design-sources` | The design-system library, as described below                                         |
 
@@ -80,7 +79,7 @@ reproduced.
 
 ### What is bundled
 
-- Design systems: all 152 (`claude`, `linear-app`, `stripe`, `vercel`, `notion`
+- Design systems: all 152 from OpenDesign (`claude`, `linear-app`, `stripe`, `vercel`, `notion`
   and `shadcn` shipped before). Every upstream text file is included:
   `DESIGN.md`, `USAGE.md`, `tokens.css`, `design-tokens.json`, `manifest.json`,
   component and system kits including the dark kit, preview pages, sample
@@ -101,10 +100,29 @@ reproduced.
   `minimalist-skill`, `output-skill`, `redesign-skill`, `soft-skill`,
   `taste-skill` and `taste-skill-v1` (Leonxlnx). Each keeps its `LICENSE` file
   inside the preset.
-- Scaffolds: the 34 text scaffolds and device frames of Open CoDesign's
-  `scaffolds/` folder (`kind: scaffold`), such as `iphone-frame`,
-  `browser-chrome` and `kanban-board`. Open CoDesign's manifest calls them
-  "MIT-internal"; they are covered by its MIT licence.
+- Open CoDesign, everything under `apps/desktop/resources/templates/` that
+  agents load (MIT, `LICENSE-open-codesign`):
+  - Scaffolds: the 36 entries of its `scaffolds/manifest.json` (`kind:
+    scaffold`), such as `iphone-frame`, `browser-chrome` and `kanban-board`,
+    including the five files of `frames/`. The manifest calls them
+    "MIT-internal"; they are covered by its MIT licence. The two video
+    scaffolds use the frame runtime (`useFrame`, `Sequence`, `spring`) of
+    `packages/runtime`, which is built into the add-on.
+  - Component snippets: the 12 JSX files of `design-skills/` (`kind: scaffold`,
+    category "Component snippets"). Company names in their sample copy are
+    upstream's placeholders; no logo, image or font file is included.
+  - Method skills: the 18 files of `skills/` (`kind: skill`), each stored as
+    `SKILL.md` beside upstream's `LICENSE`. Those written for upstream's agent
+    tools carry a short Amble Design note saying which tools stand in here.
+  - Brand references: the 25 files of `brand-refs/` (`kind: system`, ids
+    `brand-<name>`), added beside the OpenDesign systems of the same name,
+    which are unchanged. Each ends with upstream's footer: inspired by the
+    brand, tokens from public brand materials, not affiliated with the owner,
+    structure based on `VoltAgent/awesome-design-md` (MIT, text in
+    `LICENSE-open-design-sources`).
+  - Not copied: its `README.md` (maintainer notes about upstream's own app
+    data) and the two `manifest.json` files, whose names and descriptions are
+    read into the presets.
 - Template licences: a template that ships its own `LICENSE` is MIT and keeps
   that file. The 33 bundled ones are `guizang-ppt` (op7418) and 32
   `html-ppt-zhangzara-*` templates (Zara Zhang). The rest fall under the
@@ -114,8 +132,10 @@ reproduced.
 
 The 37 `marketplace-<id>` templates are the Amble Marketplace app and template
 listings (`apps/marketing/public/marketplace/catalog-v4.json`, revision
-2026101404), converted by `scripts/import-marketplace-templates.mjs` on
-November 5, 2026. Each is one self-contained HTML document of at most 300,000
+2026101404), converted by the reviewed Amble recipe pipeline on November 5, 2026. `scripts/import-marketplace-templates.mjs` imports the reviewed bundle of
+preset documents, verifies the marketplace contract and re-derives provenance;
+the conversion itself needs the marketing catalogue and the network and is not
+part of this tree. Each is one self-contained HTML document of at most 300,000
 characters. Every upstream file and Amble adapter was checked against the sha256
 pinned in the desktop app's reviewed recipes before use, and the commits are in
 `presets/provenance.json` (`marketplace.sources`). All are MIT; the upstream
@@ -176,14 +196,16 @@ them, still load from the network and are optional.
   `stitch-skill`, `imagegen-frontend-mobile`, `imagegen-frontend-web`,
   `web-design-guidelines`, `writing-guidelines`) are skipped. `motion-lab` is
   skipped because its MIT licence names no copyright holder.
-- From Open CoDesign: its method skills, brand references and JSX design
-  snippets. Only scaffolds and device frames are imported.
+- From Open CoDesign's templates folder: only its maintainer `README.md` and
+  manifests (listed above).
 
 ### Changes to the copied files
 
 The copied files are not modified, except that Windows line endings (CRLF) in a
 working copy are normalised to LF, which is how the upstream git blobs store
-them. Each preset file records this in its `modification` field and its
+them, and that in Open CoDesign resources the upstream product name and sample
+copy about that product are replaced (`codesign.local` becomes `amble.local`,
+for example) and the Amble Design notes described above are added. Each preset file records this in its `modification` field and its
 upstream path in `source`. Binary and oversize files are omitted, not edited.
 This is the notice Apache License 2.0 section 4(b) asks for where files differ
 from the source.
@@ -237,9 +259,23 @@ EDITMODE / TWEAK-SCHEMA marker format and kinds (`packages/shared/src/editmode.t
 written fresh for stored HTML designs (shadow-root overlay, nonce-authenticated messages, strict
 validation); no upstream logo, branding or UI component is included.
 
+## Re-derived from Open CoDesign 0.4.0 (MIT): in-frame editing
+
+`client/comments/overlay-runtime.ts` (selection box-model HUD, floating quick-edit toolbar and
+double-click text editor) and the `edit-text` / `edit-style` message validation in
+`client/comments/bridge-protocol.ts` re-implement the HTML-preview half of the element editor
+released in Open CoDesign 0.4.0 (reviewed at `c9b36cc9`, same MIT text as
+`LICENSE-open-codesign`). No upstream file is copied. The frame keeps its shadow-root overlay and
+nonce-authenticated messages; it never changes the document itself. Text and style actions travel
+to the host as untrusted data, are validated against the existing allow-lists, and are applied
+through `shared/direct-edit.ts` and the same revision path as the panel and agent edits. The
+JSX/TSX half and the separate per-file inspector rail are not implemented: this add-on stores one
+self-contained HTML document per artifact, so they have no source to edit.
+
 ## Runtime and dependencies
 
-The package has no runtime dependency. Preview, source editing and download use
+The package declares no runtime dependency; the built interface bundles the libraries listed in its
+`THIRD-PARTY-NOTICES.txt`. Preview, source editing and download use
 browser or Electron platform APIs supplied by the viewing Amble client.
 `@amble/plugin`, React and React Native are provided by the host and keep
 their own licenses. Development tools (TypeScript, Vitest, Zod types) are
@@ -285,3 +321,73 @@ stored-HTML artifacts and overlay do not have.
 VoltAgent/awesome-design-md and bergside/awesome-design-skills were not imported directly. Design
 documents added upstream outside OpenDesign's curation stay out while the brand question above is
 open.
+
+## Upstream review 2026-12-03 and tracked snapshots
+
+Both sources are now tracked reference upstreams (ADR-0345): the registry entry is
+`docs/architecture/vendored-upstreams.json`, the unmodified snapshots are on `vendor/open-codesign`
+and `vendor/open-design`, and the records (baseline, mapping, derived files and generated changes)
+are in `docs/architecture/upstreams/open-codesign/` and `docs/architecture/upstreams/open-design/`.
+The adaptation base for code is the preset pin of that review: Open CoDesign
+`5daa34e6c07103f45a40201a4ffefb5c3855562b` (the Open CoDesign presets have since been read again at
+`8895609c92847365aae88983b121415430072366`, which adds the two video scaffolds and the
+`motion-video` skill) and OpenDesign
+`12d970eacc8971150e3c76470d2a9afe16dc2ed1`.
+
+Open CoDesign `5daa34e6..c9b36cc9` (0.4.0): `packages/artifacts/src/parser.ts`,
+`packages/core/src/prompts`, the UI tokens and components, `editmode.ts` and the scaffolds are
+unchanged since the import commit, so no fix was re-applied. The element-level editor, hot-swap and
+source-edit work (#576, #578) and the desktop inspector rail were reviewed and declined: they
+rewrite JSX, TSX or HTML source in Open CoDesign's workspace and need its persistent preview bridge,
+which this add-on's stored-HTML artifacts and recreated frame do not have. The upstream tweak-bridge
+`resetForSwap` hook is likewise not needed because Amble loads a fresh overlay for every design. No
+code was adopted and `LICENSE` is unchanged. Every other file changed in the range falls in the
+declined application, package or repository areas; `docs/architecture/upstreams/open-codesign/mapping.json`
+records the disposition and evidence for each area.
+
+OpenDesign `12d970ea..38e2182c`: no bundled design system, template, skill or craft file changed, and
+`LICENSE` is unchanged. The three changed preset-catalogue files are not bundled: `agent-browser` and `web-clone`
+are skipped skills (their reasons are in `presets/provenance.json`), and the `--use-mock-keychain`
+behaviour in `web-clone` was already adopted in `server/export/render.ts` on 2026-11-29. The preset
+import pin therefore stays `12d970ea` and the presets and provenance were not regenerated. The
+reviewed-through pin in `docs/architecture/upstream-dependencies.json` is `38e2182c`. Every other
+file changed in the range falls in the declined application, package, plugin, test or repository
+areas; `docs/architecture/upstreams/open-design/mapping.json` records the disposition and evidence
+for each area.
+
+## The interface, from Open CoDesign
+
+`ui-src/`, `client/codesign/` and `tools/codesign-ui/` are Amble code that mounts the interface of
+Open CoDesign (main after v0.4.0, commit 8895609c, MIT, Copyright (c) 2026 OpenCoworkAI Contributors) in Amble's colours, type
+and control shapes. Upstream's name and logo are not shown, and its chat, model and settings screens
+are left out.
+
+Its source is not in this repository. The plugin release fetches the commit recorded in
+`tools/codesign-ui/upstream.json` and `tools/codesign-ui/build.mjs` builds it into
+`client/codesign/generated/ui.cjs`. That file ships in the released package with the licence texts of
+everything bundled in it (MIT, ISC and Apache-2.0) in `THIRD-PARTY-NOTICES.txt` beside it.
+
+The same build turns `core-src/` into `server/codesign/generated/`, the add-on's server side. Those
+files bundle Open CoDesign's own logic from that commit (MIT): the element source editor, the
+design-system library with its sample page and its IBM, Vercel and Stripe references, the demo packs'
+input files, the document previews, the editable PowerPoint writer and the design checks. They ship
+with the libraries they bundle, listed in the same `THIRD-PARTY-NOTICES.txt`. PptxGenJS is patched
+during the build with the patch Open CoDesign carries for it (`patches/pptxgenjs@4.0.1.patch`). The
+IBM, Vercel and Stripe references are Open CoDesign's copies of `VoltAgent/awesome-design-md`
+material (MIT, text in `LICENSE-open-design-sources`); Amble claims no affiliation with those brands.
+The one copy of `@babel/standalone` (MIT) that the interface and the server both use is written to
+`shared/codesign/generated/babel.cjs`; its licence is in the same `THIRD-PARTY-NOTICES.txt`.
+The research records (sources, evidence, slide links and `sources.md`) use upstream's
+`web-research-store` and slide reader; its web search is not included.
+Two vendored frame files (`design-canvas.jsx`, `ios-frame.jsx`) are not bundled, because where they
+came from is unclear. Amble Design's own files of those names in `ui-src/frames/` define the same
+components (`IOSDevice`, `DesignCanvas` and their parts) in their place.
+
+The build changes upstream in these ways, all listed in `build.mjs`: the chat sidebar and agent
+stream are removed; requests and comments go to the Amble workspace chat box; settings, models,
+updates, permissions and reporting are Amble's; the preview toolbar collapses on narrow panes; the
+title bar opens Amble's design tools; upstream's product name is replaced by Amble Design; the files
+kept beside a design are written into its preview; workspace folder buttons are removed; and design
+HTML runs in a sandbox without same-origin access. The one exception is the preview of a development
+server the person points a design at, which keeps that server's own origin and is never given
+Amble's.

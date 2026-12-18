@@ -3,7 +3,7 @@
   "id": "playstation",
   "kind": "system",
   "name": "PlayStation",
-  "summary": "Bundled OpenDesign package for PlayStation, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for PlayStation, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Media & Consumer",
   "fileCount": 41,

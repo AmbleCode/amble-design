@@ -1,9 +1,20 @@
 import { useSyncExternalStore } from "react";
 import type { RpcOutput } from "@amble/plugin";
-import type { exportDesign, exportDesignPptx } from "../../shared/actions/stream-d";
+import type {
+  exportDesign,
+  exportDesignDocument,
+  exportDesignPptx,
+} from "../../shared/actions/stream-d";
 
 export type RenderedExport = RpcOutput<typeof exportDesign>;
 export type RenderedPptx = RpcOutput<typeof exportDesignPptx>;
+export type BuiltDocument = RpcOutput<typeof exportDesignDocument>;
+
+export interface DocumentRequest {
+  artifactId: string;
+  format: "html" | "zip";
+  source?: string;
+}
 
 export interface RenderRequest {
   artifactId: string;
@@ -22,6 +33,8 @@ export interface ExportCapabilities {
   renderDesign?: (request: RenderRequest) => Promise<RenderedExport>;
   /** Absent on a host running an older copy of the add-on. */
   renderPptx?: (request: { artifactId: string }) => Promise<RenderedPptx>;
+  /** Builds HTML and ZIP files with the design's own files. Needs no browser on the host. */
+  buildDocument?: (request: DocumentRequest) => Promise<BuiltDocument>;
 }
 
 export const NO_EXPORT_CAPABILITIES: ExportCapabilities = { render: false, browser: null };

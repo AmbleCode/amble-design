@@ -1,0 +1,30 @@
+{
+  "schema": "amble-design-preset/1",
+  "id": "mobile-mock",
+  "kind": "skill",
+  "name": "mobile-mock",
+  "summary": "Adapts app content, navigation, typography, and controls to phone-sized viewports. Use for mobile prototypes or responsive mobile layouts; include device chrome only when explicitly requested.",
+  "license": "MIT",
+  "category": "Design method",
+  "fileCount": 2,
+  "entry": "SKILL.md",
+  "creatable": false,
+  "source": {
+    "repository": "https://github.com/OpenCoworkAI/open-codesign",
+    "commit": "8895609c92847365aae88983b121415430072366",
+    "path": "apps/desktop/resources/templates/skills/mobile-mock.md"
+  },
+  "modification": "The upstream file is stored as SKILL.md beside upstream's LICENSE. None. File contents are the upstream text with CRLF normalised to LF, stored as JSON strings; binary files and oversize files are omitted.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "mediaType": "text/plain",
+      "content": "MIT License\n\nCopyright (c) 2026 OpenCoworkAI Contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "path": "SKILL.md",
+      "mediaType": "text/markdown",
+      "content": "---\nschemaVersion: 1\nname: mobile-mock\ndescription: >\n  Adapts app content, navigation, typography, and controls to phone-sized\n  viewports. Use for mobile prototypes or responsive mobile layouts; include\n  device chrome only when explicitly requested.\naliases: [mobile, iphone, ios, phone, 手机, 移动端]\ndependencies: [artifact-composition, accessibility-states]\nvalidationHints:\n  - controls and content remain reachable at the requested mobile viewport\n  - navigation and dialogs preserve state and keyboard focus\ntrigger:\n  providers: ['*']\n  scope: system\ndisable_model_invocation: false\nuser_invocable: true\n---\n\n## Fit The Actual Viewport\n\nDesign screen content at the requested dimensions. If unspecified, a phone\nviewport such as 390 by 844 CSS pixels is a useful starting check, not a fixed\nbody width for every device. Use fluid widths and content-driven wrapping.\n\nDo not assume the host supplies a status bar, bezel, or safe-area padding.\nInspect the chosen frame/runtime. Add device chrome only when requested,\nusing a matching scaffold when available; avoid duplicating existing chrome.\nApply supported safe-area insets once and reserve space for fixed navigation\nso it does not cover the last row or a form's submit action.\n\n## Legibility And Touch\n\nUse a clear type hierarchy with comfortable body text and readable secondary\nlabels. Check zoom, wrapping, contrast, and text scaling instead of claiming\na font-size threshold alone proves accessibility.\n\nAim for at least 44 by 44 CSS-pixel touch areas for primary mobile controls,\nincluding small icon buttons through padding. Avoid hover-only information.\nKeep primary actions reachable without requiring a hidden gesture; swipe and\nlong-press may supplement visible controls, not replace them.\n\n## Navigation And Overlays\n\nChoose tabs, a compact menu, or a back stack according to the task and number\nof destinations. Show where the user is. Preserve shared records, selection,\nand list context when returning from details or edits.\n\nDialogs and bottom sheets need a visible close/cancel action, keyboard\ndismissal, contained focus when modal, and focus restoration. Ensure the\ncontent and actions remain usable on a short viewport. Screen changes should\nmove focus deliberately rather than leaving it on removed content.\n\nFor a Todo app, completion must update details, filters, and counts together.\nCheck the affected mobile journey and its empty/recovery state with available\npreview actions. A screenshot alone does not establish touch, focus, or\ncross-preview persistence.\n"
+    }
+  ]
+}

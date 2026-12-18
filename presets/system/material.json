@@ -3,7 +3,7 @@
   "id": "material",
   "kind": "system",
   "name": "Material",
-  "summary": "Bundled OpenDesign package for Material, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Material, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Professional & Corporate",
   "fileCount": 24,

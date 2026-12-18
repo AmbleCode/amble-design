@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { gunzipSync } from "node:zlib";
 import {
   DESIGN_PRESET_KINDS,
   type DesignPresetDetail,
@@ -57,6 +58,16 @@ export function presetDirectoryCandidates(options: FilePresetStoreOptions = {}):
   const here = moduleDirectory();
   if (here) candidates.push(path.resolve(here, "..", "..", "presets"));
   return candidates;
+}
+
+/** The repository keeps each preset as JSON; the installed package carries it gzipped. */
+async function presetText(file: string): Promise<string> {
+  try {
+    return await readFile(file, "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    return gunzipSync(await readFile(`${file}.gz`)).toString("utf8");
+  }
 }
 
 function matchesWords(haystack: string, words: readonly string[]): boolean {
@@ -117,12 +128,12 @@ export function createFilePresetStore(options: FilePresetStoreOptions = {}): Des
       } catch {
         continue;
       }
-      const index = JSON.parse(text) as PresetIndex;
-      const items = index.items
+      const presetIndex = JSON.parse(text) as PresetIndex;
+      const items = presetIndex.items
         .filter((item) => DESIGN_PRESET_KINDS.includes(item.kind))
         .map((item) => {
           const name = item.kind === "template" ? TEMPLATE_DISPLAY_NAMES[item.id] : undefined;
-          return name ? { ...item, name } : item;
+          return name ? Object.assign({}, item, { name }) : item;
         });
       const haystacks = items.map((item) =>
         `${item.id} ${item.name} ${item.category ?? ""} ${item.summary}`.toLowerCase(),
@@ -151,7 +162,7 @@ export function createFilePresetStore(options: FilePresetStoreOptions = {}): Des
       return cached;
     }
     // item.id comes from the index, never straight from the caller, so it cannot traverse.
-    const text = await readFile(path.join(directory, item.kind, `${item.id}.json`), "utf8");
+    const text = await presetText(path.join(directory, item.kind, `${item.id}.json`));
     const parsed = JSON.parse(text) as PresetDocument;
     cache.set(key, parsed);
     while (cache.size > cacheSize) cache.delete(cache.keys().next().value as string);

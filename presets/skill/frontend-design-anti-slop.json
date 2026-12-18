@@ -1,0 +1,30 @@
+{
+  "schema": "amble-design-preset/1",
+  "id": "frontend-design-anti-slop",
+  "kind": "skill",
+  "name": "frontend-design-anti-slop",
+  "summary": "Develops a coherent visual direction from the audience, content, and primary task. Use for original interface design or an explicitly requested redesign; preserve established choices during ordinary revisions.",
+  "license": "MIT",
+  "category": "Design method",
+  "fileCount": 2,
+  "entry": "SKILL.md",
+  "creatable": false,
+  "source": {
+    "repository": "https://github.com/OpenCoworkAI/open-codesign",
+    "commit": "8895609c92847365aae88983b121415430072366",
+    "path": "apps/desktop/resources/templates/skills/frontend-design-anti-slop.md"
+  },
+  "modification": "The upstream file is stored as SKILL.md beside upstream's LICENSE. None. File contents are the upstream text with CRLF normalised to LF, stored as JSON strings; binary files and oversize files are omitted.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "mediaType": "text/plain",
+      "content": "MIT License\n\nCopyright (c) 2026 OpenCoworkAI Contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "path": "SKILL.md",
+      "mediaType": "text/markdown",
+      "content": "---\nschemaVersion: 1\nname: frontend-design-anti-slop\ndescription: >\n  Develops a coherent visual direction from the audience, content, and primary\n  task. Use for original interface design or an explicitly requested redesign;\n  preserve established choices during ordinary revisions.\ntrigger:\n  providers: ['*']\n  scope: system\ndisable_model_invocation: false\nuser_invocable: true\n---\n\n## Direction From The Brief\n\nIdentify what the audience must notice, understand, or do. Choose typography,\ncomposition, density, and tone that support that job. A planning sentence is\nenough when the direction is clear; offer alternatives only when requested or\nwhen the choice materially changes the result.\n\nFor an existing artifact, work within its visual language unless redesign is\nrequested. User references and design-system tokens take priority over this\nmethod's suggestions.\n\n## Make The Hierarchy Visible\n\n- Establish a clear reading order with type scale, alignment, spacing, and\n  contrast. Let primary information carry more weight than interface chrome.\n- Choose fonts for content, language coverage, readability, and available\n  assets. Familiar fonts and system fallbacks are valid; unusual fonts are\n  not evidence of craft by themselves.\n- Use a compact palette with distinct surface, text, border, accent, and\n  status roles. White, dark, saturated, or muted treatments can all work.\n- Let content shape the layout. A calm task list benefits from clear rows;\n  an editorial story may need expressive typography; operational data needs\n  efficient comparison. Do not force every brief into the same hero/card grid.\n- Make a focal element memorable when useful, and keep surrounding elements\n  restrained. Decoration should reinforce meaning rather than conceal sparse\n  content or compete with the primary action.\n\n## Detail With Purpose\n\nUse consistent spacing, icon weight, radii, and interaction feedback. Motion\ncan explain a transition or confirm an action; it should not delay work.\nSupport reduced motion. Charts need meaningful data and labels, not decorative\nshapes pretending to be evidence.\n\nWhen preview evidence is available, inspect hierarchy, content fit, contrast,\nalignment, and the intended viewport. Repair specific weaknesses. Stop when\nthe brief is well served, rather than adding another effect because it exists.\n"
+    }
+  ]
+}

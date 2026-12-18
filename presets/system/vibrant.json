@@ -3,7 +3,7 @@
   "id": "vibrant",
   "kind": "system",
   "name": "Vibrant",
-  "summary": "Bundled OpenDesign package for Vibrant, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Vibrant, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Bold & Expressive",
   "fileCount": 24,

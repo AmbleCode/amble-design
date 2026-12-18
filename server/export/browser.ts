@@ -34,8 +34,11 @@ export function browserCandidates(
 ): BrowserInfo[] {
   const list: BrowserInfo[] = [];
   const explicit = env.LYRE_DESIGN_BROWSER?.trim();
-  if (explicit)
-    list.push({ executable: explicit, name: path.basename(explicit).replace(/\.exe$/iu, "") });
+  if (explicit) {
+    // The platform asked about decides the path style, not the one running this.
+    const { basename } = platform === "win32" ? path.win32 : path.posix;
+    list.push({ executable: explicit, name: basename(explicit).replace(/\.exe$/iu, "") });
+  }
 
   if (platform === "win32") {
     const roots = [env.PROGRAMFILES, env["PROGRAMFILES(X86)"], env.LOCALAPPDATA].filter(

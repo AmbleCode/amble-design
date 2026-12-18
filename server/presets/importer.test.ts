@@ -189,6 +189,7 @@ describe("importer", () => {
     expect(frame.category).toBe("Device frames");
     expect(frame.entry).toBe("demo.jsx");
     expect(frame.source.repository).toContain("open-codesign");
+    expect(frame.modification).toContain("None");
 
     const craft = JSON.parse(await readFile(path.join(out, "craft", "color.json"), "utf8"));
     expect(craft.files[0].content).not.toContain("\r");

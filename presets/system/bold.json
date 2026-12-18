@@ -3,7 +3,7 @@
   "id": "bold",
   "kind": "system",
   "name": "Bold",
-  "summary": "Bundled OpenDesign package for Bold, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for Bold, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Bold & Expressive",
   "fileCount": 24,

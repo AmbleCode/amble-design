@@ -33,6 +33,14 @@ describe("export model", () => {
     expect(fragment).toContain("<p>bare</p>");
     expect(fragment).toContain("print()");
   });
+
+  test("puts the print script after a bundled runtime that mentions </body>", () => {
+    const doc = printableDocument(
+      '<html><head></head><body><script>const page = "</body>";</scr' + "ipt></body></html>",
+    );
+    expect(doc).toContain('const page = "</body>";');
+    expect(doc.indexOf("print()")).toBeGreaterThan(doc.indexOf("const page"));
+  });
 });
 
 describe("export availability", () => {
@@ -64,7 +72,7 @@ describe("export availability", () => {
       "zip",
     ]);
     expect(EXPORT_FORMATS.map((format) => format.order)).toEqual(
-      [...EXPORT_FORMATS.map((format) => format.order)].sort((a, b) => a - b),
+      EXPORT_FORMATS.map((format) => format.order).sort((a, b) => a - b),
     );
   });
 });

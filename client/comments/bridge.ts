@@ -32,6 +32,8 @@ export interface BridgeEvents {
   escape: undefined;
   "edit-select": EditTarget;
   "edit-gone": string;
+  "edit-text": { selector: string; tag: string; before: string; after: string };
+  "edit-style": { selector: string; tag: string; property: string; value: string };
   /** A frame loaded the runtime (every srcdoc reload sends it again). */
   ready: undefined;
 }
@@ -53,6 +55,8 @@ export interface BridgeHub {
   applyTweaks(values: TweakValues): void;
   /** Ask the frames to report the element at `selector` again (Edit mode). */
   inspect(selector: string): void;
+  /** Ask the frames to start in-frame text editing on one element (Edit mode). */
+  inlineEdit(selector: string): void;
   subscribe(listener: () => void): () => void;
   getSnapshot(): BridgeSnapshot;
   on<Name extends keyof BridgeEvents>(
@@ -89,6 +93,8 @@ export function createBridgeHub(
     escape: new Set(),
     "edit-select": new Set(),
     "edit-gone": new Set(),
+    "edit-text": new Set(),
+    "edit-style": new Set(),
     ready: new Set(),
   };
   let snapshot: BridgeSnapshot = IDLE;
@@ -199,6 +205,24 @@ export function createBridgeHub(
             if (snapshot.mode !== "edit") return false;
             emit("edit-gone", message.selector);
             return true;
+          case "edit-text":
+            if (snapshot.mode !== "edit") return false;
+            emit("edit-text", {
+              selector: message.selector,
+              tag: message.tag,
+              before: message.before,
+              after: message.after,
+            });
+            return true;
+          case "edit-style":
+            if (snapshot.mode !== "edit") return false;
+            emit("edit-style", {
+              selector: message.selector,
+              tag: message.tag,
+              property: message.property,
+              value: message.value,
+            });
+            return true;
         }
       }
       return false;
@@ -235,6 +259,11 @@ export function createBridgeHub(
     inspect(selector) {
       if (snapshot.mode !== "edit") return;
       broadcast({ type: "inspect", selector });
+    },
+
+    inlineEdit(selector) {
+      if (snapshot.mode !== "edit") return;
+      broadcast({ type: "inline-edit", selector });
     },
 
     subscribe(listener) {

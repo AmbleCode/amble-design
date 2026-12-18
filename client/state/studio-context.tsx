@@ -1,5 +1,6 @@
 import type { PluginTheme } from "@amble/plugin";
 import { createContext, useContext, useEffect, useMemo, useRef } from "react";
+import { useHandoff, type Handoff } from "../chat/handoff";
 import { useStudioStyles, type StudioStyles } from "../ui/styles";
 import type { UiContextValue } from "../ui/ui-context";
 import { useDesignActions, type DesignActions } from "./use-design-actions";
@@ -40,6 +41,8 @@ export interface StudioApi {
   session: SessionApi;
   /** Mutations plus busy, error and notice state. */
   actions: DesignActions;
+  /** Puts a request in the workspace chat box, or copies it. */
+  handoff: Handoff;
 }
 
 export const StudioContext = createContext<StudioApi | null>(null);
@@ -58,6 +61,7 @@ export function useStudioValue(
   const { short, touch } = shape;
   const { theme, layout, host, workspaceId, projectId, workspaceName } = props;
   const styles = useStudioStyles(theme);
+  const handoff = useHandoff();
   const session = useSession(JSON.stringify([host.id, projectId, workspaceId]));
   const busyRef = useRef(false);
   const data = useDesignData({
@@ -96,6 +100,7 @@ export function useStudioValue(
       draft,
       session,
       actions,
+      handoff,
     }),
     [
       theme,
@@ -110,6 +115,7 @@ export function useStudioValue(
       draft,
       session,
       actions,
+      handoff,
     ],
   );
 }

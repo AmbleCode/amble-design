@@ -1,43 +1,37 @@
-# Install Amble (formerly Amble) Design
+# Install Amble Design
 
-## Amble 0.1.10 (manual install)
+Amble Design is an ordinary Amble plugin. It installs from this repository, pinned to a commit
+that contains its built files:
 
-Amble 0.1.10 has a fixed, bundled extension catalog, so a newly published add-on
-does not appear under Settings > Extensions or Add-ons on that release. Install
-from the downloaded folder instead.
+```bash
+amble plugin install github:AmbleCode/amble-design --ref <commit>
+```
 
-1. Download `amble-design-0.1.0.zip` and `SHA256SUMS-amble-design.txt`.
-2. Verify the archive:
-   - Windows: `Get-FileHash .\amble-design-0.1.0.zip -Algorithm SHA256`
-   - macOS: `shasum -a 256 amble-design-0.1.0.zip`
-     The value must match the checksum file.
-3. Extract the archive into a permanent folder on the computer that runs the
-   Amble host. Do not install from a temporary or Downloads folder.
-4. In Amble, open **Settings > Plugins** on that computer and review the source.
-   Add-ons are trusted, unsandboxed code: server code runs with the daemon
-   user's access.
-5. Enable plugin execution if it is off, then install from source and enter the
-   extracted folder path in the install field (it accepts a directory).
-6. Open **Amble Design** from workspace panels, or **Open Amble Design** in
-   Command Center. The sidebar **Design** screen ships in a later release.
+`<commit>` must come from the [`installable` branch](https://github.com/AmbleCode/amble-design/commits/installable).
+`main` holds source only and does not install as it stands.
 
-Requirements: Amble `>=0.1.9 <0.3.0` and foundation `>=0.11.2 <0.12.0`. Agent
-tools require a host that advertises extension tools. The live preview needs
-Amble desktop or a browser; phones show an availability state.
+The computer running the Amble host needs Git. Nothing is built there: no Node.js, npm or other
+download is needed.
 
-## Later releases (public add-on list)
+Plugins are trusted, unsandboxed code: server code runs with the host user's access. Review the
+source, make sure plugin execution is enabled, then open **Design** from the sidebar and allow the
+plugin when asked.
 
-Clients that read the public add-on feed show Amble Design under
-**Settings > Add-ons** after the release is published:
+Requirements: Amble `>=0.1.9 <1.0.0`. Agent tools require a host that advertises extension
+tools. The phone app does not show Design.
 
-1. Open **Settings > Add-ons** and choose Refresh if the list already loaded.
-2. Select **Amble Design**, review the source and trust notice, then install.
-3. Enable it and open **Design** from the sidebar.
+## Known limit on the desktop app
 
-Listing and download are separate from installation. Nothing is installed,
-enabled or run until you review the source and confirm on that computer.
+Amble desktop 0.2.5 blocks scripts inside design previews. Designs that rely on scripts do not run
+there, and selecting elements to edit them does not work. It needs a change in Amble.
+
+## Updating
+
+`amble plugin update` follows this repository's default branch, which has no built files, so the
+update fails and the installed version stays as it is. To move to a newer version, remove the
+plugin and install the newer commit.
 
 ## Uninstall
 
-Remove the add-on in Settings > Add-ons (or Plugins on older releases). Stored
-designs stay in the plugin's host data directory and are retained on removal.
+Remove the plugin in Settings > Plugins. Stored designs stay in the plugin's host data directory
+and are retained on removal.

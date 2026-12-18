@@ -1,5 +1,4 @@
-import { randomUUID } from "node:crypto";
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { rm } from "node:fs/promises";
 import path from "node:path";
 import type { PluginHandlerContext } from "@amble/plugin/server";
 import { z } from "zod";
@@ -8,6 +7,7 @@ import {
   validateDesignMd,
   type DesignMdValidation,
 } from "../../shared/design-md";
+import { readReplaced, replaceFile } from "../replace-file";
 
 export interface WorkspaceScope {
   projectId: string;
@@ -100,13 +100,6 @@ async function assertSelected(scope: WorkspaceScope, context: PluginHandlerConte
   }
 }
 
-async function writeAtomic(file: string, contents: string): Promise<void> {
-  await mkdir(path.dirname(file), { recursive: true });
-  const temporary = `${file}.${randomUUID()}.tmp`;
-  await writeFile(temporary, contents, "utf8");
-  await rename(temporary, file);
-}
-
 /**
  * Keeps one DESIGN.md per workspace under the plugin's data directory, next to that workspace's
  * artifacts: `<data>/<project>/<workspace>/system/DESIGN.md` plus `meta.json`. It is plugin data;
@@ -142,7 +135,7 @@ export function createWorkspaceDesignSystemStore(options: {
 
   async function load(scope: WorkspaceScope): Promise<WorkspaceDesignSystem> {
     const folder = directory(scope);
-    const rawMeta = await readFile(path.join(folder, "meta.json"), "utf8").catch(
+    const rawMeta = await readReplaced(path.join(folder, "meta.json"), "utf8").catch(
       (error: NodeJS.ErrnoException) => {
         if (error?.code === "ENOENT") return null;
         throw error;
@@ -169,7 +162,7 @@ export function createWorkspaceDesignSystemStore(options: {
     }
     let content = "";
     if (meta.exists) {
-      content = await readFile(path.join(folder, "DESIGN.md"), "utf8").catch(() => {
+      content = await readReplaced(path.join(folder, "DESIGN.md"), "utf8").catch(() => {
         fail("LYRE_DESIGN_DOCUMENT_MISSING", "The stored DESIGN.md is unavailable.");
       });
     }
@@ -227,8 +220,8 @@ export function createWorkspaceDesignSystemStore(options: {
         const updatedAt = now();
         if (clearing) await rm(path.join(folder, "DESIGN.md"), { force: true });
         else
-          await writeAtomic(path.join(folder, "DESIGN.md"), input.content.replace(/\r\n?/gu, "\n"));
-        await writeAtomic(
+          await replaceFile(path.join(folder, "DESIGN.md"), input.content.replace(/\r\n?/gu, "\n"));
+        await replaceFile(
           path.join(folder, "meta.json"),
           JSON.stringify({
             version: 1,

@@ -42,11 +42,7 @@ export function CreateModal() {
           {actions.error}
         </Text>
       ) : null}
-      <Button
-        label={t("create.copyBrief")}
-        disabled={busy}
-        onPress={() => actions.copyBrief(choice)}
-      />
+      <Button label={t("chat.send")} disabled={busy} onPress={() => actions.copyBrief(choice)} />
       <Button
         label={importing ? t("create.closeImport") : t("create.import")}
         disabled={busy}

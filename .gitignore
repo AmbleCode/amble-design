@@ -2,3 +2,9 @@ node_modules/
 .DS_Store
 *.log
 coverage/
+# Built from the pinned upstream source by tools/codesign-ui/build.mjs; never committed.
+upstream/
+client/codesign/generated/
+server/codesign/generated/
+shared/codesign/generated/
+presets/*/*.json.gz

@@ -593,7 +593,7 @@ export function setSlideNotes(html: string, slideIndex: number, notes: string): 
     }
   }
   let output = html;
-  for (const edit of [...ordered].reverse()) {
+  for (const edit of [...ordered].toReversed()) {
     output = output.slice(0, edit.start) + edit.text + output.slice(edit.end);
   }
 

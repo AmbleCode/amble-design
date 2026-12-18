@@ -3,7 +3,7 @@
   "id": "github",
   "kind": "system",
   "name": "GitHub",
-  "summary": "Bundled OpenDesign package for GitHub, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "summary": "Bundled design package for GitHub, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "license": "Apache-2.0",
   "category": "Developer Tools",
   "fileCount": 41,

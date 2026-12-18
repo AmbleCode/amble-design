@@ -67,9 +67,81 @@ describe("edit-select validation", () => {
   });
 });
 
+describe("in-frame edit messages", () => {
+  test("accepts bounded inline text and toolbar styles, and nothing else", () => {
+    expect(
+      parseInbound(
+        inbound({
+          type: "edit-text",
+          selector: "body > h1",
+          tag: "h1",
+          before: "Old",
+          after: "New",
+        }),
+        NONCE,
+      ),
+    ).toEqual({ type: "edit-text", selector: "body > h1", tag: "h1", before: "Old", after: "New" });
+    expect(
+      parseInbound(
+        inbound({
+          type: "edit-style",
+          selector: "body > h1",
+          tag: "h1",
+          property: "font-weight",
+          value: "700",
+        }),
+        NONCE,
+      ),
+    ).toEqual({
+      type: "edit-style",
+      selector: "body > h1",
+      tag: "h1",
+      property: "font-weight",
+      value: "700",
+    });
+
+    for (const bad of [
+      { type: "edit-text", selector: "", tag: "h1", before: "a", after: "b" },
+      { type: "edit-text", selector: "body > h1", tag: "<script>", before: "a", after: "b" },
+      { type: "edit-text", selector: "body > h1", tag: "h1", before: 1, after: "b" },
+      { type: "edit-text", selector: "body > h1", tag: "h1", before: "a", after: "x".repeat(6000) },
+      {
+        type: "edit-style",
+        selector: "body > h1",
+        tag: "h1",
+        property: "position",
+        value: "fixed",
+      },
+      {
+        type: "edit-style",
+        selector: "body > h1",
+        tag: "h1",
+        property: "font-weight",
+        value: "800",
+      },
+      {
+        type: "edit-style",
+        selector: "body > h1",
+        tag: "h1",
+        property: "text-align",
+        value: "justify",
+      },
+      {
+        type: "edit-style",
+        selector: "x".repeat(2100),
+        tag: "h1",
+        property: "text-align",
+        value: "left",
+      },
+    ]) {
+      expect(parseInbound(inbound(bad), NONCE)).toBeNull();
+    }
+  });
+});
+
 function fakeFrame() {
-  const sent: any[] = [];
-  const window = { postMessage: (message: unknown) => sent.push(message) };
+  const sent: PostedMessage[] = [];
+  const window = { postMessage: (message: unknown) => sent.push(message as PostedMessage) };
   const frame: BridgeFrame = { contentWindow: window };
   return { frame, window, sent };
 }
@@ -112,6 +184,62 @@ describe("hub in Edit mode", () => {
     ).toBe(false);
   });
 
+  test("edit-text and edit-style reach listeners only in Edit mode", () => {
+    const target = hub();
+    const { frame, window } = fakeFrame();
+    target.attach(frame);
+    const texts: string[] = [];
+    const styles: string[] = [];
+    target.on("edit-text", (value) =>
+      texts.push(`${value.selector}:${value.before}>${value.after}`),
+    );
+    target.on("edit-style", (value) => styles.push(`${value.property}=${value.value}`));
+    const deliver = (message: Record<string, unknown>) =>
+      target.handleMessage({ source: window, origin: "null", data: inbound(message) });
+    deliver({ type: "ready" });
+    expect(
+      deliver({ type: "edit-text", selector: "body > h1", tag: "h1", before: "a", after: "b" }),
+    ).toBe(false);
+    target.setMode("edit");
+    expect(
+      deliver({ type: "edit-text", selector: "body > h1", tag: "h1", before: "a", after: "b" }),
+    ).toBe(true);
+    expect(
+      deliver({
+        type: "edit-style",
+        selector: "body > h1",
+        tag: "h1",
+        property: "text-align",
+        value: "center",
+      }),
+    ).toBe(true);
+    expect(
+      deliver({
+        type: "edit-style",
+        selector: "body > h1",
+        tag: "h1",
+        property: "position",
+        value: "fixed",
+      }),
+    ).toBe(false);
+    expect(texts).toEqual(["body > h1:a>b"]);
+    expect(styles).toEqual(["text-align=center"]);
+  });
+
+  test("inline-edit is sent only in Edit mode", () => {
+    const target = hub();
+    const { frame, window, sent } = fakeFrame();
+    target.attach(frame);
+    target.handleMessage({ source: window, origin: "null", data: inbound({ type: "ready" }) });
+    const count = () => sent.filter((message) => message.type === "inline-edit").length;
+    target.inlineEdit("body > h1");
+    expect(count()).toBe(0);
+    target.setMode("edit");
+    target.inlineEdit("body > h1");
+    expect(sent.at(-1)).toMatchObject({ type: "inline-edit", selector: "body > h1", nonce: NONCE });
+    expect(count()).toBe(1);
+  });
+
   test("inspect is sent only in Edit mode and from the panel's window only", () => {
     const target = hub();
     const { frame, window, sent } = fakeFrame();
@@ -140,15 +268,60 @@ describe("hub in Edit mode", () => {
   });
 });
 
-type Listener = (event: any) => void;
+type Listener = (event: Record<string, unknown>) => void;
+interface PostedMessage {
+  type?: string;
+  [key: string]: unknown;
+}
+interface FakeElement {
+  nodeType: number;
+  tagName: string;
+  id?: string;
+  textContent?: string;
+  parentElement?: FakeElement | null;
+  [key: string]: unknown;
+}
+interface FakeWindow {
+  parent: { postMessage: (message: unknown) => void };
+  addEventListener: (type: string, listener: Listener) => void;
+  setInterval: () => number;
+  dispatchEvent: () => void;
+  innerWidth: number;
+  innerHeight: number;
+  pageXOffset: number;
+  pageYOffset: number;
+  getComputedStyle: () => { getPropertyValue: (name: string) => string };
+}
+interface FakeDocument {
+  readyState: string;
+  currentScript: { getAttribute: () => string; parentNode: { removeChild: () => void } };
+  documentElement: FakeElement;
+  body: FakeElement;
+  head: null;
+  addEventListener: (type: string, listener: Listener) => void;
+  querySelectorAll: () => unknown[];
+  querySelector: (selector: string) => FakeElement | null;
+  getElementsByTagName: () => unknown[];
+  createElement: () => {
+    style: Record<string, unknown>;
+    parentNode: null;
+    appendChild: () => void;
+  };
+}
 
 /** The injected script in a just-enough DOM, so Edit mode's pick and inspect run for real. */
 function bootRuntime() {
-  const posted: any[] = [];
+  const posted: PostedMessage[] = [];
   const listeners = new Map<string, Listener[]>();
-  const owner = { postMessage: (message: unknown) => posted.push(message) };
-  const body: any = { nodeType: 1, tagName: "BODY", id: "", textContent: "", parentElement: null };
-  const documentElement: any = {
+  const owner = { postMessage: (message: unknown) => posted.push(message as PostedMessage) };
+  const body: FakeElement = {
+    nodeType: 1,
+    tagName: "BODY",
+    id: "",
+    textContent: "",
+    parentElement: null,
+  };
+  const documentElement: FakeElement = {
     nodeType: 1,
     tagName: "HTML",
     style: { setProperty: () => undefined },
@@ -157,7 +330,7 @@ function bootRuntime() {
   body.parentElement = documentElement;
   const add = (type: string, listener: Listener) =>
     listeners.set(type, [...(listeners.get(type) ?? []), listener]);
-  const heading: any = {
+  const heading: FakeElement = {
     nodeType: 1,
     tagName: "H1",
     id: "",
@@ -169,8 +342,13 @@ function bootRuntime() {
     getBoundingClientRect: () => ({ left: 10, top: 20, width: 200, height: 40 }),
     getAttribute: (name: string) => (name === "title" ? "Greeting" : null),
   };
-  const wrapper: any = { ...heading, tagName: "DIV", children: [heading], textContent: "x" };
-  const window: any = {
+  const wrapper: FakeElement = {
+    ...heading,
+    tagName: "DIV",
+    children: [heading],
+    textContent: "x",
+  };
+  const window: FakeWindow = {
     parent: owner,
     addEventListener: add,
     setInterval: () => 1,
@@ -184,7 +362,7 @@ function bootRuntime() {
         ({ color: "rgb(17, 24, 39)", "font-size": "34px", opacity: "1" })[name] ?? "",
     }),
   };
-  const document: any = {
+  const document: FakeDocument = {
     readyState: "complete",
     currentScript: { getAttribute: () => NONCE, parentNode: { removeChild: () => undefined } },
     documentElement,
@@ -207,7 +385,9 @@ function bootRuntime() {
       String,
       Number,
       isFinite,
-      CustomEvent: class {},
+      CustomEvent: class {
+        type = "";
+      },
     }),
   );
   const send = (data: unknown) => {
@@ -255,7 +435,7 @@ describe("injected runtime in Edit mode", () => {
     const env = bootRuntime();
     env.send(envelope(NONCE, { type: "mode", mode: "edit" } as never));
     env.fire("click", { target: env.wrapper, clientX: 1, clientY: 1, detail: 1 });
-    expect(env.posted.at(-1).text).toBeNull();
+    expect(env.posted.at(-1)!.text).toBeNull();
   });
 
   test("inspect re-reports a known element and says when it is gone", () => {
@@ -271,5 +451,33 @@ describe("injected runtime in Edit mode", () => {
     env.send(envelope("f".repeat(32), { type: "inspect", selector: "body > h1" } as never));
     env.send({ type: "inspect", selector: "body > h1" });
     expect(env.posted).toHaveLength(count);
+  });
+
+  test("inline-edit starts in-frame editing and Enter commits the new text", () => {
+    const env = bootRuntime();
+    env.send(envelope(NONCE, { type: "mode", mode: "edit" } as never));
+    env.send(envelope(NONCE, { type: "inline-edit", selector: "body > h1" } as never));
+    env.heading.textContent = "  New   title ";
+    env.fire("keydown", { key: "Enter", shiftKey: false });
+    const report = env.posted.at(-1)!;
+    expect(report).toMatchObject({
+      type: "edit-text",
+      selector: "body > h1",
+      tag: "h1",
+      before: "  Big   news ",
+      after: "  New   title ",
+    });
+    expect(parseInbound(report, NONCE)?.type).toBe("edit-text");
+  });
+
+  test("Escape abandons the in-frame text edit and keeps the old text", () => {
+    const env = bootRuntime();
+    env.send(envelope(NONCE, { type: "mode", mode: "edit" } as never));
+    env.send(envelope(NONCE, { type: "inline-edit", selector: "body > h1" } as never));
+    const count = env.posted.length;
+    env.heading.textContent = "Discarded";
+    env.fire("keydown", { key: "Escape" });
+    expect(env.posted).toHaveLength(count);
+    expect(env.heading.textContent).toBe("  Big   news ");
   });
 });

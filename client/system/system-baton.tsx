@@ -123,9 +123,9 @@ export function SystemBaton({
           <Text style={styles.notice}>{t("system.baton.clean")}</Text>
         ) : (
           <View style={{ gap: 4 }}>
-            {findings.slice(0, 6).map((finding, index) => (
+            {findings.slice(0, 6).map((finding) => (
               <Text
-                key={`${finding.code}-${index}`}
+                key={`${finding.code}-${finding.line ?? 0}-${finding.message}`}
                 style={finding.severity === "error" ? styles.danger : styles.notice}
               >
                 {`${finding.severity}: ${finding.message}${finding.line ? ` (${t("system.baton.line", { line: finding.line })})` : ""}`}
