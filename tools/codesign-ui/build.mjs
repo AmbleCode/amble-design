@@ -254,8 +254,6 @@ const REWRITES = {
   "TopBar.tsx": [
     ["`Open CoDesign v${__APP_VERSION__}`", '"Designs"'],
     ["paddingLeft: 'var(--size-titlebar-pad-left)',", ""],
-    ["'1px solid oklch(0.22 0.025 50 / 0.08)'", "'1px solid var(--color-border)'"],
-    [/'oklch\(0\.22 0\.025 50 \/ 0\.2\)'/g, "'var(--color-text-muted)'"],
   ],
   "EmptyState.tsx": [['alt="Open CoDesign"', 'alt=""']],
   "system-notifications.ts": [["'Open CoDesign'", "'Amble Design'"]],

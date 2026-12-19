@@ -488,6 +488,14 @@ test("Amble Design tour", async ({ page }) => {
       await root.getByText("Quarterly deck").first().click({ timeout: 20_000 });
     });
 
+    // An HTML design opened before comes back from the cache, still under its own file name.
+    await screen("07b-return-to-design", async () => {
+      await expect(root.getByRole("button", { name: "index.html", exact: true })).toBeVisible({
+        timeout: 20_000,
+      });
+      await expect(root.getByRole("button", { name: "App.jsx", exact: true })).toHaveCount(0);
+    });
+
     await screen("10-question", async () => {
       const asked = await call("ask_design_question", {
         ...target,
