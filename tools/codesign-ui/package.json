@@ -9,7 +9,7 @@
     "@sinclair/typebox": "0.34.49",
     "@tailwindcss/node": "4.3.3",
     "@tailwindcss/oxide": "4.3.3",
-    "i18next": "26.0.8",
+    "i18next": "26.7.2",
     "jszip": "3.10.1",
     "lucide-react": "1.14.0",
     "parse5": "8.0.1",
@@ -21,7 +21,7 @@
     "remark-gfm": "4.0.1",
     "tailwindcss": "4.3.3",
     "yaml": "2.9.0",
-    "zod": "4.4.2",
+    "zod": "4.6.6",
     "zustand": "5.0.12"
   }
 }
