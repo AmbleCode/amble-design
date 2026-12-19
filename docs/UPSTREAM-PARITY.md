@@ -1,6 +1,6 @@
 # Amble Design against Open CoDesign
 
-Compared with upstream `OpenCoworkAI/open-codesign` `main` at commit `8895609` (a few commits past
+Compared with upstream `OpenCoworkAI/open-codesign` `main` at commit `88aaf2a` (2026-12-18, past
 v0.4.0, including unreleased video features). The add-on keeps upstream's interface and runs it on
 Amble's own host bridge; there is no upstream chat panel, provider setup, paid generation, cloud
 service, telemetry or logo (owner decision, 2026-12-14).
@@ -39,6 +39,8 @@ the CI workflow `ci.yml`. Run numbers are at the end.
 | Canvas inline text edit and floating toolbar | Not proven | |
 | Undo and redo of edits | Not proven | `unit` only |
 | Runtime error bar | Not proven | |
+| Returning to an open design keeps its own file tab | Browser only | `tour` step 07b-return-to-design |
+| One notice per repeated error, and none over a full-screen preview | Not proven | Upstream's own tests cover it; no check here drives it |
 | Ask-the-person dialog (agent questions) | Browser only | `tour` step 10-question |
 | Memory and local diagnostics settings | Browser only | `tour` step 12-settings |
 | Keyboard shortcuts | Not proven | |
@@ -69,7 +71,26 @@ the CI workflow `ci.yml`. Run numbers are at the end.
 | Auto-update, telemetry, upstream cloud, logos | Left out | Owner decision |
 | Phone | Left out | Desktop and browser only (2026-12-14) |
 
+## Upstream changes from `8895609` to `88aaf2a`
+
+| Upstream commit | Decision | Why |
+| --- | --- | --- |
+| `1f233a84` theme tokens in the wordmark and title bar (#605) | Title bar adopted, wordmark left out | Upstream's title bar now uses the tokens Amble maps to the host theme, so two build-time colour replacements were removed. The wordmark is not shown |
+| `ec6bfaea` repeated errors and full-screen notices (#595) | Adopted | Built from upstream unchanged |
+| `325049b8` file tab and late loads on design switch (#599) | Adopted; usage part unused | Built from upstream unchanged. Token usage belongs to the chat panel |
+| `88aaf2aa` live token usage and cancelled runs (#596) | Left out | Generation runs and the token counter are not part of Amble Design |
+| `713cbeed` provider connection retries (#604) | Left out | No providers |
+| `984a508b` agent context pruning (#603) | Left out | No upstream agent runtime |
+| `2b313aa4` vite update (#602) | Not needed | The add-on does not build with vite |
+| `f15dc192` upstream's review bot (#608) | Not needed | Upstream's own repository automation |
+
+The licence, bundled presets, runtime, exporters, shared code and pptxgenjs patch did not change in
+this range, so the preset import pin stays at `8895609`.
+
 ## Run behind the states above
+
+The run below predates the `88aaf2a` update and the `07b-return-to-design` step; the pull request
+that made the update carries its own run of the same checks.
 
 CI run `49846049751` on `AmbleCode/amble-design`, commit `e5f798d`: build, test, package and tour;
 Windows browser timing; and the desktop app check on Windows, Linux and macOS, all passed. The app
