@@ -20,7 +20,7 @@ function contextFor(
   archivingAt: number | null = null,
 ): PluginHandlerContext {
   return {
-    paseo: {
+    amble: {
       workspaces: {
         ref: (id: string) => ({
           refresh: async () => ({ id, projectId, archivingAt }),

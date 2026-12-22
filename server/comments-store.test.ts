@@ -18,7 +18,7 @@ const target: CommentTarget = {
 
 function contextFor(workspaceProject = scope.projectId): PluginHandlerContext {
   return {
-    paseo: {
+    amble: {
       workspaces: {
         ref: (id: string) => ({
           refresh: async () => ({ id, projectId: workspaceProject, archivingAt: null }),
