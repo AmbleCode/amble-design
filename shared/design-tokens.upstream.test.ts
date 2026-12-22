@@ -1,7 +1,7 @@
 /**
  * Inherited from Open CoDesign (OpenCoworkAI/open-codesign): packages/core/src/brand/
  * cssVarExtractor.test.ts, tailwindExtractor.test.ts and dtcgImporter.test.ts at commit
- * 88aaf2aac5741b3b2da0d27fce79a6baa46dde15, with their fixtures (./__fixtures__/open-codesign).
+ * 88aaf2aac5741b3b2da0d27fce79a6baa46dde15, with their fixtures (../test-fixtures/open-codesign).
  * Copyright (c) 2026 OpenCoworkAI Contributors. MIT License; full text in
  * ../LICENSE-open-codesign. See docs/test-inheritance.md.
  *
@@ -15,7 +15,7 @@ import { describe, expect, it } from "vitest";
 import { extractDesignTokens, type ExtractedTokens } from "./design-tokens";
 
 const fixture = (name: string) =>
-  readFileSync(new URL(`./__fixtures__/open-codesign/${name}`, import.meta.url), "utf8");
+  readFileSync(new URL(`../test-fixtures/open-codesign/${name}`, import.meta.url), "utf8");
 
 const names = (entries: readonly { name: string }[]) => entries.map((entry) => entry.name);
 const typed = (tokens: ExtractedTokens, property: string) =>

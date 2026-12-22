@@ -51,8 +51,8 @@ file it came from and carries the licence in a header comment, and `docs/test-in
 records what was inherited, what changed and what was left out. The adapted files
 are `shared/*.upstream.test.ts` (from `packages/artifacts`, `packages/shared`,
 `packages/core/src/brand` and `packages/exporters`) and the four fixtures in
-`shared/__fixtures__/open-codesign/`. Tests and fixtures are excluded from the
-published package (`package.json` `files`) and test only code that Amble wrote or
+`test-fixtures/open-codesign/`. Tests and fixtures are outside the
+published package (not in `package.json` `files`) and test only code that Amble wrote or
 re-derived; no upstream test runs against upstream code here.
 
 ## Bundled presets (OpenDesign, Open CoDesign and the material they carry)
