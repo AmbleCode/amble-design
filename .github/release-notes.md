@@ -1,6 +1,4 @@
-# Amble Design 0.2.1
+# Amble Design 0.2.2
 
-- Returning to a design you opened earlier shows the right file tab, and a slow load can no longer replace the design you switched to.
-- The same error is shown once instead of stacking up.
-- Messages stay out of the way while the preview is full screen.
-- The interface is built from the latest Open CoDesign source.
+- Adds a full test suite, including tests ported from upstream, and the fixes it found.
+- Needs Amble 0.2.4 or newer.
