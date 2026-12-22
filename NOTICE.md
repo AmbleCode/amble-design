@@ -42,6 +42,19 @@ included, and no upstream package was added as a dependency.
 No upstream images, exporters, provider adapters or application shell are
 included. The bundled scaffolds are listed in the presets section below.
 
+## Tests adapted from Open CoDesign (MIT)
+
+Test code in this repository is adapted from Open CoDesign (same copyright and MIT
+licence as above; full text in `LICENSE-open-codesign`) at commit
+`88aaf2aac5741b3b2da0d27fce79a6baa46dde15`. Each adapted file names the upstream
+file it came from and carries the licence in a header comment, and `docs/test-inheritance.md`
+records what was inherited, what changed and what was left out. The adapted files
+are `shared/*.upstream.test.ts` (from `packages/artifacts`, `packages/shared`,
+`packages/core/src/brand` and `packages/exporters`) and the four fixtures in
+`shared/__fixtures__/open-codesign/`. Tests and fixtures are excluded from the
+published package (`package.json` `files`) and test only code that Amble wrote or
+re-derived; no upstream test runs against upstream code here.
+
 ## Bundled presets (OpenDesign, Open CoDesign and the material they carry)
 
 The `presets/` folder bundles reference material. Each preset is one JSON file

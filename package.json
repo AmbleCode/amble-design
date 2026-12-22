@@ -15,6 +15,7 @@
     "!server/**/*.test.ts",
     "!shared/**/*.test.ts",
     "!client/**/*.test.ts",
+    "!shared/__fixtures__",
     "README.md",
     "INSTALL.md",
     "LICENSE",

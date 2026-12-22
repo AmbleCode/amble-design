@@ -287,15 +287,21 @@ export function scanHtml(source: string): HtmlElement {
     const closeImplicit = () => {
       const closes = IMPLICIT_CLOSE[tag];
       if (!closes) return;
+      // Close down to the outermost match inside the nearest table or list: a new `<tr>` must end
+      // the open `<td>` and the `<tr>` around it, not only the `<td>`.
+      let target = -1;
       for (let depth = stack.length - 1; depth > 0; depth -= 1) {
         const candidate = stack[depth]!.tag;
-        if (closes.includes(candidate)) {
-          while (stack.length - 1 >= depth) closeTop(lt, -1);
-          return;
-        }
-        if (candidate === "table" || candidate === "ul" || candidate === "ol" || candidate === "dl")
-          return;
+        if (closes.includes(candidate)) target = depth;
+        else if (
+          candidate === "table" ||
+          candidate === "ul" ||
+          candidate === "ol" ||
+          candidate === "dl"
+        )
+          break;
       }
+      if (target > 0) while (stack.length - 1 >= target) closeTop(lt, -1);
     };
     closeImplicit();
     count += 1;
