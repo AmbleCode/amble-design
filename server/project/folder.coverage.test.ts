@@ -20,7 +20,7 @@ let revision: number;
 
 function hostFor(workspace: Record<string, unknown> | null) {
   return {
-    paseo: {
+    amble: {
       workspaces: {
         ref: () => ({ refresh: async () => workspace }),
       },

@@ -64,7 +64,7 @@ const get = async (input: object) =>
 beforeEach(async () => {
   project = await mkdtemp(path.join(tmpdir(), "amble-design-preset-actions-"));
   host = {
-    paseo: {
+    amble: {
       workspaces: {
         ref: () => ({
           refresh: async () => ({
@@ -155,7 +155,7 @@ describe("list_design_presets", () => {
   test("a project folder that cannot be read leaves the bundled list alone", async () => {
     register(fakeStore());
     const noFolder = {
-      paseo: {
+      amble: {
         workspaces: {
           ref: () => ({ refresh: async () => ({ id: "w", projectId: "p", archivingAt: null }) }),
         },

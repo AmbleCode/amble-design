@@ -40,7 +40,7 @@ beforeEach(async () => {
   data = await mkdtemp(path.join(tmpdir(), "amble-design-project-actions-"));
   project = await mkdtemp(path.join(tmpdir(), "amble-design-project-dir-"));
   host = {
-    paseo: {
+    amble: {
       workspaces: {
         ref: () => ({
           refresh: async () => ({

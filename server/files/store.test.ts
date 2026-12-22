@@ -13,7 +13,7 @@ import { createDesignFileStore, isTextPath, type DesignFileStore } from "./store
 
 const scope = { projectId: "p", workspaceId: "w" };
 const host = {
-  paseo: {
+  amble: {
     workspaces: {
       ref: (id: string) => ({ refresh: async () => ({ id, projectId: "p", archivingAt: null }) }),
     },
@@ -196,7 +196,7 @@ describe("design file store", () => {
       "LYRE_DESIGN_ARTIFACT_NOT_FOUND",
     );
     const other = {
-      paseo: {
+      amble: {
         workspaces: {
           ref: (id: string) => ({
             refresh: async () => ({ id, projectId: "someone-else", archivingAt: null }),

@@ -16,7 +16,7 @@ function contextFor(
   workspaces: Record<string, { projectId: string; archivingAt?: number | null }>,
 ) {
   return {
-    paseo: {
+    amble: {
       workspaces: {
         ref: (id: string) => ({
           refresh: async () =>

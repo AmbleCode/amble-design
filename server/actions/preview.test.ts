@@ -21,7 +21,7 @@ import { registerPreviewActions } from "./preview";
 
 const scope = { projectId: "p", workspaceId: "w" };
 const host = {
-  paseo: {
+  amble: {
     workspaces: {
       ref: (id: string) => ({ refresh: async () => ({ id, projectId: "p", archivingAt: null }) }),
     },

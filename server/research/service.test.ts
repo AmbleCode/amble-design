@@ -16,7 +16,7 @@ import {
 
 const scope = { projectId: "p", workspaceId: "w" };
 const host = {
-  paseo: {
+  amble: {
     workspaces: {
       ref: (id: string) => ({ refresh: async () => ({ id, projectId: "p", archivingAt: null }) }),
     },
@@ -208,7 +208,7 @@ describe("research service", () => {
 
   test("a workspace the host does not list is refused before anything is read", async () => {
     const other = {
-      paseo: {
+      amble: {
         workspaces: {
           ref: (id: string) => ({
             refresh: async () => ({ id, projectId: "other", archivingAt: null }),

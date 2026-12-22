@@ -20,7 +20,7 @@ import { registerStudioStateActions } from "./studio-state";
 
 const scope = { projectId: "p", workspaceId: "w" };
 const host = {
-  paseo: {
+  amble: {
     workspaces: {
       ref: (id: string) => ({ refresh: async () => ({ id, projectId: "p", archivingAt: null }) }),
     },
@@ -121,7 +121,7 @@ describe("studio state actions", () => {
 
   test("a workspace the host no longer lists is refused", async () => {
     const gone = {
-      paseo: {
+      amble: {
         workspaces: {
           ref: (id: string) => ({
             refresh: async () => ({ id, projectId: "p", archivingAt: 5 }),

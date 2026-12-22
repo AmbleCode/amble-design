@@ -20,7 +20,7 @@ import { registerStreamDActions } from "./stream-d";
 
 const scope = { projectId: "project-1", workspaceId: "workspace-1" };
 const host = {
-  paseo: {
+  amble: {
     workspaces: {
       ref: (id: string) => ({
         refresh: async () => ({ id, projectId: scope.projectId, archivingAt: null }),
