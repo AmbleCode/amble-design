@@ -208,7 +208,7 @@ function WorkspaceScreen(props: PluginScreenProps) {
       layout={props.layout}
       host={props.host}
       workspaceId={chosen.id}
-      projectId={chosen.projectId}
+      projectId={chosen.projectId ?? ""}
       workspaceName={chosen.name ?? t("panel.workspaceFallback")}
     />
   ) : (
@@ -267,7 +267,7 @@ function WorkspaceScreen(props: PluginScreenProps) {
               <ListRow
                 key={entry.id}
                 title={entry.name ?? t("panel.workspaceFallback")}
-                meta={entry.projectDisplayName ?? entry.projectId}
+                meta={entry.projectDisplayName ?? entry.projectId ?? undefined}
                 accessibilityLabel={`${entry.name ?? t("panel.workspaceFallback")} ${
                   entry.projectDisplayName ?? entry.projectId
                 }`}
