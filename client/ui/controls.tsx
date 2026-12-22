@@ -1,4 +1,4 @@
-import { useContext, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useContext, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Icon } from "@amble/plugin/client/react-native";
 import {
   Pressable,
@@ -267,13 +267,34 @@ export function Menu({
   // The popover scrolls inside this height so a long menu never runs past the window.
   const maxHeight = menuMaxHeight(windowHeight, bounds?.bottom ?? null);
   const viewportWidth = (globalThis as unknown as { innerWidth?: number }).innerWidth ?? 1280;
+  const popover = useRef<View | null>(null);
+  // An ancestor with a transform or filter becomes the containing block for `position: fixed`,
+  // which shifts the menu away from its button. Measure where it landed and shift it back.
+  const [shift, setShift] = useState({ x: 0, y: 0 });
+  useLayoutEffect(() => {
+    if (!open || !fixed || !bounds) {
+      setShift((current) => (current.x === 0 && current.y === 0 ? current : { x: 0, y: 0 }));
+      return;
+    }
+    const node = popover.current as unknown as {
+      getBoundingClientRect?(): { left: number; right: number; top: number };
+    } | null;
+    const rect = node?.getBoundingClientRect?.();
+    if (!rect) return;
+    const wantedX = align === "right" ? bounds.right - (rect.right - rect.left) : bounds.left;
+    setShift((current) => {
+      const x = Math.round(current.x + wantedX - rect.left);
+      const y = Math.round(current.y + bounds.bottom - rect.top);
+      return Math.abs(x - current.x) < 1 && Math.abs(y - current.y) < 1 ? current : { x, y };
+    });
+  }, [open, fixed, bounds, align]);
   const position = fixed
     ? ({
         position: "fixed",
-        top: bounds.bottom,
+        top: bounds.bottom + shift.y,
         ...(align === "right"
-          ? { right: Math.max(8, viewportWidth - bounds.right) }
-          : { left: bounds.left }),
+          ? { right: Math.max(8, viewportWidth - bounds.right) - shift.x }
+          : { left: bounds.left + shift.x }),
         maxWidth: viewportWidth - 16,
       } as unknown as ViewStyle)
     : align === "right"
@@ -322,7 +343,7 @@ export function Menu({
         <Text style={styles.notice}>{"\u25be"}</Text>
       </Pressable>
       {open ? (
-        <View style={[styles.popover, position]}>
+        <View ref={popover} style={[styles.popover, position]}>
           <ScrollView
             accessibilityRole="menu"
             keyboardShouldPersistTaps="handled"
