@@ -373,8 +373,30 @@ try {
       const box = view?.getBoundingClientRect();
       return box ? { x: box.x, y: box.y } : null;
     })) ?? { x: 0, y: 0 };
+  // Whether the frame is the one on screen. Hidden previews and thumbnails stay loaded, and their
+  // positions point at whatever covers them, such as the app's own sidebar.
+  const onScreen = async (frame) => {
+    let outer = frame;
+    while (outer.parentFrame() && outer.parentFrame() !== page.mainFrame()) {
+      outer = outer.parentFrame();
+    }
+    if (!outer.parentFrame()) return false;
+    const element = await outer.frameElement();
+    const box = await element.boundingBox();
+    if (!box) return false;
+    return page.evaluate(
+      ({ node, x, y }) => document.elementFromPoint(x, y) === node,
+      { node: element, x: box.x + box.width / 2, y: box.y + box.height / 2 },
+    );
+  };
   const inPreview = async (run) => {
-    for (const frame of previewFrames()) {
+    const found = previewFrames();
+    const shown = [];
+    for (const frame of found) {
+      if (await bounded(onScreen(frame)).catch(() => false)) shown.push(frame);
+    }
+    // Nothing is in the app's own page when the preview is a separate web view.
+    for (const frame of shown.length ? shown : found) {
       const value = await bounded(run(frame)).catch(() => null);
       if (value) return value;
     }
@@ -402,9 +424,14 @@ try {
       const at = { x: spot.x + offset.x, y: spot.y + offset.y };
       // What the click is aimed at, so a failure says whether it landed on the design.
       const headings = [];
-      for (const frame of previewFrames()) {
+      for (const frame of allFrames().filter((candidate) => candidate !== page.mainFrame())) {
         headings.push({
           frame: frame.url(),
+          parent: frame.parentFrame()?.url() ?? null,
+          onScreen: await bounded(onScreen(frame)).catch((error) => String(error).slice(0, 120)),
+          text: await bounded(
+            frame.getByRole("heading").first().textContent({ timeout: 2000 }),
+          ).catch(() => null),
           box: await bounded(frame.getByRole("heading").first().boundingBox({ timeout: 2000 })).catch(
             () => null,
           ),
