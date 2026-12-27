@@ -101,6 +101,11 @@ The previous pin was 37 upstream commits earlier. The MIT licence text matches `
 | Animated PowerPoint | Editable PowerPoint export enables upstream's bounded MotionStage GIF capture, with its static poster fallback. Check the generated slide from a moving specimen in the desktop app. |
 | Token import report | The library scans the active Amble workspace through the host's scope check. It shows the upstream import report. If the scan is empty, the person can hand the analysis to their Amble agent. |
 
+One change to upstream behaviour: in `switchDesign`, clicking the design that is still loading for
+the first time no longer cancels that load. Upstream cancels it and only refreshes the preview, so
+`index.html` never opens in a tab. The tour's "a card click during the first load" step holds the
+read and checks the tab; it failed before this change.
+
 The existing feature table below records evidence for the previous pin.
 
 ## Run behind the states above
