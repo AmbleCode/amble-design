@@ -87,6 +87,21 @@ the CI workflow `ci.yml`. Run numbers are at the end.
 The licence, bundled presets, runtime, exporters, shared code and pptxgenjs patch did not change in
 this range, so the preset import pin stays at `8895609`.
 
+## v0.5.1 intake
+
+The build now targets Open CoDesign v0.5.1, commit `c73d912e1bf3dd4ab9ec89833e6df1e72b626db9`.
+The previous pin was 37 upstream commits earlier. The MIT licence text matches `LICENSE-open-codesign`.
+
+| Area | Amble adaptation |
+| --- | --- |
+| Design systems | The library loads all 25 specimens, including the sample JSX, from the pinned release. The library shows the specimen entry once. Older brand preset IDs still resolve. |
+| Sample reset | The panel calls the upstream reset through an Amble workspace-scoped operation that checks the fingerprint and refreshes the editing artifact. |
+| Motion and token overlays | The renderer and runtime come from the new pin. Runtime behaviour in the Amble preview frame still needs a focused desktop check. |
+| Workspace media and local child pages | Open CoDesign serves them from its Electron workspace protocol. Amble uses isolated documents and its own file inliner. Verify the media paths and add child-page support through that boundary. |
+| Animated PowerPoint export and token import report | Compare the new exporter and import flow against the Amble export and project scanner. Both need dedicated end-to-end checks. |
+
+The existing feature table below records evidence for the previous pin.
+
 ## Run behind the states above
 
 The run below predates the `88aaf2a` update and the `07b-return-to-design` step; the pull request

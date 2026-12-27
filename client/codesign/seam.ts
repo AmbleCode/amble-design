@@ -342,6 +342,9 @@ export function createSeam(backend: SeamBackend): Seam {
     id: string;
     name: string;
     description: string;
+    category?: string;
+    sampleMode?: "generated" | "custom";
+    warnings?: string[];
     builtin: boolean;
     status: "draft" | "ready";
     source: { name: string; url?: string; license?: string; systemId?: string };
@@ -375,16 +378,22 @@ export function createSeam(backend: SeamBackend): Seam {
     return found;
   }
   /** The library, then the systems bundled with the add-on. */
-  async function systems() {
+  async function systems(includeLegacyBrandPresets = false) {
     const [found, presets] = await Promise.all([
       library(),
       rpc("list_design_presets", { ...scope, kind: "system" }) as Promise<{
         systems: { id: string; name: string; summary?: string; license?: string }[];
       }>,
     ]);
+    const builtins = new Set(found.filter((entry) => entry.builtin).map((entry) => entry.id));
+    const visible = includeLegacyBrandPresets
+      ? presets.systems
+      : presets.systems.filter(
+          ({ id }) => !id.startsWith("brand-") || !builtins.has(`builtin:${id.slice(6)}`),
+        );
     return [
       ...found.map(row),
-      ...presets.systems.map((preset) =>
+      ...visible.map((preset) =>
         row({
           id: preset.id,
           name: preset.name,
@@ -403,7 +412,7 @@ export function createSeam(backend: SeamBackend): Seam {
     if (libraryId(id)) {
       return detail((await rpc("read_design_system", { ...scope, id })) as SystemDetail);
     }
-    const found = (await systems()).find((item) => item.id === id);
+    const found = (await systems(true)).find((item) => item.id === id);
     if (!found) throw new Error("Design system not found");
     // One file per call: DESIGN.md comes by default, the preview by its path.
     const read = async (path?: string) =>
@@ -786,7 +795,7 @@ export function createSeam(backend: SeamBackend): Seam {
       },
     },
     designSystems: {
-      list: systems,
+      list: () => systems(),
       get: system,
       create: (name: string, description?: string) =>
         changed("create_design_system", { name, ...(description ? { description } : {}) }),
@@ -806,6 +815,8 @@ export function createSeam(backend: SeamBackend): Seam {
             ...found
           }: ReturnType<typeof detail> & { renderChecked?: boolean }) => found,
         ),
+      resetSample: (id: string, expectedFingerprint: string) =>
+        changed("reset_design_system_sample", { id, expectedFingerprint }),
       update: (id: string, name: string, description: string) =>
         changed("update_design_system", { id, name, description }),
       /** From a design's DESIGN.md, or from files the person picks. */

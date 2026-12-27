@@ -4,6 +4,10 @@ export interface LibrarySystem {
   id: string;
   name: string;
   description: string;
+  category?: string;
+  sampleMode?: "generated" | "custom";
+  warnings?: string[];
+  importSummary?: unknown;
   builtin: boolean;
   status: "draft" | "ready";
   source: { name: string; url?: string; license?: string; systemId?: string };
@@ -36,6 +40,7 @@ export interface Library {
     issues: string[],
     thumbnail?: string | null,
   ): Promise<LibrarySystem>;
+  resetSample(id: string, expectedFingerprint: string): Promise<LibraryDetail>;
   syncPreview(id: string): Promise<LibraryDetail>;
   apply(id: string, destination: string): Promise<void>;
   remove(id: string): Promise<void>;
@@ -47,7 +52,7 @@ export interface DesignSystemCore {
   validateDesignMd(
     designMd: string,
   ): { severity: "error" | "warning" | "info"; path: string; message: string }[];
-  builtinDesignMd: Record<string, string>;
+  builtinFiles: Record<string, string>;
   scanDesignSystem(rootPath: string): Promise<{
     summary: string;
     sourceFiles: string[];

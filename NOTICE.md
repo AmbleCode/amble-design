@@ -371,7 +371,8 @@ for each area.
 ## The interface, from Open CoDesign
 
 `ui-src/`, `client/codesign/` and `tools/codesign-ui/` are Amble code that mounts the interface of
-Open CoDesign (main after v0.4.0, commit 88aaf2aa, MIT, Copyright (c) 2026 OpenCoworkAI Contributors) in Amble's colours, type
+Open CoDesign (v0.5.1, commit c73d912e1bf3dd4ab9ec89833e6df1e72b626db9, MIT,
+Copyright (c) 2026 OpenCoworkAI Contributors) in Amble's colours, type
 and control shapes. Upstream's name and logo are not shown, and its chat, model and settings screens
 are left out.
 
@@ -382,12 +383,14 @@ everything bundled in it (MIT, ISC and Apache-2.0) in `THIRD-PARTY-NOTICES.txt` 
 
 The same build turns `core-src/` into `server/codesign/generated/`, the add-on's server side. Those
 files bundle Open CoDesign's own logic from that commit (MIT): the element source editor, the
-design-system library with its sample page and its IBM, Vercel and Stripe references, the demo packs'
+design-system library with its sample generator and 25 reference specimens from
+`apps/desktop/resources/templates/brand-refs/` (each `DESIGN.md` and `App.jsx`), the demo packs'
 input files, the document previews, the editable PowerPoint writer and the design checks. They ship
 with the libraries they bundle, listed in the same `THIRD-PARTY-NOTICES.txt`. PptxGenJS is patched
 during the build with the patch Open CoDesign carries for it (`patches/pptxgenjs@4.0.1.patch`). The
-IBM, Vercel and Stripe references are Open CoDesign's copies of `VoltAgent/awesome-design-md`
-material (MIT, text in `LICENSE-open-design-sources`); Amble claims no affiliation with those brands.
+reference documents credit the structure of `VoltAgent/awesome-design-md` (MIT, text in
+`LICENSE-open-design-sources`). Amble claims no affiliation with the brands. The separately
+imported agent presets still use the commit listed above.
 The one copy of `@babel/standalone` (MIT) that the interface and the server both use is written to
 `shared/codesign/generated/babel.cjs`; its licence is in the same `THIRD-PARTY-NOTICES.txt`.
 The research records (sources, evidence, slide links and `sources.md`) use upstream's

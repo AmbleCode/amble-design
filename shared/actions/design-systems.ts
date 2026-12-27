@@ -17,6 +17,9 @@ export const designSystemSchema = z
     id: designSystemIdSchema,
     name: z.string(),
     description: z.string(),
+    category: z.string().optional(),
+    sampleMode: z.enum(["generated", "custom"]).optional(),
+    warnings: z.array(z.string()).optional(),
     builtin: z.boolean(),
     status: z.enum(["draft", "ready"]),
     source: z
@@ -181,6 +184,12 @@ export const exportDesignSystem = defineRpc({
   output: z.strictObject({ filename: z.string(), content: sourceTextSchema }).strict(),
 });
 
+export const resetDesignSystemSample = defineRpc({
+  name: "reset_design_system_sample",
+  input: byId.extend({ expectedFingerprint: z.string().min(1).max(64) }).strict(),
+  output: designSystemDetailSchema,
+});
+
 export const openDesignSystemEditor = defineRpc({
   name: "open_design_system_editor",
   input: byId,
@@ -203,4 +212,5 @@ export const designSystemPanelOperationNames = [
   removeDesignSystem.name,
   exportDesignSystem.name,
   openDesignSystemEditor.name,
+  resetDesignSystemSample.name,
 ] as const;

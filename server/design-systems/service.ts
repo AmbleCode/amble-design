@@ -114,11 +114,10 @@ export function createDesignSystemService(options: {
     await mkdir(options.dataDirectory, { recursive: true });
     const base = await realpath(options.dataDirectory);
     const builtinRoot = path.join(base, "design-systems-builtin");
-    for (const [slug, designMd] of Object.entries(core.builtinDesignMd)) {
-      const file = path.join(builtinRoot, slug, "DESIGN.md");
-      if ((await readFile(file, "utf8").catch(() => null)) === designMd) continue;
-      await mkdir(path.dirname(file), { recursive: true });
-      await writeFile(file, designMd, "utf8");
+    for (const [name, content] of Object.entries(core.builtinFiles)) {
+      const file = path.join(builtinRoot, name);
+      if ((await readFile(file, "utf8").catch(() => null)) === content) continue;
+      await replaceFile(file, content);
     }
     return new core.DesignSystemLibrary({ root: path.join(base, "design-systems"), builtinRoot });
   }
@@ -163,7 +162,7 @@ export function createDesignSystemService(options: {
     context: PluginHandlerContext,
     system: LibrarySystem,
   ): Promise<DesignSystemSummary> {
-    const { workspacePath: _hostPath, ...rest } = system;
+    const { workspacePath: _hostPath, importSummary: _report, ...rest } = system;
     let sessionDesignId = linked(scope, system.sessionDesignId);
     if (sessionDesignId) {
       const { artifacts } = await service.snapshot(scope, context);
@@ -256,7 +255,7 @@ export function createDesignSystemService(options: {
         workspaceRoot,
         path: "App.jsx",
         viewport: { width: 1280, height: 960 },
-        steps: STEPS,
+        steps: found.system.builtin && found.system.sampleMode === "custom" ? [] : STEPS,
       });
       try {
         const report = found.system.builtin
@@ -347,6 +346,21 @@ export function createDesignSystemService(options: {
         }
         await replaceFile(target, input.content);
         const next = await library.syncPreview(input.id);
+        await mirror(scope, context, next);
+        return detail(scope, context, next);
+      });
+    },
+    async resetSample(
+      scope: DesignScope,
+      context: PluginHandlerContext,
+      input: { id: string; expectedFingerprint: string },
+    ) {
+      return run(scope, context, async (library) => {
+        const current = await personal(library, input.id);
+        if (current.fingerprint !== input.expectedFingerprint) {
+          fail("LYRE_DESIGN_REVISION_CONFLICT", "The system changed. Read it again.");
+        }
+        const next = await library.resetSample(input.id, input.expectedFingerprint);
         await mirror(scope, context, next);
         return detail(scope, context, next);
       });
