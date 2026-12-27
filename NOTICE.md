@@ -87,8 +87,26 @@ own origin and are labelled `MIT` in the index: `tom-modern` (from
 `Tom-Opencart/tom-modern-html-style-rule`) and `cloudflare-kumo` (an
 integration of `cloudflare/kumo`, the `@cloudflare/kumo` package).
 
-The upstream repositories ship no `NOTICE` file, so no upstream notice text is
-reproduced.
+Open CoDesign ships a `NOTICE` file. Its text, from the pinned release, is:
+
+```text
+open-codesign
+Copyright 2026 OpenCoworkAI Contributors
+
+This product includes software developed by:
+- The pi-ai project (https://github.com/badlogic/pi-mono) — MIT License
+- The Electron project (https://www.electronjs.org/) — MIT License
+- The pptxgenjs project (https://github.com/gitbrent/PptxGenJS) — MIT License
+- The dom-to-pptx project (https://github.com/atharva9167j/dom-to-pptx) — MIT License
+- The esbuild project (https://github.com/evanw/esbuild) — MIT License
+
+Full third-party license texts are bundled in the application under
+`resources/THIRD_PARTY_LICENSES.txt` at build time.
+```
+
+That list and path describe upstream's own application. What this add-on bundles
+is listed below. No `NOTICE` file was found at the root of the other source
+repositories.
 
 ### What is bundled
 
