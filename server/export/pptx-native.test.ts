@@ -104,6 +104,7 @@ describe("renderEditablePptx", () => {
       chromePath: "/browser",
       injectTailwind: false,
       slideSelector: "section",
+      embedMotionAsGif: true,
     });
     expect(written).toEqual({ layout: "LAYOUT_WIDE", title: "My deck" });
   });

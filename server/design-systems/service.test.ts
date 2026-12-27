@@ -74,16 +74,38 @@ describe.skipIf(!core)("design-system library", () => {
   test("lists the built-ins, keeps them read-only and copies one", async () => {
     const { systems } = setup();
     const { systems: listed } = await systems.list(scope, context);
-    expect(listed.map((system) => system.id)).toEqual([
-      "builtin:ibm",
-      "builtin:vercel",
-      "builtin:stripe",
-    ]);
+    expect(listed).toHaveLength(25);
+    expect(listed.map((system) => system.id)).toEqual(
+      expect.arrayContaining(["builtin:ibm", "builtin:vercel", "builtin:stripe", "builtin:airbnb"]),
+    );
+    const specimen = await systems.read(scope, context, "builtin:airbnb");
+    expect(specimen.previewSource).toBe(core!.builtinFiles["airbnb/App.jsx"]);
     await expect(
       systems.write(scope, context, { id: "builtin:ibm", file: "DESIGN.md", content: "x" }),
     ).rejects.toThrow("LYRE_DESIGN_SYSTEM_READ_ONLY");
     const copy = await systems.fork(scope, context, "builtin:ibm");
     expect(copy.system).toMatchObject({ name: "IBM copy", builtin: false });
+  });
+
+  test("resets a personal sample using its current revision and retains the tokens", async () => {
+    const { systems } = setup();
+    const created = await systems.create(scope, context, { name: "Mine" });
+    const id = created.system.id;
+    const edited = await systems.write(scope, context, {
+      id,
+      file: "App.jsx",
+      content: "function App() { return <p>Custom sample</p>; }",
+      expectedFingerprint: created.fingerprint,
+    });
+    await expect(systems.resetSample(scope, context, {
+      id, expectedFingerprint: created.fingerprint,
+    })).rejects.toThrow("LYRE_DESIGN_REVISION_CONFLICT");
+    const reset = await systems.resetSample(scope, context, {
+      id, expectedFingerprint: edited.fingerprint,
+    });
+    expect(reset.designMd).toBe(edited.designMd);
+    expect(reset.previewSource).toBe(created.previewSource);
+    expect(reset.system.sampleMode).toBe("generated");
   });
 
   test("creates, edits, exports, imports and deletes a personal system", async () => {

@@ -18,6 +18,9 @@ const option = (name) => {
   return at > 0 ? path.resolve(process.argv[at + 1]) : null;
 };
 const upstream = option("--upstream") ?? path.join(root, "upstream");
+const pin = JSON.parse(readFileSync(path.join(here, "upstream.json"), "utf8"));
+const head = execFileSync("git", ["-C", upstream, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+if (head !== pin.commit) throw new Error(`The checkout is at ${head}; the pin is ${pin.commit}.`);
 const renderer = path.join(upstream, "apps/desktop/src/renderer/src");
 const modules = path.join(here, "node_modules");
 const require = createRequire(path.join(here, "package.json"));
@@ -118,6 +121,10 @@ const REWRITES = {
   "DesignCardPreview.tsx": [
     [/^import /, 'import { AmbleFrame } from "./AmbleFrame";\nimport '],
     [/<iframe\b/g, "<AmbleFrame"],
+  ],
+  "DesignSystemsTab.tsx": [
+    [/^import /, 'import { thumbnailModules } from "codesign:brand-thumbnails";\nimport '],
+    [/const thumbnailModules = import\.meta\.glob<string>\([\s\S]*?\n\}\);\n/u, ""],
   ],
   "DesignSystemDetail.tsx": [
     [/^import /, 'import { AmbleFrame } from "./AmbleFrame";\nimport '],
@@ -255,7 +262,6 @@ const REWRITES = {
     ["`Open CoDesign v${__APP_VERSION__}`", '"Designs"'],
     ["paddingLeft: 'var(--size-titlebar-pad-left)',", ""],
   ],
-  "EmptyState.tsx": [['alt="Open CoDesign"', 'alt=""']],
   "system-notifications.ts": [["'Open CoDesign'", "'Amble Design'"]],
   // The log folder is on the computer running Amble and belongs to Amble, not to this screen.
   "DiagnosticsPanel.tsx": [
@@ -348,6 +354,21 @@ const plugin = {
         };
       },
     );
+    b.onResolve({ filter: /^codesign:brand-thumbnails$/ }, () => ({
+      path: "brand-thumbnails",
+      namespace: "brand-thumbnails",
+    }));
+    b.onLoad({ filter: /.*/, namespace: "brand-thumbnails" }, () => {
+      const directory = "assets/design-systems";
+      const files = readdirSync(path.join(renderer, directory)).filter((file) => /^[a-z0-9-]+\.png$/u.test(file)).sort();
+      const imports = files.map((file, i) => `import thumb${i} from "./${directory}/${file}";`);
+      const entries = files.map((file, i) => `"../../${directory}/${file}": thumb${i}`);
+      return {
+        contents: `${imports.join("\n")}\nexport const thumbnailModules = {${entries.join(",")}};`,
+        resolveDir: renderer,
+        loader: "js",
+      };
+    });
     b.onResolve({ filter: /^codesign:styles$/ }, () => ({ path: "styles", namespace: "styles" }));
     b.onLoad({ filter: /.*/, namespace: "styles" }, () => ({
       contents: "__CODESIGN_STYLES__",
@@ -360,7 +381,36 @@ const plugin = {
 const serverPlugin = {
   name: "codesign-server",
   setup(b) {
-    // The core package's entry point is its whole agent runtime; the check tools need two constants.
+    b.onResolve({ filter: /^codesign:builtin-brand-systems$/ }, () => ({
+      path: "builtin-brand-systems",
+      namespace: "builtin-brand-systems",
+    }));
+    b.onLoad({ filter: /.*/, namespace: "builtin-brand-systems" }, () => {
+      const directory = path.join(upstream, "apps/desktop/resources/templates/brand-refs");
+      const manifest = readFileSync(path.join(directory, "manifest.json"), "utf8");
+      const files = { "manifest.json": manifest };
+      for (const { slug, path: file } of JSON.parse(manifest).brands) {
+        if (!/^[a-z0-9-]+$/u.test(slug) || file !== `${slug}/DESIGN.md`) {
+          throw new Error(`Unexpected built-in design system path: ${file}`);
+        }
+        for (const name of ["DESIGN.md", "App.jsx"]) {
+          const relative = `${slug}/${name}`;
+          files[relative] = readFileSync(path.join(directory, relative), "utf8");
+        }
+      }
+      return { contents: JSON.stringify(files), loader: "json" };
+    });
+    // The preview uses the weighted text estimator. Agent transcript estimation has no Pi host here.
+    const tokenEstimate = path.join(upstream, "packages/core/src/token-estimate.ts");
+    b.onResolve({ filter: /^@earendil-works\/pi-coding-agent$/ }, (args) =>
+      args.importer === tokenEstimate ? { path: "pi-token-baseline", namespace: "pi-token-baseline" } : null,
+    );
+    b.onLoad({ filter: /.*/, namespace: "pi-token-baseline" }, () => ({
+      contents: "export function estimateTokens() { return 0; }",
+      loader: "js",
+    }));
+    // The core package's entry point is its whole agent runtime; the add-on needs two check
+    // constants and the token readers the design-system library imports.
     b.onResolve({ filter: /^@open-codesign\/core$/ }, () => ({
       path: "core",
       namespace: "core-subset",
@@ -369,6 +419,10 @@ const serverPlugin = {
       contents: [
         'export { LAYOUT_WARNING_SOURCE } from "./tools/done";',
         'export { MAX_LAYOUT_ISSUES } from "./tools/preview";',
+        'export { extractFromCssVarsText } from "./brand/cssVarExtractor";',
+        'export { mapTokensToDesignFields } from "./brand/designFields";',
+        'export { importDtcgJson } from "./brand/dtcgImporter";',
+        'export { extractFromTailwindConfig } from "./brand/tailwindExtractor";',
       ].join("\n"),
       resolveDir: path.join(upstream, "packages/core/src"),
       loader: "ts",
@@ -521,7 +575,7 @@ function notices(inputs) {
       .filter((file) => /^(licen[cs]e|notice|copying)/i.test(file))
       .map((file) => readFileSync(path.join(directory, file), "utf8").trim())
       .join("\n\n");
-  const sections = [`Open CoDesign, main after v0.4.0 (OpenCoworkAI/open-codesign)\n\n${licence(upstream)}`];
+  const sections = [`Open CoDesign ${pin.tag} (${pin.repository}, ${pin.commit})\n\n${licence(upstream)}`];
   for (const directory of [...packages].sort()) {
     const manifest = JSON.parse(readFileSync(path.join(directory, "package.json"), "utf8"));
     sections.push(

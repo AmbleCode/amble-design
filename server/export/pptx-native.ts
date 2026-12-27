@@ -65,6 +65,8 @@ export async function renderEditablePptx(
       core.renderNativeSlides(inlineDesignFiles(input.html, input.files ?? new Map()), {
         chromePath: input.executable,
         injectTailwind: false,
+        // The upstream exporter only captures a GIF for a MotionStage and falls back to a poster.
+        embedMotionAsGif: true,
         renderTimeoutMs: 20_000,
         ...(selector ? { slideSelector: selector } : {}),
       }),
