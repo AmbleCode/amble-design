@@ -399,7 +399,26 @@ try {
     });
     {
       const offset = await viewOffset();
-      await page.mouse.click(spot.x + offset.x, spot.y + offset.y);
+      const at = { x: spot.x + offset.x, y: spot.y + offset.y };
+      // What the click is aimed at, so a failure says whether it landed on the design.
+      const headings = [];
+      for (const frame of previewFrames()) {
+        headings.push({
+          frame: frame.url(),
+          box: await bounded(frame.getByRole("heading").first().boundingBox({ timeout: 2000 })).catch(
+            () => null,
+          ),
+        });
+      }
+      const under = await page.evaluate(({ x, y }) => {
+        const element = document.elementFromPoint(x, y);
+        return element && `${element.tagName} ${element.getAttribute("aria-label") ?? ""} ${element.getAttribute("data-testid") ?? ""}`;
+      }, at);
+      await page.screenshot({ path: path.join(out, "comment-before-click.png") });
+      await page.mouse.click(at.x, at.y);
+      await delay(1000);
+      results.commentClick = { at, offset, under, headings, urlAfter: page.url() };
+      save();
     }
     const note = root.getByPlaceholder("Describe the change, or leave a note for yourself…");
     await note.waitFor({ timeout: 20_000 });
