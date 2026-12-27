@@ -369,7 +369,8 @@ try {
       let area = 0;
       const walk = (root) => {
         for (const element of root.querySelectorAll("*")) {
-          if (element.shadowRoot) walk(element.shadowRoot);
+          // A web view draws itself with an inner frame of its own; the web view is what is shown.
+          if (element.shadowRoot && element.tagName !== "WEBVIEW") walk(element.shadowRoot);
           if (element.tagName !== "IFRAME" && element.tagName !== "WEBVIEW") continue;
           const { x, y, width, height } = element.getBoundingClientRect();
           if (width <= 200 || height <= 200 || width * height <= area) continue;
@@ -404,6 +405,29 @@ try {
     const box = await (await shownElement())?.boundingBox();
     return box ? { x: box.x + 64, y: box.y + 58 } : null;
   };
+  // For a failed step: every frame and web view in the app window, and every page's frames.
+  const previewState = async () => ({
+    elements: await page.evaluate(() => {
+      const found = [];
+      const walk = (root) => {
+        for (const element of root.querySelectorAll("*")) {
+          if (element.shadowRoot) walk(element.shadowRoot);
+          if (element.tagName !== "IFRAME" && element.tagName !== "WEBVIEW") continue;
+          const { x, y, width, height } = element.getBoundingClientRect();
+          const hit = element.getRootNode().elementFromPoint(x + width / 2, y + height / 2);
+          const src = (element.getAttribute("src") ?? "").slice(0, 80);
+          found.push({ tag: element.tagName, src, x, y, width, height, hit: hit?.tagName ?? null });
+        }
+      };
+      walk(document);
+      return found;
+    }),
+    frames: allFrames().map((frame) => ({
+      url: frame.url().slice(0, 80),
+      parent: frame.parentFrame()?.url().slice(0, 80) ?? null,
+    })),
+    shown: (await shownFrames().catch(() => [])).map((frame) => frame.url().slice(0, 80)),
+  });
   const inPreview = async (run) => {
     for (const frame of await shownFrames()) {
       const value = await bounded(run(frame)).catch(() => null);
@@ -452,6 +476,7 @@ try {
     results.comment = "ok";
   } catch (error) {
     results.comment = String(error).slice(0, 500);
+    results.previewState = await previewState().catch((failure) => String(failure).slice(0, 300));
     await page.screenshot({ path: path.join(out, "comment-failure.png") });
   }
   save();
