@@ -35,6 +35,36 @@ describe("inlining the files kept beside a design", () => {
   });
 });
 
+describe("workspace child pages", () => {
+  const pages: DesignAssets = new Map([
+    ...assets,
+    ["pages/child.html", {
+      encoding: "utf8",
+      content: '<img src="../img/bg.png"><iframe src="child.html"></iframe>',
+    }],
+  ]);
+
+  test("embeds the child page and its relative assets in a frame with an opaque origin", () => {
+    const out = inlineAssets(
+      '<iframe title="Child" src="pages/child.html" sandbox="allow-scripts allow-same-origin"></iframe>',
+      pages,
+    );
+    expect(out).toContain('<iframe title="Child" sandbox="allow-scripts" srcdoc="');
+    expect(out).toContain('data:image/png;base64,QUJD');
+    expect(out).toContain('srcdoc=&quot;&quot;');
+    expect(out).not.toContain('allow-same-origin');
+    expect(out).not.toContain('pages/child.html');
+  });
+
+  test("preserves a stricter sandbox and leaves remote frames and script text alone", () => {
+    const remote = '<iframe src="https://example.com/child.html"></iframe>';
+    const script = "<script>const tag = '<iframe src=\"pages/child.html\">';</script>";
+    const out = inlineAssets('<iframe sandbox src="pages/child.html"></iframe>' + remote + script, pages);
+    expect(out).toContain('<iframe sandbox="" srcdoc="');
+    expect(out).toContain(remote + script);
+  });
+});
+
 describe("inlining for an export", () => {
   test("reaches references written in a JSX source, keeping its quotes", () => {
     const out = inlineExportAssets(
