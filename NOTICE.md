@@ -393,6 +393,9 @@ reference documents credit the structure of `VoltAgent/awesome-design-md` (MIT, 
 imported agent presets still use the commit listed above.
 The one copy of `@babel/standalone` (MIT) that the interface and the server both use is written to
 `shared/codesign/generated/babel.cjs`; its licence is in the same `THIRD-PARTY-NOTICES.txt`.
+The existing project link retains the previous bounded scanner in `core-src/legacy/scan-project.ts`, adapted from
+Open CoDesign?s `apps/desktop/src/main/design-system.ts` at `88aaf2aac5741b3b2da0d27fce79a6baa46dde15` (MIT).
+The v0.5.1 library uses its own token importer. The preview keeps upstream?s weighted text estimator without bundling Pi?s agent runtime.
 The research records (sources, evidence, slide links and `sources.md`) use upstream's
 `web-research-store` and slide reader; its web search is not included.
 Two vendored frame files (`design-canvas.jsx`, `ios-frame.jsx`) are not bundled, because where they

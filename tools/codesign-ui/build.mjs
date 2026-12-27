@@ -400,6 +400,15 @@ const serverPlugin = {
       }
       return { contents: JSON.stringify(files), loader: "json" };
     });
+    // The preview uses the weighted text estimator. Agent transcript estimation has no Pi host here.
+    const tokenEstimate = path.join(upstream, "packages/core/src/token-estimate.ts");
+    b.onResolve({ filter: /^@earendil-works\/pi-coding-agent$/ }, (args) =>
+      args.importer === tokenEstimate ? { path: "pi-token-baseline", namespace: "pi-token-baseline" } : null,
+    );
+    b.onLoad({ filter: /.*/, namespace: "pi-token-baseline" }, () => ({
+      contents: "export function estimateTokens() { return 0; }",
+      loader: "js",
+    }));
     // The core package's entry point is its whole agent runtime; the check tools need two constants.
     b.onResolve({ filter: /^@open-codesign\/core$/ }, () => ({
       path: "core",
