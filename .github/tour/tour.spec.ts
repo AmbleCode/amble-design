@@ -28,6 +28,9 @@ test.use({
   },
 });
 
+// While set, reads of a design wait here, as they would on a slow computer.
+let heldReads: Array<() => void> | null = null;
+
 // Keeps the run off the network and away from the computer's provider accounts.
 async function isolate(page: Page) {
   const local = (url: URL) => ["localhost", "127.0.0.1"].includes(url.hostname);
@@ -44,6 +47,10 @@ async function isolate(page: Page) {
       socket.onMessage((message) => {
         const request = frames.client(message);
         if (request && /usage/u.test(request.type)) return;
+        if (heldReads && String(message).includes("read_design_artifact")) {
+          heldReads.push(() => server.send(message));
+          return;
+        }
         server.send(message);
       });
       server.onMessage((message) => socket.send(message));
@@ -112,6 +119,29 @@ test("Amble Design tour", async ({ page }) => {
     });
     const artifactId = (await call("list_design_artifacts", {})).artifacts[0].id;
     const target = { artifactId };
+
+    // With one design, the studio loads it as it opens. Its card is clicked before that load ends.
+    await test.step("a card click during the first load", async () => {
+      const root = page.locator(".codesign-root").first();
+      heldReads = [];
+      await page
+        .getByRole("button", { name: "Design", exact: true })
+        .first()
+        .click({ timeout: 30_000 });
+      await root.getByText("Quarterly deck").first().click({ timeout: 60_000 });
+      await page.waitForTimeout(1_000);
+      const held = heldReads ?? [];
+      heldReads = null;
+      for (const send of held) send();
+      // Nothing has touched the tabs, so the page must still open in its own.
+      await expect
+        .soft(root.getByRole("button", { name: "index.html", exact: true }))
+        .toBeVisible({ timeout: 30_000 });
+      await page.screenshot({ path: `${OUT}/00-first-open.png` });
+      await save();
+      // A fresh app for the screens that follow.
+      await gotoWorkspace(page, workspace.workspaceId);
+    });
 
     await test.step("files beside a design", async () => {
       await call("write_design_file", {

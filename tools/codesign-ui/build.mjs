@@ -132,6 +132,21 @@ const REWRITES = {
   ],
   // Focus the artifact tab when an existing design has a readable preview.
   "designs.ts": [
+    // Upstream lets a click on the design that is still loading for the first time cancel that
+    // load, and then only refreshes the preview, so the page never gets its tab.
+    [
+      "let selectionEpoch = 0;",
+      "let selectionEpoch = 0;\n  let firstLoadEpoch = -1;",
+    ],
+    [
+      "const epoch = ++selectionEpoch;",
+      "if (firstLoadEpoch === selectionEpoch && get().currentDesignId === id) {\n        set({ designsViewOpen: false });\n        return;\n      }\n      const epoch = ++selectionEpoch;",
+    ],
+    ["const afterColdSelect = get();", "firstLoadEpoch = epoch;\n      const afterColdSelect = get();"],
+    [
+      /\n      \}\)\(\);(?=\r?\n    \},\r?\n\r?\n    async renameCurrentDesign)/,
+      "\n      })().finally(() => {\n        if (firstLoadEpoch === epoch) firstLoadEpoch = -1;\n      });",
+    ],
     [
       /(canvasTabs: source\s+\? \[\.\.\.DEFAULT_CANVAS_TABS, \{ kind: .file., path: source\.path \}\]\s+: DEFAULT_CANVAS_TABS,\s+activeCanvasTab: )0/,
       "$1source ? 1 : 0",
