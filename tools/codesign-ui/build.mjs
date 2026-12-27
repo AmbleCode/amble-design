@@ -409,7 +409,8 @@ const serverPlugin = {
       contents: "export function estimateTokens() { return 0; }",
       loader: "js",
     }));
-    // The core package's entry point is its whole agent runtime; the check tools need two constants.
+    // The core package's entry point is its whole agent runtime; the add-on needs two check
+    // constants and the token readers the design-system library imports.
     b.onResolve({ filter: /^@open-codesign\/core$/ }, () => ({
       path: "core",
       namespace: "core-subset",
@@ -418,6 +419,10 @@ const serverPlugin = {
       contents: [
         'export { LAYOUT_WARNING_SOURCE } from "./tools/done";',
         'export { MAX_LAYOUT_ISSUES } from "./tools/preview";',
+        'export { extractFromCssVarsText } from "./brand/cssVarExtractor";',
+        'export { mapTokensToDesignFields } from "./brand/designFields";',
+        'export { importDtcgJson } from "./brand/dtcgImporter";',
+        'export { extractFromTailwindConfig } from "./brand/tailwindExtractor";',
       ].join("\n"),
       resolveDir: path.join(upstream, "packages/core/src"),
       loader: "ts",
