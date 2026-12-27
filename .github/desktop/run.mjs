@@ -361,47 +361,51 @@ try {
       .contexts()
       .flatMap((context) => context.pages())
       .flatMap((p) => p.frames());
-  // The design's own document: the isolated frame when there is one, else any frame but the app's.
-  const previewFrames = () => {
-    const frames = allFrames();
-    const isolated = frames.filter((frame) => frame.url().includes("/isolated-frame/"));
-    return isolated.length ? isolated : frames.filter((frame) => frame !== page.mainFrame());
-  };
-  // Every frame and web view in the app window, and which of them is on top where it sits. Hidden
-  // previews and thumbnails stay loaded, so the first one found need not be the one shown.
-  const surfaces = () =>
-    page.evaluate(() => {
-      const found = [];
+  // The frame or web view on top in the app window: the preview a person sees. Hidden previews and
+  // thumbnails stay loaded, so no check may read just any frame that holds the design.
+  const shownElement = async () => {
+    const handle = await page.evaluateHandle(() => {
+      let best = null;
+      let area = 0;
       const walk = (root) => {
         for (const element of root.querySelectorAll("*")) {
           if (element.shadowRoot) walk(element.shadowRoot);
           if (element.tagName !== "IFRAME" && element.tagName !== "WEBVIEW") continue;
           const { x, y, width, height } = element.getBoundingClientRect();
-          const hit = element.getRootNode().elementFromPoint(x + width / 2, y + height / 2);
-          found.push({
-            tag: element.tagName,
-            src: (element.getAttribute("src") ?? "").slice(0, 60),
-            x,
-            y,
-            width,
-            height,
-            onTop: hit === element,
-          });
+          if (width <= 200 || height <= 200 || width * height <= area) continue;
+          if (element.getRootNode().elementFromPoint(x + width / 2, y + height / 2) !== element) {
+            continue;
+          }
+          best = element;
+          area = width * height;
         }
       };
       walk(document);
-      return found;
+      return best;
     });
-  // The heading of the check's design: its body has a 40px margin. A preview in a web view is a
-  // page of its own with its own coordinates, so the point comes from the element that shows it.
+    return handle.asElement();
+  };
+  // That element's own document and the frames inside it. A web view is a page of its own, found by
+  // the address it was given.
+  const shownFrames = async () => {
+    const element = await shownElement();
+    if (!element) return [];
+    const own = await element.contentFrame();
+    const address = own ? null : await element.getAttribute("src");
+    const roots = own ? [own] : allFrames().filter((frame) => frame.url() === address);
+    return allFrames().filter((frame) => {
+      for (let at = frame; at; at = at.parentFrame()) if (roots.includes(at)) return true;
+      return false;
+    });
+  };
+  // The heading of the check's design: its body has a 40px margin. A web view has its own
+  // coordinates, so the point comes from the element that shows it.
   const headingOnScreen = async () => {
-    const [shown] = (await surfaces())
-      .filter((item) => item.onTop && item.width > 200 && item.height > 200)
-      .sort((a, b) => b.width * b.height - a.width * a.height);
-    return shown ? { x: shown.x + 64, y: shown.y + 58 } : null;
+    const box = await (await shownElement())?.boundingBox();
+    return box ? { x: box.x + 64, y: box.y + 58 } : null;
   };
   const inPreview = async (run) => {
-    for (const frame of allFrames().filter((candidate) => candidate !== page.mainFrame())) {
+    for (const frame of await shownFrames()) {
       const value = await bounded(run(frame)).catch(() => null);
       if (value) return value;
     }
@@ -424,7 +428,10 @@ try {
       await delay(1000);
       return settled;
     });
-    results.commentClick = { at: spot, surfaces: await surfaces() };
+    results.commentClick = {
+      at: spot,
+      shown: (await shownFrames()).map((frame) => frame.url().slice(0, 80)),
+    };
     save();
     await page.screenshot({ path: path.join(out, "comment-before-click.png") });
     await page.mouse.click(spot.x, spot.y);
@@ -468,7 +475,7 @@ try {
       return settled;
     });
     let ran = false;
-    for (const frame of previewFrames()) {
+    for (const frame of await shownFrames()) {
       ran ||= await bounded(frame.getByText("Script ran").isVisible()).catch(() => false);
     }
     results.designScripts = ran ? "run" : "blocked";
