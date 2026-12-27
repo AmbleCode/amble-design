@@ -1,4 +1,6 @@
 /** The parts of the generated library bundle that the add-on server uses. */
+import type { DesignSystemImportSummary } from "../../shared/actions/design-systems";
+
 export interface LibrarySystem {
   schemaVersion: 1;
   id: string;
@@ -7,7 +9,7 @@ export interface LibrarySystem {
   category?: string;
   sampleMode?: "generated" | "custom";
   warnings?: string[];
-  importSummary?: unknown;
+  importSummary?: DesignSystemImportSummary;
   builtin: boolean;
   status: "draft" | "ready";
   source: { name: string; url?: string; license?: string; systemId?: string };
@@ -34,6 +36,10 @@ export interface Library {
   ): Promise<LibraryDetail>;
   fork(id: string, name?: string): Promise<LibraryDetail>;
   importFile(file: string, name?: string): Promise<LibraryDetail>;
+  importDirectory(root: string): Promise<
+    | { status: "imported"; detail: LibraryDetail; summary: DesignSystemImportSummary }
+    | { status: "empty"; directoryName: string; summary: DesignSystemImportSummary }
+  >;
   recordValidation(
     id: string,
     fingerprint: string,

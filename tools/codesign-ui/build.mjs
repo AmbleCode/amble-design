@@ -122,6 +122,10 @@ const REWRITES = {
     [/^import /, 'import { AmbleFrame } from "./AmbleFrame";\nimport '],
     [/<iframe\b/g, "<AmbleFrame"],
   ],
+  "DesignSystemsTab.tsx": [
+    [/^import /, 'import { thumbnailModules } from "codesign:brand-thumbnails";\nimport '],
+    [/const thumbnailModules = import\.meta\.glob<string>\([\s\S]*?\n\}\);\n/u, ""],
+  ],
   "DesignSystemDetail.tsx": [
     [/^import /, 'import { AmbleFrame } from "./AmbleFrame";\nimport '],
     [/<iframe\b/g, "<AmbleFrame"],
@@ -350,6 +354,21 @@ const plugin = {
         };
       },
     );
+    b.onResolve({ filter: /^codesign:brand-thumbnails$/ }, () => ({
+      path: "brand-thumbnails",
+      namespace: "brand-thumbnails",
+    }));
+    b.onLoad({ filter: /.*/, namespace: "brand-thumbnails" }, () => {
+      const directory = "assets/design-systems";
+      const files = readdirSync(path.join(renderer, directory)).filter((file) => /^[a-z0-9-]+\.png$/u.test(file)).sort();
+      const imports = files.map((file, i) => `import thumb${i} from "./${directory}/${file}";`);
+      const entries = files.map((file, i) => `"../../${directory}/${file}": thumb${i}`);
+      return {
+        contents: `${imports.join("\n")}\nexport const thumbnailModules = {${entries.join(",")}};`,
+        resolveDir: renderer,
+        loader: "js",
+      };
+    });
     b.onResolve({ filter: /^codesign:styles$/ }, () => ({ path: "styles", namespace: "styles" }));
     b.onLoad({ filter: /.*/, namespace: "styles" }, () => ({
       contents: "__CODESIGN_STYLES__",

@@ -18,6 +18,7 @@ import type { DesignPresetStore } from "../../shared/presets";
 import type { DesignScope, DesignService } from "../design-service";
 import type { DesignFileStore } from "../files/store";
 import type { DesignSystemCore, Library, LibraryDetail, LibrarySystem } from "./core";
+import { workspaceRoot } from "../project/folder";
 import { replaceFile } from "../replace-file";
 
 /** The rendering check, shaped like upstream's preview runtime. */
@@ -162,7 +163,7 @@ export function createDesignSystemService(options: {
     context: PluginHandlerContext,
     system: LibrarySystem,
   ): Promise<DesignSystemSummary> {
-    const { workspacePath: _hostPath, importSummary: _report, ...rest } = system;
+    const { workspacePath: _hostPath, ...rest } = system;
     let sessionDesignId = linked(scope, system.sessionDesignId);
     if (sessionDesignId) {
       const { artifacts } = await service.snapshot(scope, context);
@@ -430,6 +431,16 @@ export function createDesignSystemService(options: {
           assets,
         );
         return detail(scope, context, imported);
+      });
+    },
+    async importWorkspace(scope: DesignScope, context: PluginHandlerContext) {
+      return run(scope, context, async (library) => {
+        const result = await library.importDirectory(await workspaceRoot(scope, context));
+        if (result.status === "empty") {
+          const { status, directoryName, summary } = result;
+          return { status, directoryName, summary };
+        }
+        return { ...result, detail: await detail(scope, context, result.detail) };
       });
     },
     async apply(scope: DesignScope, context: PluginHandlerContext, id: string, artifactId: string) {

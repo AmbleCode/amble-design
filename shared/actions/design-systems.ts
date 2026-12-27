@@ -11,6 +11,36 @@ const descriptionSchema = z.string().max(2_000);
 const designMdSchema = z.string().max(1_000_000);
 const sourceTextSchema = z.string().max(4_200_000);
 
+const tokenCount = z.number().int().nonnegative();
+const importSummarySchema = z.strictObject({
+  sourceKind: z.enum(["codebase", "file", "design"]),
+  visitedFiles: tokenCount,
+  matchedFiles: tokenCount,
+  truncated: z.boolean(),
+  extractedCounts: z.strictObject({
+    colors: tokenCount,
+    typography: tokenCount,
+    rounded: tokenCount,
+    spacing: tokenCount,
+    bodySections: tokenCount,
+  }),
+  reportCounts: z.strictObject({
+    clamped: tokenCount,
+    unsupported: tokenCount,
+    unresolved: tokenCount,
+    otherThemes: tokenCount,
+    shadowed: tokenCount,
+    skippedFiles: tokenCount,
+  }),
+  completenessWarnings: z.array(z.string()),
+  examples: z.array(z.strictObject({
+    kind: z.enum(["clamped", "unsupported", "unresolved", "other-theme", "shadowed", "skipped"]),
+    label: z.string(),
+    detail: z.string(),
+  })),
+});
+export type DesignSystemImportSummary = z.infer<typeof importSummarySchema>;
+
 export const designSystemSchema = z
   .strictObject({
     schemaVersion: z.literal(1),
@@ -20,6 +50,7 @@ export const designSystemSchema = z
     category: z.string().optional(),
     sampleMode: z.enum(["generated", "custom"]).optional(),
     warnings: z.array(z.string()).optional(),
+    importSummary: importSummarySchema.optional(),
     builtin: z.boolean(),
     status: z.enum(["draft", "ready"]),
     source: z
@@ -184,6 +215,15 @@ export const exportDesignSystem = defineRpc({
   output: z.strictObject({ filename: z.string(), content: sourceTextSchema }).strict(),
 });
 
+export const importWorkspaceDesignSystem = defineRpc({
+  name: "import_workspace_design_system",
+  input: designScopeSchema,
+  output: z.discriminatedUnion("status", [
+    z.strictObject({ status: z.literal("imported"), detail: designSystemDetailSchema, summary: importSummarySchema }),
+    z.strictObject({ status: z.literal("empty"), directoryName: z.string(), summary: importSummarySchema }),
+  ]),
+});
+
 export const resetDesignSystemSample = defineRpc({
   name: "reset_design_system_sample",
   input: byId.extend({ expectedFingerprint: z.string().min(1).max(64) }).strict(),
@@ -213,4 +253,5 @@ export const designSystemPanelOperationNames = [
   exportDesignSystem.name,
   openDesignSystemEditor.name,
   resetDesignSystemSample.name,
+  importWorkspaceDesignSystem.name,
 ] as const;

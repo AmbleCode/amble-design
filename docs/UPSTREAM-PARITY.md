@@ -99,7 +99,7 @@ The previous pin was 37 upstream commits earlier. The MIT licence text matches `
 | Motion and token overlays | The renderer and runtime come from the new pin. Runtime behaviour in the Amble preview frame still needs a focused desktop check. |
 | Workspace media and local child pages | Open CoDesign serves them from its Electron workspace protocol. Amble embeds local HTML child pages and their assets in an opaque frame using the file inliner. Desktop coverage for media and child pages is pending. |
 | Animated PowerPoint | Editable PowerPoint export enables upstream's bounded MotionStage GIF capture, with its static poster fallback. Check the generated slide from a moving specimen in the desktop app. |
-| Token import report | The import report and analysis handoff still need an Amble adapter using the existing scoped project scanner. |
+| Token import report | The library scans the active Amble workspace through the host's scope check. It shows the upstream import report. If the scan is empty, the person can hand the analysis to their Amble agent. |
 
 The existing feature table below records evidence for the previous pin.
 

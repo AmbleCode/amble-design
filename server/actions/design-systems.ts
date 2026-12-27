@@ -4,6 +4,7 @@ import {
   exportDesignSystem,
   forkDesignSystem,
   importDesignSystem,
+  importWorkspaceDesignSystem,
   listDesignSystems,
   openDesignSystemEditor,
   readDesignSystem,
@@ -65,6 +66,9 @@ export function registerDesignSystemActions(
   );
   server.handle(updateDesignSystem, async (input, host) => systems().update(input, host, input));
   server.handle(importDesignSystem, async (input, host) => systems().import(input, host, input));
+  server.handle(importWorkspaceDesignSystem, async (input, host) =>
+    systems().importWorkspace(input, host),
+  );
   server.handle(applyDesignSystem, async (input, host) =>
     systems().apply(input, host, input.id, input.artifactId),
   );

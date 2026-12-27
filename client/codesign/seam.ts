@@ -3,6 +3,7 @@
  * Anything not listed here belongs to Amble (providers, models, settings, updates, workspaces on
  * disk) and is refused, so the upstream screens cannot reach outside this workspace's designs.
  */
+import type { DesignSystemImportSummary } from "../../shared/actions/design-systems";
 import { assetDataUrl, type DesignAsset, type DesignAssets } from "../../shared/inline-assets";
 import { designFileKind } from "../../shared/file-kind";
 import type { SeamBackend } from "./types";
@@ -345,6 +346,7 @@ export function createSeam(backend: SeamBackend): Seam {
     category?: string;
     sampleMode?: "generated" | "custom";
     warnings?: string[];
+    importSummary?: DesignSystemImportSummary;
     builtin: boolean;
     status: "draft" | "ready";
     source: { name: string; url?: string; license?: string; systemId?: string };
@@ -367,6 +369,7 @@ export function createSeam(backend: SeamBackend): Seam {
   });
   /** Designs that mirror a personal system for editing, by design id. */
   const editors = new Map<string, string>();
+  let emptyImport: { directoryName: string; token: string } | null = null;
   async function library(): Promise<System[]> {
     const { systems: found } = (await rpc("list_design_systems", { ...scope })) as {
       systems: System[];
@@ -838,6 +841,28 @@ export function createSeam(backend: SeamBackend): Seam {
             .filter((upload) => upload !== main)
             .map((upload) => ({ path: upload.name, content: upload.dataBase64 })),
         });
+      },
+      importDirectory: async () => {
+        emptyImport = null;
+        const result = (await rpc("import_workspace_design_system", scope)) as
+          | { status: "imported"; detail: SystemDetail; summary: DesignSystemImportSummary }
+          | { status: "empty"; directoryName: string; summary: DesignSystemImportSummary };
+        if (result.status === "imported") return { ...result, detail: detail(result.detail) };
+        emptyImport = { directoryName: result.directoryName, token: globalThis.crypto.randomUUID() };
+        return { ...result, analysisToken: emptyImport.token };
+      },
+      analyzeCodebase: async (token: string) => {
+        if (!emptyImport || emptyImport.token !== token) throw new Error("Run the workspace scan again.");
+        const { directoryName } = emptyImport;
+        emptyImport = null;
+        const found = await changed("create_design_system", {
+          name: `${directoryName} system`.slice(0, 160),
+        });
+        return {
+          systemId: found.system.id,
+          prompt: "Read this workspace?s styles and components, then update the open design system with the tokens and patterns the project actually uses.",
+          referenceText: "",
+        };
       },
       remove: async (id: string) => {
         await rpc("delete_design_system", { ...scope, id });
