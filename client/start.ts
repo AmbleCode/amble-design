@@ -23,7 +23,7 @@ export async function startFromChat(
   composer?.setPrompt(request);
   if (brief && !composer) await copy(request);
   // COMPAT(workspaceLayout): apps without it have no panes to open into.
-  if (workspaceLayout) showDesign(workspaceLayout, agent.id);
+  if (workspaceLayout) showDesign(workspaceLayout, agent.id, { chatInFront: Boolean(brief) });
   // On a narrow screen the design covers the chat; bring the chat and its draft back.
   await composer?.focus().catch(() => {});
 }

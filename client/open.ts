@@ -39,8 +39,17 @@ export function besideChat(
     : { type: "split", paneId: chatPane.id, side: "right" };
 }
 
-export function showDesign(layout: PluginWorkspaceLayout, agentId: string | null): void {
+/** `chatInFront` is for a drafted request: the person has to be able to read and send it. */
+export function showDesign(
+  layout: PluginWorkspaceLayout,
+  agentId: string | null,
+  { chatInFront = false } = {},
+): void {
   layout.open({ panelId: PANEL_ID }, { placement: besideChat(layout.get(), agentId) });
+  if (!chatInFront) return;
+  // With one pane the design opened over the chat; focusing the input alone does not uncover it.
+  const chat = findChat(layout.get(), agentId);
+  if (chat) layout.focus(chat.id);
 }
 
 /** How long a panel that is still opening may take to pick up the design it was opened for. */

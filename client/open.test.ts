@@ -56,6 +56,16 @@ describe("besideChat", () => {
     expect(besideChat(state([], [], null), "a")).toEqual({ type: "focused" });
   });
 
+  test("showDesign brings the chat back in front only for a drafted request", () => {
+    const layout = state([pane("p1", "t1")], [tab("t1", "p1", "a")]);
+    const focus = vi.fn();
+    const handle = { get: () => layout, open: vi.fn(), focus } as never;
+    showDesign(handle, "a");
+    expect(focus).not.toHaveBeenCalled();
+    showDesign(handle, "a", { chatInFront: true });
+    expect(focus).toHaveBeenCalledWith("t1");
+  });
+
   test("showDesign opens the Design panel there", () => {
     const layout = state([pane("p1", "t1")], [tab("t1", "p1", "a")]);
     const open = vi.fn();

@@ -89,7 +89,7 @@ export function useChatHandoff(hostId: string, workspaceId: string): Handoff {
       if (layout) {
         try {
           if (designId) wantDesign(`${hostId}:${workspaceId}`, designId);
-          showDesign(layout, agentId);
+          showDesign(layout, agentId, { chatInFront: true });
           // On a narrow screen the design covers the chat; the chat comes back in front.
           await composer.focus();
         } catch {

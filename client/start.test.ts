@@ -10,6 +10,7 @@ function context(args: string, options: { composer?: boolean; layout?: boolean }
   const layout = {
     get: () => ({ panes: [], tabs: [], focusedPaneId: null, focusedTabId: null }),
     open: vi.fn(() => void events.push("open")),
+    focus: vi.fn(),
   };
   const copy = vi.fn(async (_text: string) => {});
   return {
