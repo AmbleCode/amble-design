@@ -5,6 +5,7 @@ const en = {
   addFiles: "Add files",
   filesAdded: "Files added to the design.",
   sendToChat: "Send to chat",
+  sendAllComments: "Send all comments",
   memoryTitle: "Memory",
   memoryHint:
     "Notes your agents read before designing. They are kept on the computer running Amble.",
@@ -37,6 +38,7 @@ const tables: Record<string, Record<Key, string>> = {
     addFiles: "Añadir archivos",
     filesAdded: "Archivos añadidos al diseño.",
     sendToChat: "Enviar al chat",
+    sendAllComments: "Enviar todos los comentarios",
     memoryTitle: "Memoria",
     memoryHint:
       "Notas que tus agentes leen antes de diseñar. Se guardan en el equipo que ejecuta Amble.",
@@ -64,6 +66,7 @@ const tables: Record<string, Record<Key, string>> = {
     addFiles: "Adicionar arquivos",
     filesAdded: "Arquivos adicionados ao design.",
     sendToChat: "Enviar ao chat",
+    sendAllComments: "Enviar todos os comentários",
     memoryTitle: "Memória",
     memoryHint:
       "Notas que seus agentes leem antes de criar. Ficam no computador que executa o Amble.",
@@ -91,6 +94,7 @@ const tables: Record<string, Record<Key, string>> = {
     addFiles: "添加文件",
     filesAdded: "已将文件添加到设计。",
     sendToChat: "发送到聊天",
+    sendAllComments: "发送全部评论",
     memoryTitle: "记忆",
     memoryHint: "代理在设计前会阅读的笔记，保存在运行 Amble 的电脑上。",
     memoryWorkspace: "此项目",

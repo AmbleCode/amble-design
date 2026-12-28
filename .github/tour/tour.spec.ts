@@ -9,6 +9,7 @@ import { createServer } from "node:http";
 import { expect, test, type Page } from "../support/fixtures";
 import { getE2EDaemonPort } from "../support/helpers/daemon-port";
 import { gotoWorkspace } from "../support/helpers/launcher";
+import { openAgentRoute } from "../support/helpers/mock-agent";
 import {
   connectNewWorkspaceDaemonClient,
   loadSessionMessageReaders,
@@ -624,6 +625,89 @@ test("Amble Design tour", async ({ page }) => {
         )
         .toContain("product-brief.md");
     });
+
+    // The chat side: the slash command, the design beside the chat, and all comments at once.
+    const agent = await workspace.client.createAgent({
+      provider: "mock",
+      cwd: workspace.repoPath,
+      workspaceId: workspace.workspaceId,
+      title: "Design chat",
+      modeId: "load-test",
+      model: "e2e-fast-stream",
+    });
+    const chatRoute = { workspaceId: workspace.workspaceId, agentId: agent.id };
+    const composer = page.getByRole("textbox", { name: "Message agent..." }).first();
+    const panes = page.locator('[data-testid^="workspace-pane-"]:visible');
+    const slash = async (brief: string) => {
+      // Sent before the add-on has registered it, the command would go to the agent as text.
+      await composer.fill("/amble-des");
+      await expect(
+        page.getByText("Open Amble Design beside this chat and draft a design request").first(),
+      ).toBeVisible({ timeout: 60_000 });
+      await composer.fill(`/amble-design ${brief}`);
+      // The send button, because Enter only adds a line on a narrow screen.
+      await page.getByRole("button", { name: "Send message", exact: true }).click();
+      // The request is drafted for the person to send; the command itself is gone.
+      await expect(composer).toHaveValue(new RegExp(`${brief}[\\s\\S]*Amble Design scope`, "u"), {
+        timeout: 30_000,
+      });
+      await expect(composer).not.toHaveValue(/\/amble-design/u);
+    };
+    const panel = page.locator(".codesign-root:visible").last();
+
+    // From the full Design screen, with no Design tab in the workspace yet.
+    await screen("14-send-all-comments", async () => {
+      const { revision } = await call("list_design_comments", { ...target, status: "all" });
+      await call("add_design_comment", {
+        ...target,
+        text: "A second note from an agent",
+        target: null,
+        author: "agent",
+        expectedRevision: revision,
+      });
+      await openAgentRoute(page, chatRoute);
+      await expect(composer).toBeEditable({ timeout: 30_000 });
+      await composer.fill("Typed before");
+      await page.getByRole("button", { name: "Design", exact: true }).first().click();
+      await openHub();
+      await press("All designs");
+      await root.getByText("Quarterly deck").first().click({ timeout: 20_000 });
+      await press(/^Send all comments \(2\)$/u);
+      for (const text of [
+        "Typed before",
+        "A note written on the screen",
+        "A second note from an agent",
+      ]) {
+        await expect(composer).toHaveValue(new RegExp(text, "u"), { timeout: 20_000 });
+      }
+      await expect(composer).toBeVisible();
+      await expect(panes).toHaveCount(2);
+      // The new tab shows the design the comments are on, not the gallery.
+      await expect(
+        panel.getByRole("button", { name: /^Send all comments \(2\)$/u }),
+      ).toBeVisible({ timeout: 60_000 });
+      await expect(panel.getByText("Quarterly deck").first()).toBeVisible();
+    });
+
+    await screen("15-slash-command", async () => {
+      await composer.fill("");
+      await slash("a pricing page");
+      await expect(composer).toBeVisible();
+      // The open Design tab is reused where it is.
+      await expect(panes).toHaveCount(2);
+    });
+
+    await screen("16-narrow", async () => {
+      await composer.fill("");
+      await page.setViewportSize({ width: 420, height: 860 });
+      await openAgentRoute(page, chatRoute);
+      await expect(composer).toBeEditable({ timeout: 30_000 });
+      await slash("a poster");
+      // One pane here, so the chat and its draft stay in front of the design.
+      await expect(composer).toBeInViewport();
+      await expect(composer).toBeEditable();
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
   } finally {
     await save();
     await page.screenshot({ path: `${OUT}/99-end.png` }).catch(() => undefined);

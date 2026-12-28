@@ -258,7 +258,7 @@ function CommentsBody() {
       revision: api.revision,
       comments,
     });
-    void handoff(brief)
+    void handoff(brief, document.artifact.id)
       .then((how) => actions.setNotice(t(how === "sent" ? "chat.sent" : "comments.briefCopied")))
       .catch(() => actions.setNotice(t("comments.copyUnavailable")));
   }
