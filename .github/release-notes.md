@@ -1,3 +1,9 @@
+# Next release (not yet released)
+
+- **Send all comments** on the main Design screen puts every pending comment, written out, in the Amble chat box. It is not sent for you.
+- `/amble-design <what to design>` in any agent chat opens Design beside the chat and drafts the request, without starting an agent or sending anything.
+- Design now opens beside the agent's chat, and a tab you have moved stays where you put it.
+
 # Amble Design 0.2.3
 
 - Updates the interface and server modules to Open CoDesign v0.5.1.

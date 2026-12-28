@@ -11,7 +11,7 @@ import {
   type SetStateAction,
 } from "react";
 import { useCodesignStore } from "../upstream/apps/desktop/src/renderer/src/store";
-import { sendDesignRequest } from "./workspace-brief";
+import { sendAllComments, sendDesignRequest } from "./workspace-brief";
 import { ambleText } from "./text";
 
 /** Adds files the person picks to the open design, as a drop on the preview does. */
@@ -71,6 +71,16 @@ export function usePreviewInspector() {
 export function PreviewActions({ children }: { children: ReactNode }) {
   const expandInspector = useContext(InspectorContext)?.expandInspector;
   const hasDesign = useCodesignStore((state) => state.currentDesignId !== null);
+  const pending = useCodesignStore(
+    (state) =>
+      state.comments.filter(
+        (comment) =>
+          comment.designId === state.currentDesignId &&
+          comment.kind === "edit" &&
+          comment.status === "pending",
+      ).length,
+  );
+  const [sending, setSending] = useState(false);
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -96,6 +106,19 @@ export function PreviewActions({ children }: { children: ReactNode }) {
         trigger.current?.focus();
       }}
     >
+      {pending ? (
+        <button
+          type="button"
+          className="amble-design-send-all codesign-preview-control"
+          disabled={sending}
+          onClick={() => {
+            setSending(true);
+            void sendAllComments().finally(() => setSending(false));
+          }}
+        >
+          {ambleText("sendAllComments")} ({pending})
+        </button>
+      ) : null}
       <button
         ref={trigger}
         type="button"

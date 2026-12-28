@@ -57,6 +57,12 @@ nav button,
   display: none;
 }
 
+.amble-design-send-all {
+  flex: none;
+  align-self: center;
+  white-space: nowrap;
+}
+
 /* File previews use their available width. Zoom only controls the scaled artboard. */
 main:has(.amble-design-file-preview) .amble-design-zoom,
 main:has(.amble-design-files) .amble-design-zoom {

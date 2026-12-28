@@ -32,6 +32,9 @@ export const EN_CORE = {
   "chat.send": "Send to chat",
   "chat.sent": "Added to the chat box. Review it, then send.",
 
+  "slash.description": "Open Amble Design beside this chat and draft a design request",
+  "slash.hint": "[what to design]",
+
   "app.notBuilt":
     "This copy of Amble Design was packaged without its interface. Reinstall it from Settings > Plugins.",
 

@@ -1,8 +1,12 @@
 import type { PluginClientContext, PluginSidebarItemProps } from "@amble/plugin/client";
+import { copyText } from "@amble/plugin/client/react-native";
 import { SidebarRow } from "@amble/plugin/client/ui";
 import { Platform } from "react-native";
 import { DesignScreen } from "./client/design-screen";
+import { t } from "./client/i18n";
+import { PANEL_ID, showDesign } from "./client/open";
 import { AmbleDesignPanel } from "./client/panel";
+import { COMMAND_NAME, startFromChat } from "./client/start";
 import { designAttachments } from "./shared/attachments";
 
 function DesignSidebarItem({ currentScreen, openScreen }: PluginSidebarItemProps) {
@@ -26,7 +30,7 @@ export default function contribute(client: PluginClientContext) {
     Component: DesignSidebarItem,
   });
   client.addWorkspacePanel({
-    id: "amble-design",
+    id: PANEL_ID,
     title: "Amble Design",
     icon: "PenTool",
     context: "workspace",
@@ -39,10 +43,22 @@ export default function contribute(client: PluginClientContext) {
     keywords: ["design", "mockup", "prototype", "slides", "poster", "landing page"],
     icon: "PenTool",
     context: "workspace",
-    onSelect({ openPanel }) {
-      openPanel("amble-design");
+    onSelect({ openPanel, workspaceLayout }) {
+      if (workspaceLayout) showDesign(workspaceLayout, null);
+      else openPanel(PANEL_ID);
     },
   });
+  // Apps without plugin slash commands keep the sidebar and Command Center entries.
+  // Not `/design`: Claude Code has its own command of that name.
+  if (typeof client.addSlashCommand === "function") {
+    client.addSlashCommand({
+      name: COMMAND_NAME,
+      description: t("slash.description"),
+      argumentHint: t("slash.hint"),
+      context: "agent",
+      onSubmit: (context) => startFromChat(context, copyText),
+    });
+  }
   // Attach a design to an Amble agent message from the composer; Copy agent brief stays as a fallback.
   client.addAttachmentSource(designAttachments);
   return () => {};

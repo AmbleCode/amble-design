@@ -21,6 +21,8 @@ async function reload(designId: string | null): Promise<void> {
   if (designId && designId !== next.currentDesignId) {
     if (next.designs.some((design) => design.id === designId)) await next.switchDesign(designId);
   }
+  // Comments an agent resolved, or added with Amble's tools, change the count on the button.
+  await useCodesignStore.getState().loadCommentsForCurrentDesign();
 }
 
 export function CodesignApp() {

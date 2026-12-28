@@ -55,6 +55,37 @@ are `shared/*.upstream.test.ts` (from `packages/artifacts`, `packages/shared`,
 published package (not in `package.json` `files`) and test only code that Amble wrote or
 re-derived; no upstream test runs against upstream code here.
 
+## Adapted from Design Canvas (MIT)
+
+`client/open.ts` follows how [Design Canvas](https://github.com/961853266hyt/paseo-plugins)
+0.6.0 (`plugins/design-canvas`, commit `f77cb9b`) places a design beside an agent's chat. The
+ideas for the **Send all comments** button and the chat slash command also come from that
+plugin; their code here is Amble's own. Its copyright and permission notice:
+
+```
+MIT License
+
+Copyright (c) 2026 961853266hyt
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## Bundled presets (OpenDesign, Open CoDesign and the material they carry)
 
 The `presets/` folder bundles reference material. Each preset is one JSON file

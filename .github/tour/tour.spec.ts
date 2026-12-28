@@ -9,6 +9,7 @@ import { createServer } from "node:http";
 import { expect, test, type Page } from "../support/fixtures";
 import { getE2EDaemonPort } from "../support/helpers/daemon-port";
 import { gotoWorkspace } from "../support/helpers/launcher";
+import { openAgentRoute } from "../support/helpers/mock-agent";
 import {
   connectNewWorkspaceDaemonClient,
   loadSessionMessageReaders,
@@ -624,6 +625,73 @@ test("Amble Design tour", async ({ page }) => {
         )
         .toContain("product-brief.md");
     });
+
+    // The chat side: the slash command, the design beside the chat, and all comments at once.
+    const agent = await workspace.client.createAgent({
+      provider: "mock",
+      cwd: workspace.repoPath,
+      workspaceId: workspace.workspaceId,
+      title: "Design chat",
+      modeId: "load-test",
+      model: "e2e-fast-stream",
+    });
+    const chatRoute = { workspaceId: workspace.workspaceId, agentId: agent.id };
+    const composer = page.getByRole("textbox", { name: "Message agent..." }).first();
+    const panes = page.locator('[data-testid^="workspace-pane-"]:visible');
+    const slash = async (brief: string) => {
+      await composer.fill(`/amble-design ${brief}`);
+      await composer.press("Enter");
+      // The request is drafted for the person to send; the command itself is gone.
+      await expect(composer).toHaveValue(new RegExp(`${brief}[\\s\\S]*Amble Design scope`, "u"), {
+        timeout: 30_000,
+      });
+    };
+
+    await screen("14-slash-command", async () => {
+      await openAgentRoute(page, chatRoute);
+      await expect(composer).toBeEditable({ timeout: 30_000 });
+      await slash("a pricing page");
+      await expect(root).toBeVisible({ timeout: 60_000 });
+      await expect(composer).toBeVisible();
+      await expect(panes).toHaveCount(2);
+    });
+
+    await screen("15-send-all-comments", async () => {
+      const { revision } = await call("list_design_comments", { ...target, status: "all" });
+      await call("add_design_comment", {
+        ...target,
+        text: "A second note from an agent",
+        target: null,
+        author: "agent",
+        expectedRevision: revision,
+      });
+      await composer.fill("Typed before");
+      await openHub();
+      await root.getByText("Quarterly deck").first().click({ timeout: 20_000 });
+      await press(/^Send all comments \(2\)$/u);
+      for (const text of [
+        "Typed before",
+        "A note written on the screen",
+        "A second note from an agent",
+      ]) {
+        await expect(composer).toHaveValue(new RegExp(text, "u"), { timeout: 20_000 });
+      }
+      await expect(composer).toBeVisible();
+      // The open Design tab is reused where it is.
+      await expect(panes).toHaveCount(2);
+    });
+
+    await screen("16-narrow", async () => {
+      await composer.fill("");
+      await page.setViewportSize({ width: 420, height: 860 });
+      await openAgentRoute(page, chatRoute);
+      await expect(composer).toBeEditable({ timeout: 30_000 });
+      await slash("a poster");
+      // One pane here, so the chat and its draft stay in front of the design.
+      await expect(composer).toBeInViewport();
+      await expect(composer).toBeEditable();
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
   } finally {
     await save();
     await page.screenshot({ path: `${OUT}/99-end.png` }).catch(() => undefined);

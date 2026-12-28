@@ -71,6 +71,16 @@ review the source first: add-ons run trusted code.
 - **Starting points.** Blank page, landing page, deck and dashboard starters
   ship with the package. They are ordinary HTML you can replace.
 
+## From a chat
+
+- **Start from a chat.** In any agent chat, `/amble-design <what to design>` opens Design beside
+  the chat and drafts the request; press send when it reads right. `/amble-design` alone only opens
+  Design. It never starts an agent or sends a message. (`/design` is left to Claude Code.)
+- **Send all comments.** While a design has pending comments, the preview toolbar shows
+  **Send all comments** with their number. It writes every one out in the chat box.
+- **Beside the chat.** The chat that receives a request opens with the design beside it. A Design
+  tab you have already moved stays where you put it. On a narrow screen the chat stays in front.
+
 ## Screen sizes and touch
 
 The studio chooses its arrangement from its own measured size (`client/ui/size.ts`), not only the
