@@ -639,6 +639,11 @@ test("Amble Design tour", async ({ page }) => {
     const composer = page.getByRole("textbox", { name: "Message agent..." }).first();
     const panes = page.locator('[data-testid^="workspace-pane-"]:visible');
     const slash = async (brief: string) => {
+      // Sent before the add-on has registered it, the command would go to the agent as text.
+      await composer.fill("/amble-des");
+      await expect(
+        page.getByText("Open Amble Design beside this chat and draft a design request").first(),
+      ).toBeVisible({ timeout: 60_000 });
       await composer.fill(`/amble-design ${brief}`);
       // The send button, because Enter only adds a line on a narrow screen.
       await page.getByRole("button", { name: "Send message", exact: true }).click();
