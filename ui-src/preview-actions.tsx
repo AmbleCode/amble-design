@@ -70,7 +70,8 @@ export function usePreviewInspector() {
 
 export function PreviewActions({ children }: { children: ReactNode }) {
   const expandInspector = useContext(InspectorContext)?.expandInspector;
-  const hasDesign = useCodesignStore((state) => state.currentDesignId !== null);
+  const designId = useCodesignStore((state) => state.currentDesignId);
+  const hasDesign = designId !== null;
   const pending = useCodesignStore(
     (state) =>
       state.comments.filter(
@@ -85,6 +86,15 @@ export function PreviewActions({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const id = useId();
+
+  // An agent adding or resolving a comment moves no design revision, so the count is read again.
+  useEffect(() => {
+    if (!designId) return;
+    const refresh = () => void useCodesignStore.getState().loadCommentsForCurrentDesign();
+    refresh();
+    const timer = setInterval(refresh, 8000);
+    return () => clearInterval(timer);
+  }, [designId]);
 
   useEffect(() => {
     if (!open) return;

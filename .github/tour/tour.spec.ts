@@ -640,23 +640,18 @@ test("Amble Design tour", async ({ page }) => {
     const panes = page.locator('[data-testid^="workspace-pane-"]:visible');
     const slash = async (brief: string) => {
       await composer.fill(`/amble-design ${brief}`);
-      await composer.press("Enter");
+      // The send button, because Enter only adds a line on a narrow screen.
+      await page.getByRole("button", { name: "Send message", exact: true }).click();
       // The request is drafted for the person to send; the command itself is gone.
       await expect(composer).toHaveValue(new RegExp(`${brief}[\\s\\S]*Amble Design scope`, "u"), {
         timeout: 30_000,
       });
+      await expect(composer).not.toHaveValue(/\/amble-design/u);
     };
+    const panel = page.locator(".codesign-root:visible").last();
 
-    await screen("14-slash-command", async () => {
-      await openAgentRoute(page, chatRoute);
-      await expect(composer).toBeEditable({ timeout: 30_000 });
-      await slash("a pricing page");
-      await expect(root).toBeVisible({ timeout: 60_000 });
-      await expect(composer).toBeVisible();
-      await expect(panes).toHaveCount(2);
-    });
-
-    await screen("15-send-all-comments", async () => {
+    // From the full Design screen, with no Design tab in the workspace yet.
+    await screen("14-send-all-comments", async () => {
       const { revision } = await call("list_design_comments", { ...target, status: "all" });
       await call("add_design_comment", {
         ...target,
@@ -665,8 +660,12 @@ test("Amble Design tour", async ({ page }) => {
         author: "agent",
         expectedRevision: revision,
       });
+      await openAgentRoute(page, chatRoute);
+      await expect(composer).toBeEditable({ timeout: 30_000 });
       await composer.fill("Typed before");
+      await page.getByRole("button", { name: "Design", exact: true }).first().click();
       await openHub();
+      await press("All designs");
       await root.getByText("Quarterly deck").first().click({ timeout: 20_000 });
       await press(/^Send all comments \(2\)$/u);
       for (const text of [
@@ -676,6 +675,18 @@ test("Amble Design tour", async ({ page }) => {
       ]) {
         await expect(composer).toHaveValue(new RegExp(text, "u"), { timeout: 20_000 });
       }
+      await expect(composer).toBeVisible();
+      await expect(panes).toHaveCount(2);
+      // The new tab shows the design the comments are on, not the gallery.
+      await expect(
+        panel.getByRole("button", { name: /^Send all comments \(2\)$/u }),
+      ).toBeVisible({ timeout: 60_000 });
+      await expect(panel.getByText("Quarterly deck").first()).toBeVisible();
+    });
+
+    await screen("15-slash-command", async () => {
+      await composer.fill("");
+      await slash("a pricing page");
       await expect(composer).toBeVisible();
       // The open Design tab is reused where it is.
       await expect(panes).toHaveCount(2);

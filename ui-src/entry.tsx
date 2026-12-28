@@ -18,11 +18,10 @@ async function reload(designId: string | null): Promise<void> {
   const store = useCodesignStore.getState();
   await store.loadDesigns();
   const next = useCodesignStore.getState();
-  if (designId && designId !== next.currentDesignId) {
+  // Also when it is the selected design already but the gallery is in front of it.
+  if (designId && (designId !== next.currentDesignId || next.designsViewOpen)) {
     if (next.designs.some((design) => design.id === designId)) await next.switchDesign(designId);
   }
-  // Comments an agent resolved, or added with Amble's tools, change the count on the button.
-  await useCodesignStore.getState().loadCommentsForCurrentDesign();
 }
 
 export function CodesignApp() {
