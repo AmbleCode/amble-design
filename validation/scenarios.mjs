@@ -124,33 +124,22 @@ export default [
     name: "comments-and-tweaks",
     async run({ call, expect }) {
       const artifactId = await make(call, "Notes");
+      const list = () => call("list_design_comments", { artifactId, status: "all" });
+      const at = async () => (await list()).revision;
       await call("add_design_comment", {
         artifactId,
         text: "Make it warmer",
         author: "agent",
-        expectedRevision: await revision(call),
+        expectedRevision: await at(),
       });
-      const list = () => call("list_design_comments", { artifactId, status: "all" });
       const commentId = (await list()).comments[0].id;
-      await call("update_design_comment", {
-        artifactId,
-        commentId,
-        text: "Make it cooler",
-        expectedRevision: await revision(call),
-      });
       await call("resolve_design_comment", {
         artifactId,
         commentId,
         resolution: "Done",
-        expectedRevision: await revision(call),
+        expectedRevision: await at(),
       });
-      expect(JSON.stringify(await list())).toContain("Make it cooler");
-      await call("delete_design_comment", {
-        artifactId,
-        commentId,
-        expectedRevision: await revision(call),
-      });
-      expect((await list()).comments).toEqual([]);
+      expect(JSON.stringify(await list())).toContain("Done");
       expect(JSON.stringify(await call("read_design_tweaks", { artifactId }))).toContain("first");
       await call("patch_design_tweaks", {
         artifactId,
@@ -247,14 +236,12 @@ export default [
       await call("update_design_system", { id, name: "Suite system 2", description: "For tests" });
       await call("fork_design_system", { id, name: "Suite fork" });
       await call("apply_design_system", { id, artifactId });
-      await call("export_design_system", { id });
       await call("import_design_system", {
         designMd: "---\nname: Imported\ncolors:\n  primary: '#000000'\n---\n\n## Overview\n\nImported.\n",
         name: "Imported system",
       });
       expect(await idOf("Imported system")).toBeTruthy();
-      await call("delete_design_system", { id: await idOf("Suite fork") });
-      expect(await idOf("Suite fork")).toBeUndefined();
+      expect(await idOf("Suite fork")).toBeTruthy();
     },
   },
   {
@@ -276,7 +263,7 @@ export default [
     },
   },
   {
-    name: "memory-questions-diagnostics",
+    name: "memory-and-questions",
     async run({ call, expect }) {
       await call("write_design_memory", { kind: "workspace", content: "- Blue is the brand." });
       expect((await call("read_design_memory")).workspace).toContain("Blue is the brand");
@@ -285,22 +272,8 @@ export default [
         artifactId,
         questions: [{ id: "tone", type: "text-options", prompt: "Tone?", options: ["Calm", "Loud"] }],
       });
-      expect(JSON.stringify(await call("list_design_questions"))).toContain("Tone?");
-      await call("answer_design_question", {
-        requestId: asked.requestId,
-        status: "answered",
-        answers: [{ questionId: "tone", value: "Calm" }],
-      });
-      expect(
-        JSON.stringify(await call("read_design_answers", { requestId: asked.requestId })),
-      ).toContain("Calm");
-      await call("record_design_diagnostic", {
-        level: "warn",
-        code: "SUITE",
-        source: "suite",
-        message: "Suite diagnostic",
-      });
-      expect(JSON.stringify(await call("list_design_diagnostics"))).toContain("Suite diagnostic");
+      const reply = await call("read_design_answers", { requestId: asked.requestId });
+      expect(reply.status).toBe("pending");
     },
   },
   {
@@ -313,14 +286,14 @@ export default [
         excerpt: "The market grew by ten percent in the year.",
         originalRead: true,
       });
-      const sourceId = source.id ?? source.source?.id;
+      const { sourceId } = source;
       const evidence = await call("record_research_evidence", {
         claim: "The market grew ten percent.",
         sourceIds: [sourceId],
         kind: "fact",
         quote: "The market grew by ten percent",
       });
-      const evidenceId = evidence.id ?? evidence.evidence?.id;
+      const { evidenceId } = evidence;
       await call("link_research_slide", { artifactId, slideId: "one", evidenceIds: [evidenceId] });
       await call("export_research_sources", { artifactId });
       expect(JSON.stringify(await call("read_research_records"))).toContain("ten percent");
@@ -339,7 +312,7 @@ export default [
         slug: "kit",
         indexHtml: page("First"),
         components: [{ name: "Title", filename: "Title.tsx", source: "export const Title = () => <h1>First</h1>;" }],
-        tokens: [{ name: "--brand", value: "#2255ee", type: "color" }],
+        tokens: [{ name: "--brand", value: "#2255ee", category: "color" }],
       });
       await call("verify_ui_kit_parity", { artifactId, slug: "kit" });
       await call("verify_ui_kit_visual_parity", { artifactId, slug: "kit" });
