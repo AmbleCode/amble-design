@@ -1,0 +1,810 @@
+{
+  "plugin": "amble-design",
+  "upstream": [
+    {
+      "name": "open-codesign",
+      "repository": "OpenCoworkAI/open-codesign",
+      "commit": "c73d912e1bf3dd4ab9ec89833e6df1e72b626db9",
+      "pinnedBy": {
+        "file": "tools/codesign-ui/upstream.json",
+        "key": "commit"
+      },
+      "surfaces": [
+        {
+          "id": "agent-tool",
+          "kind": "agent",
+          "files": [
+            "packages/core/src/tools/*.ts"
+          ],
+          "pattern": "name: '([a-z_0-9]+)'"
+        },
+        {
+          "id": "export-format",
+          "kind": "format",
+          "files": [
+            "packages/exporters/src/index.ts"
+          ],
+          "within": "EXPORTER_FORMATS = \\[([^\\]]*)\\]",
+          "pattern": "'([a-z]+)'"
+        },
+        {
+          "id": "ui-command",
+          "kind": "ui",
+          "files": [
+            "apps/desktop/src/main/**/*.ts"
+          ],
+          "pattern": "ipcMain\\.handle\\(\\s*'([^']+)'"
+        }
+      ]
+    }
+  ],
+  "actions": [],
+  "features": [
+    {
+      "id": "agent-tool:ask",
+      "checks": [
+        "agent:ask_design_question",
+        "agent:read_design_answers"
+      ]
+    },
+    {
+      "id": "agent-tool:decompose_to_ui_kit",
+      "checks": [
+        "agent:decompose_to_ui_kit"
+      ]
+    },
+    {
+      "id": "agent-tool:done",
+      "checks": [
+        "agent:check_design"
+      ]
+    },
+    {
+      "id": "agent-tool:explore_context",
+      "checks": [
+        "agent:list_design_files",
+        "agent:read_design_file"
+      ]
+    },
+    {
+      "id": "agent-tool:generate_image_asset",
+      "missing": "The add-on has no image generation tool."
+    },
+    {
+      "id": "agent-tool:inspect_workspace",
+      "checks": [
+        "agent:list_design_artifacts",
+        "agent:list_design_files"
+      ]
+    },
+    {
+      "id": "agent-tool:preview",
+      "checks": [
+        "agent:check_design"
+      ]
+    },
+    {
+      "id": "agent-tool:research_evidence",
+      "checks": [
+        "agent:record_research_evidence"
+      ]
+    },
+    {
+      "id": "agent-tool:research_export",
+      "checks": [
+        "agent:export_research_sources"
+      ]
+    },
+    {
+      "id": "agent-tool:research_records",
+      "checks": [
+        "agent:read_research_records"
+      ]
+    },
+    {
+      "id": "agent-tool:research_slide",
+      "checks": [
+        "agent:link_research_slide"
+      ]
+    },
+    {
+      "id": "agent-tool:scaffold",
+      "checks": [
+        "agent:list_design_presets",
+        "agent:get_design_preset"
+      ]
+    },
+    {
+      "id": "agent-tool:set_title",
+      "checks": [
+        "agent:rename_design_artifact"
+      ]
+    },
+    {
+      "id": "agent-tool:set_todos",
+      "unsupported": {
+        "platformReason": "The task list belongs to the Amble agent's chat; the add-on runs no agent of its own."
+      }
+    },
+    {
+      "id": "agent-tool:skill",
+      "checks": [
+        "agent:list_design_presets",
+        "agent:get_design_preset"
+      ]
+    },
+    {
+      "id": "agent-tool:str_replace_based_edit_tool",
+      "checks": [
+        "agent:update_design_artifact",
+        "agent:write_design_file"
+      ]
+    },
+    {
+      "id": "agent-tool:tweaks",
+      "checks": [
+        "agent:read_design_tweaks",
+        "agent:patch_design_tweaks"
+      ]
+    },
+    {
+      "id": "agent-tool:verify_ui_kit_parity",
+      "checks": [
+        "agent:verify_ui_kit_parity"
+      ]
+    },
+    {
+      "id": "agent-tool:verify_ui_kit_visual_parity",
+      "checks": [
+        "agent:verify_ui_kit_visual_parity"
+      ]
+    },
+    {
+      "id": "agent-tool:view_file",
+      "checks": [
+        "agent:read_design_artifact",
+        "agent:read_design_file"
+      ]
+    },
+    {
+      "id": "agent-tool:web_fetch",
+      "unsupported": {
+        "platformReason": "Web access is the Amble agent's own provider tool; the add-on makes no network request."
+      }
+    },
+    {
+      "id": "agent-tool:web_search",
+      "unsupported": {
+        "platformReason": "Web access is the Amble agent's own provider tool; the add-on makes no network request."
+      }
+    },
+    {
+      "id": "export-format:html",
+      "checks": [
+        "agent:export_design_document"
+      ]
+    },
+    {
+      "id": "export-format:markdown",
+      "missing": "Markdown export is a panel control only; no agent tool writes it."
+    },
+    {
+      "id": "export-format:pdf",
+      "checks": [
+        "agent:export_design"
+      ]
+    },
+    {
+      "id": "export-format:png",
+      "checks": [
+        "agent:export_design"
+      ]
+    },
+    {
+      "id": "export-format:pptx",
+      "checks": [
+        "agent:export_design_pptx"
+      ]
+    },
+    {
+      "id": "export-format:zip",
+      "checks": [
+        "agent:export_design_document"
+      ]
+    },
+    {
+      "id": "ui-command:ask:history",
+      "checks": []
+    },
+    {
+      "id": "ui-command:ask:list-pending",
+      "checks": []
+    },
+    {
+      "id": "ui-command:ask:resolve",
+      "checks": []
+    },
+    {
+      "id": "ui-command:chat:v1:append",
+      "unsupported": {
+        "platformReason": "The chat, its runs and permission prompts are Amble's; the add-on runs no agent of its own."
+      }
+    },
+    {
+      "id": "ui-command:chat:v1:list",
+      "unsupported": {
+        "platformReason": "The chat, its runs and permission prompts are Amble's; the add-on runs no agent of its own."
+      }
+    },
+    {
+      "id": "ui-command:chat:v1:seed-from-snapshots",
+      "unsupported": {
+        "platformReason": "The chat, its runs and permission prompts are Amble's; the add-on runs no agent of its own."
+      }
+    },
+    {
+      "id": "ui-command:chat:v1:update-tool-status",
+      "unsupported": {
+        "platformReason": "The chat, its runs and permission prompts are Amble's; the add-on runs no agent of its own."
+      }
+    },
+    {
+      "id": "ui-command:codesign:apply-comment",
+      "checks": []
+    },
+    {
+      "id": "ui-command:codesign:check-for-updates",
+      "unsupported": {
+        "platformReason": "Amble installs, updates and hosts the add-on."
+      }
+    },
+    {
+      "id": "ui-command:codesign:detect-provider",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:codesign:download-update",
+      "unsupported": {
+        "platformReason": "Amble installs, updates and hosts the add-on."
+      }
+    },
+    {
+      "id": "ui-command:codesign:export",
+      "checks": []
+    },
+    {
+      "id": "ui-command:codesign:files:v1:import-to-workspace",
+      "checks": []
+    },
+    {
+      "id": "ui-command:codesign:files:v1:list",
+      "checks": []
+    },
+    {
+      "id": "ui-command:codesign:files:v1:list-dir",
+      "checks": []
+    },
+    {
+      "id": "ui-command:codesign:files:v1:preview",
+      "checks": []
+    },
+    {
+      "id": "ui-command:codesign:files:v1:read",
+      "checks": []
+    },
+    {
+      "id": "ui-command:codesign:files:v1:subscribe",
+      "checks": []
+    },
+    {
+      "id": "ui-command:codesign:files:v1:thumbnail",
+      "checks": []
+    },
+    {
+      "id": "ui-command:codesign:files:v1:unsubscribe",
+      "checks": []
+    },
+    {
+      "id": "ui-command:codesign:files:v1:write",
+      "checks": []
+    },
+    {
+      "id": "ui-command:codesign:install-update",
+      "unsupported": {
+        "platformReason": "Amble installs, updates and hosts the add-on."
+      }
+    },
+    {
+      "id": "ui-command:codesign:open-log-folder",
+      "checks": []
+    },
+    {
+      "id": "ui-command:codesign:pick-input-files",
+      "checks": []
+    },
+    {
+      "id": "ui-command:codesign:source-edits:v1:apply",
+      "checks": []
+    },
+    {
+      "id": "ui-command:codesign:source-edits:v1:apply-batch",
+      "checks": []
+    },
+    {
+      "id": "ui-command:codesign:source-edits:v1:inspect",
+      "checks": []
+    },
+    {
+      "id": "ui-command:codesign:source-edits:v1:redo",
+      "checks": []
+    },
+    {
+      "id": "ui-command:codesign:source-edits:v1:undo",
+      "checks": []
+    },
+    {
+      "id": "ui-command:codesign:v1:active-message",
+      "unsupported": {
+        "platformReason": "The chat, its runs and permission prompts are Amble's; the add-on runs no agent of its own."
+      }
+    },
+    {
+      "id": "ui-command:codesign:v1:active-messages",
+      "unsupported": {
+        "platformReason": "The chat, its runs and permission prompts are Amble's; the add-on runs no agent of its own."
+      }
+    },
+    {
+      "id": "ui-command:codesign:v1:cancel-generation",
+      "unsupported": {
+        "platformReason": "The chat, its runs and permission prompts are Amble's; the add-on runs no agent of its own."
+      }
+    },
+    {
+      "id": "ui-command:codesign:v1:focus-window",
+      "unsupported": {
+        "platformReason": "Amble installs, updates and hosts the add-on."
+      }
+    },
+    {
+      "id": "ui-command:codesign:v1:generate",
+      "unsupported": {
+        "platformReason": "The chat, its runs and permission prompts are Amble's; the add-on runs no agent of its own."
+      }
+    },
+    {
+      "id": "ui-command:codesign:v1:generate-title",
+      "unsupported": {
+        "platformReason": "The chat, its runs and permission prompts are Amble's; the add-on runs no agent of its own."
+      }
+    },
+    {
+      "id": "ui-command:codesign:v1:generation-status",
+      "unsupported": {
+        "platformReason": "The chat, its runs and permission prompts are Amble's; the add-on runs no agent of its own."
+      }
+    },
+    {
+      "id": "ui-command:codesign:v1:open-external",
+      "checks": []
+    },
+    {
+      "id": "ui-command:codesign:v1:open-templates-folder",
+      "checks": []
+    },
+    {
+      "id": "ui-command:codesign:v1:recover-runs",
+      "unsupported": {
+        "platformReason": "The chat, its runs and permission prompts are Amble's; the add-on runs no agent of its own."
+      }
+    },
+    {
+      "id": "ui-command:codesign:v1:usage-budget",
+      "unsupported": {
+        "platformReason": "The chat, its runs and permission prompts are Amble's; the add-on runs no agent of its own."
+      }
+    },
+    {
+      "id": "ui-command:codex-oauth:v1:cancel-login",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:codex-oauth:v1:login",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:codex-oauth:v1:logout",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:codex-oauth:v1:models",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:codex-oauth:v1:status",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:comments:v1:add",
+      "checks": []
+    },
+    {
+      "id": "ui-command:comments:v1:list",
+      "checks": []
+    },
+    {
+      "id": "ui-command:comments:v1:list-pending-edits",
+      "checks": []
+    },
+    {
+      "id": "ui-command:comments:v1:mark-applied",
+      "checks": []
+    },
+    {
+      "id": "ui-command:comments:v1:remove",
+      "checks": []
+    },
+    {
+      "id": "ui-command:comments:v1:update",
+      "checks": []
+    },
+    {
+      "id": "ui-command:config:v1:add-provider",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:config:v1:detect-external-configs",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:config:v1:import-claude-code-config",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:config:v1:import-codex-config",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:config:v1:import-gemini-config",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:config:v1:import-opencode-config",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:config:v1:list-endpoint-models",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:config:v1:remove-provider",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:config:v1:set-active-provider-and-model",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:config:v1:set-provider-and-models",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:config:v1:test-endpoint",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:config:v1:update-provider",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:connection:v1:test",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:connection:v1:test-active",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:connection:v1:test-provider",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:diagnostics:v1:exportDiagnostics",
+      "checks": []
+    },
+    {
+      "id": "ui-command:diagnostics:v1:isFingerprintRecentlyReported",
+      "checks": []
+    },
+    {
+      "id": "ui-command:diagnostics:v1:listEvents",
+      "checks": []
+    },
+    {
+      "id": "ui-command:diagnostics:v1:log",
+      "checks": []
+    },
+    {
+      "id": "ui-command:diagnostics:v1:openLogFolder",
+      "checks": []
+    },
+    {
+      "id": "ui-command:diagnostics:v1:recordRendererError",
+      "checks": []
+    },
+    {
+      "id": "ui-command:diagnostics:v1:reportEvent",
+      "checks": []
+    },
+    {
+      "id": "ui-command:diagnostics:v1:showItemInFolder",
+      "checks": []
+    },
+    {
+      "id": "ui-command:done:verify:v1",
+      "checks": []
+    },
+    {
+      "id": "ui-command:image-generation:v1:get",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:image-generation:v1:test",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:image-generation:v1:update",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:locale:get-current",
+      "checks": []
+    },
+    {
+      "id": "ui-command:locale:get-system",
+      "checks": []
+    },
+    {
+      "id": "ui-command:locale:set",
+      "checks": []
+    },
+    {
+      "id": "ui-command:memory:v1:clear-user-candidates",
+      "checks": []
+    },
+    {
+      "id": "ui-command:memory:v1:consolidate-user",
+      "checks": []
+    },
+    {
+      "id": "ui-command:memory:v1:get-user",
+      "checks": []
+    },
+    {
+      "id": "ui-command:memory:v1:open-user",
+      "checks": []
+    },
+    {
+      "id": "ui-command:memory:v1:update-user",
+      "checks": []
+    },
+    {
+      "id": "ui-command:models:v1:list",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:models:v1:list-for-provider",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:ollama:v1:probe",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:onboarding:get-state",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:onboarding:save-key",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:onboarding:skip",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:onboarding:validate-key",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:permission:resolve",
+      "unsupported": {
+        "platformReason": "The chat, its runs and permission prompts are Amble's; the add-on runs no agent of its own."
+      }
+    },
+    {
+      "id": "ui-command:preferences:v1:get",
+      "checks": []
+    },
+    {
+      "id": "ui-command:preferences:v1:update",
+      "checks": []
+    },
+    {
+      "id": "ui-command:settings:v1:add-provider",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:settings:v1:choose-storage-folder",
+      "checks": []
+    },
+    {
+      "id": "ui-command:settings:v1:delete-provider",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:settings:v1:get-paths",
+      "checks": []
+    },
+    {
+      "id": "ui-command:settings:v1:list-providers",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:settings:v1:open-folder",
+      "checks": []
+    },
+    {
+      "id": "ui-command:settings:v1:reset-onboarding",
+      "checks": []
+    },
+    {
+      "id": "ui-command:settings:v1:set-active-provider",
+      "unsupported": {
+        "platformReason": "Models, keys and provider sign-in are Amble's; the add-on has no model of its own."
+      }
+    },
+    {
+      "id": "ui-command:settings:v1:toggle-devtools",
+      "unsupported": {
+        "platformReason": "Amble installs, updates and hosts the add-on."
+      }
+    },
+    {
+      "id": "ui-command:snapshots:v1:create",
+      "checks": []
+    },
+    {
+      "id": "ui-command:snapshots:v1:create-design",
+      "checks": []
+    },
+    {
+      "id": "ui-command:snapshots:v1:delete",
+      "checks": []
+    },
+    {
+      "id": "ui-command:snapshots:v1:duplicate-design",
+      "checks": []
+    },
+    {
+      "id": "ui-command:snapshots:v1:get",
+      "checks": []
+    },
+    {
+      "id": "ui-command:snapshots:v1:get-design",
+      "checks": []
+    },
+    {
+      "id": "ui-command:snapshots:v1:list",
+      "checks": []
+    },
+    {
+      "id": "ui-command:snapshots:v1:list-designs",
+      "checks": []
+    },
+    {
+      "id": "ui-command:snapshots:v1:preview:detect",
+      "checks": []
+    },
+    {
+      "id": "ui-command:snapshots:v1:preview:update",
+      "checks": []
+    },
+    {
+      "id": "ui-command:snapshots:v1:rename-design",
+      "checks": []
+    },
+    {
+      "id": "ui-command:snapshots:v1:set-thumbnail",
+      "checks": []
+    },
+    {
+      "id": "ui-command:snapshots:v1:soft-delete-design",
+      "checks": []
+    },
+    {
+      "id": "ui-command:snapshots:v1:workspace:check",
+      "checks": []
+    },
+    {
+      "id": "ui-command:snapshots:v1:workspace:open",
+      "checks": []
+    },
+    {
+      "id": "ui-command:snapshots:v1:workspace:pick",
+      "checks": []
+    },
+    {
+      "id": "ui-command:snapshots:v1:workspace:update",
+      "checks": []
+    }
+  ]
+}
