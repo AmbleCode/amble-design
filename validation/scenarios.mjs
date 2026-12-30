@@ -7,7 +7,7 @@ import path from "node:path";
 const page = (heading) =>
   `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Suite</title><style>:root{--brand:#2255ee;--space:8px}body{margin:40px;font-family:sans-serif;color:var(--brand)}</style></head><body><h1 id="title">${heading}</h1><p id="line">Made by the suite.</p><p id="tweak"></p><script>const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{"label":"first"}/*EDITMODE-END*/;document.getElementById("tweak").textContent = TWEAK_DEFAULTS.label;</script></body></html>`;
 
-const deck = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Deck</title><style>body{margin:0}section{width:1280px;height:720px;padding:80px;box-sizing:border-box}</style></head><body><section data-slide id="one"><h1>One</h1></section><section data-slide id="two"><h1>Two</h1></section></body></html>`;
+const deck = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Deck</title><style>body{margin:0}section{width:1280px;height:720px;padding:80px;box-sizing:border-box}</style></head><body><section data-slide data-slide-id="one"><h1>One</h1></section><section data-slide data-slide-id="two"><h1>Two</h1></section></body></html>`;
 
 const revision = async (call) => (await call("list_design_artifacts")).revision;
 
