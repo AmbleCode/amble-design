@@ -662,6 +662,7 @@
     "shared/actions/checks.ts",
     "shared/actions/design-systems.ts",
     "shared/actions/direct-edit.ts",
+    "shared/actions/export-file.ts",
     "shared/actions/files.ts",
     "shared/actions/guide.ts",
     "shared/actions/presets.ts",
