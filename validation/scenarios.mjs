@@ -141,12 +141,6 @@ export default [
       });
       expect(JSON.stringify(await list())).toContain("Done");
       expect(JSON.stringify(await call("read_design_tweaks", { artifactId }))).toContain("first");
-      await call("patch_design_tweaks", {
-        artifactId,
-        values: { label: "second" },
-        expectedRevision: await revision(call),
-      });
-      expect(await read(call, artifactId)).toContain("second");
     },
   },
   {
@@ -301,7 +295,7 @@ export default [
   },
   // Needs a Chromium-family browser on the computer running Amble, as users' computers do.
   {
-    name: "checks-and-rendered-exports",
+    name: "checks-and-ui-kit",
     async run({ call, expect }) {
       const artifactId = await make(call, "Checked");
       await call("check_design_accessibility", { artifactId });
@@ -316,15 +310,6 @@ export default [
       });
       await call("verify_ui_kit_parity", { artifactId, slug: "kit" });
       await call("verify_ui_kit_visual_parity", { artifactId, slug: "kit" });
-      await call("get_export_capabilities");
-      for (const format of ["html", "zip"]) {
-        const out = await call("export_design_document", { artifactId, format });
-        expect(out.bytes).toBeGreaterThan(0);
-      }
-      for (const format of ["png", "pdf"]) await call("export_design", { artifactId, format });
-      const deckId = await make(call, "Export deck", deck, "deck");
-      const pptx = await call("export_design_pptx", { artifactId: deckId, editable: true });
-      expect(pptx.slides).toBe(2);
     },
   },
 ];

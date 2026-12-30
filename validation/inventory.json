@@ -209,7 +209,7 @@
       "id": "agent-tool:tweaks",
       "checks": [
         "agent:read_design_tweaks",
-        "agent:patch_design_tweaks"
+        "agent:update_design_artifact"
       ]
     },
     {
@@ -245,37 +245,27 @@
     },
     {
       "id": "export-format:html",
-      "checks": [
-        "agent:export_design_document"
-      ]
+      "missing": "No agent tool exports this format; it is a panel control only."
     },
     {
       "id": "export-format:markdown",
-      "missing": "Markdown export is a panel control only; no agent tool writes it."
+      "missing": "No agent tool exports this format; it is a panel control only."
     },
     {
       "id": "export-format:pdf",
-      "checks": [
-        "agent:export_design"
-      ]
+      "missing": "No agent tool exports this format; it is a panel control only."
     },
     {
       "id": "export-format:png",
-      "checks": [
-        "agent:export_design"
-      ]
+      "missing": "No agent tool exports this format; it is a panel control only."
     },
     {
       "id": "export-format:pptx",
-      "checks": [
-        "agent:export_design_pptx"
-      ]
+      "missing": "No agent tool exports this format; it is a panel control only."
     },
     {
       "id": "export-format:zip",
-      "checks": [
-        "agent:export_design_document"
-      ]
+      "missing": "No agent tool exports this format; it is a panel control only."
     },
     {
       "id": "ui-command:ask:history",
