@@ -270,6 +270,22 @@ export default [
       expect(reply.status).toBe("pending");
     },
   },
+  // PDF, PNG and PowerPoint need a Chromium-family browser on the computer running Amble.
+  {
+    name: "export-files",
+    async run({ call, expect }) {
+      const artifactId = await make(call, "Exported");
+      const magic = { html: "<!doctype", zip: "PK", pptx: "PK", pdf: "%PDF", png: "\x89PNG", markdown: "#" };
+      for (const [format, start] of Object.entries(magic)) {
+        const out = await call("export_design_file", { artifactId, format });
+        const bytes = await readFile(out.path);
+        expect(bytes.length).toBe(out.bytes);
+        expect(bytes.subarray(0, start.length).toString("latin1").toLowerCase()).toBe(
+          start.toLowerCase(),
+        );
+      }
+    },
+  },
   {
     name: "research",
     async run({ call, expect }) {

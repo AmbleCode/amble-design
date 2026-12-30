@@ -315,6 +315,10 @@ a revision in the shared undo history. `read_design_tweaks` is agent-visible.
 | Print or save as PDF                 | client        | Loads the design in an off-screen frame (`sandbox="allow-scripts allow-modals"`, no same-origin) and calls `print()`: the browser shows its own print dialog and the person chooses Save as PDF. It is not a silent export.                                                                                                                                                                                                                       |
 | Download PNG / PDF file / PowerPoint | host computer | Only listed when the host has a Chromium-family browser (see the spike below).                                                                                                                                                                                                                                                                                                                                                                    |
 
+Agents get the same HTML, ZIP, PDF, PNG, PowerPoint and Markdown exports from the `export_design_file`
+tool. It returns the path of the file kept under the plugin data directory, not its bytes, and writes
+nothing into the project.
+
 Every format but Export to Amble is hidden unless the client has a DOM (native phone clients list nothing). Server
 formats are also hidden until `get_export_capabilities` reports a browser. Download PowerPoint (one picture per slide) follows the same rule.
 

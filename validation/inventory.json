@@ -52,6 +52,7 @@
     "delete_design_artifact",
     "delete_design_file",
     "duplicate_design_artifact",
+    "export_design_file",
     "export_design_tokens",
     "export_research_sources",
     "extract_design_tokens",
@@ -245,27 +246,27 @@
     },
     {
       "id": "export-format:html",
-      "missing": "No agent tool exports this format; it is a panel control only."
+      "checks": ["agent:export_design_file", "scenario:export-files"]
     },
     {
       "id": "export-format:markdown",
-      "missing": "No agent tool exports this format; it is a panel control only."
+      "checks": ["agent:export_design_file", "scenario:export-files"]
     },
     {
       "id": "export-format:pdf",
-      "missing": "No agent tool exports this format; it is a panel control only."
+      "checks": ["agent:export_design_file", "scenario:export-files"]
     },
     {
       "id": "export-format:png",
-      "missing": "No agent tool exports this format; it is a panel control only."
+      "checks": ["agent:export_design_file", "scenario:export-files"]
     },
     {
       "id": "export-format:pptx",
-      "missing": "No agent tool exports this format; it is a panel control only."
+      "checks": ["agent:export_design_file", "scenario:export-files"]
     },
     {
       "id": "export-format:zip",
-      "missing": "No agent tool exports this format; it is a panel control only."
+      "checks": ["agent:export_design_file", "scenario:export-files"]
     },
     {
       "id": "ui-command:ask:history",

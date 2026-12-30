@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   designAgentOperationNames,
   directEditOperationNames,
+  exportFileOperationNames,
   tokenExportOperationNames,
   variantOperationNames,
   a11yOperationNames,
@@ -45,6 +46,7 @@ const EXPECTED_AGENT_OPERATIONS = [
   // The design-gap batch (direct edits, token export, variants, accessibility, PPTX).
   ...directEditOperationNames,
   ...tokenExportOperationNames,
+  ...exportFileOperationNames,
   ...variantOperationNames,
   ...a11yOperationNames,
   // Multi-file designs, preview sources and the design-system library.

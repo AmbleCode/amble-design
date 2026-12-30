@@ -7,9 +7,11 @@ import {
   EXPORT_MAX_BYTES,
   PPTX_EXPORT_MAX_BYTES,
 } from "../../shared/actions/stream-d";
-import { encodeBase64 } from "../../shared/bytes";
+import type { EXPORT_FILE_FORMATS } from "../../shared/actions/export-file";
+import { decodeBase64, encodeBase64 } from "../../shared/bytes";
 import { deckSlideDocument, parseDeck, DECK_DEFAULT_CANVAS } from "../../shared/deck";
 import { buildDesignArchive } from "../../shared/export-assets";
+import { htmlToMarkdown } from "../../shared/html-to-markdown";
 import { createPptx } from "../../shared/pptx";
 import { loadChecksCore, type ChecksCore } from "../checks/core";
 import type { DesignService } from "../design-service";
@@ -66,7 +68,27 @@ export interface DocumentResult {
   base64: string;
 }
 
+export interface FileResult {
+  format: (typeof EXPORT_FILE_FORMATS)[number];
+  fileName: string;
+  mediaType: string;
+  bytes: number;
+  path: string;
+  warnings?: string[];
+}
+
 export interface ExportService {
+  /** Any export as a file kept under `exports/`: what agents get instead of the bytes. */
+  file(
+    scope: { projectId: string; workspaceId: string },
+    context: PluginHandlerContext,
+    input: {
+      artifactId: string;
+      format: (typeof EXPORT_FILE_FORMATS)[number];
+      viewport?: RenderViewport;
+      editable?: boolean;
+    },
+  ): Promise<FileResult>;
   /** The design as one HTML file or a ZIP. `source` is what is on screen, if not the saved page. */
   document(
     scope: { projectId: string; workspaceId: string },
@@ -147,6 +169,21 @@ export function createExportService(options: {
     return run;
   }
 
+  async function keep(name: string, extension: string, bytes: Uint8Array): Promise<string> {
+    const stamp = new Date(now())
+      .toISOString()
+      .replace(/[-:T.Z]/gu, "")
+      .slice(0, 14);
+    const stored = path.join(
+      exportsDirectory,
+      `${name}-${stamp}-${randomUUID().slice(0, 8)}.${extension}`,
+    );
+    await mkdir(exportsDirectory, { recursive: true });
+    await writeFile(stored, bytes);
+    await pruneExports(exportsDirectory, now());
+    return stored;
+  }
+
   async function keepPptx(title: string, bytes: Uint8Array, slides: number) {
     if (bytes.length > PPTX_EXPORT_MAX_BYTES) {
       throw new ExportError(
@@ -154,15 +191,8 @@ export function createExportService(options: {
         "The presentation is too large to return.",
       );
     }
-    const stamp = new Date(now())
-      .toISOString()
-      .replace(/[-:T.Z]/gu, "")
-      .slice(0, 14);
     const base = slug(title);
-    const stored = path.join(exportsDirectory, `${base}-${stamp}-${randomUUID().slice(0, 8)}.pptx`);
-    await mkdir(exportsDirectory, { recursive: true });
-    await writeFile(stored, bytes);
-    await pruneExports(exportsDirectory, now());
+    const stored = await keep(base, "pptx", bytes);
     return {
       fileName: `${base}.pptx`,
       mediaType: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
@@ -181,7 +211,63 @@ export function createExportService(options: {
     return (await options.readFiles?.(scope, context, artifactId)) ?? new Map();
   }
 
-  return {
+  const service: ExportService = {
+    async file(scope, context, input) {
+      const { artifactId, format } = input;
+      const summary = (result: Omit<FileResult, "format">): FileResult => ({
+        format,
+        fileName: result.fileName,
+        mediaType: result.mediaType,
+        bytes: result.bytes,
+        path: result.path,
+        ...(result.warnings?.length ? { warnings: result.warnings } : {}),
+      });
+      if (format === "png" || format === "pdf") {
+        return summary(
+          await service.render(scope, context, {
+            artifactId,
+            format,
+            ...(input.viewport ? { viewport: input.viewport } : {}),
+          }),
+        );
+      }
+      if (format === "pptx") {
+        return summary(
+          await service.renderPptx(scope, context, {
+            artifactId,
+            ...(input.editable ? { editable: true } : {}),
+          }),
+        );
+      }
+      if (format === "markdown") {
+        // Reading through the service re-checks the workspace and project.
+        const stored = await options.service.read(scope, context, artifactId);
+        const markdown = htmlToMarkdown(stored.html, {
+          title: stored.artifact.title,
+          deck: stored.artifact.kind === "deck",
+        });
+        if (!markdown.trim()) {
+          throw new ExportError("LYRE_DESIGN_EXPORT_EMPTY", "This design has no text to export.");
+        }
+        const bytes = new TextEncoder().encode(markdown);
+        const base = slug(stored.artifact.title);
+        return summary({
+          fileName: `${base}.md`,
+          mediaType: "text/markdown;charset=utf-8",
+          bytes: bytes.length,
+          path: await keep(base, "md", bytes),
+        });
+      }
+      const built = await service.document(scope, context, { artifactId, format });
+      const bytes = decodeBase64(built.base64)!;
+      return summary({
+        fileName: built.fileName,
+        mediaType: built.mediaType,
+        bytes: built.bytes,
+        path: await keep(built.fileName.slice(0, -(format.length + 1)), format, bytes),
+      });
+    },
+
     async document(scope, context, input) {
       // Reading through the service re-checks the workspace and project.
       const stored = await options.service.read(scope, context, input.artifactId);
@@ -313,18 +399,8 @@ export function createExportService(options: {
           workDirectory: path.join(exportsDirectory, ".work"),
           core: loadCore(),
         });
-        const stamp = new Date(now())
-          .toISOString()
-          .replace(/[-:T.Z]/gu, "")
-          .slice(0, 14);
         const base = slug(document.artifact.title);
-        const stored = path.join(
-          exportsDirectory,
-          `${base}-${stamp}-${randomUUID().slice(0, 8)}.${input.format}`,
-        );
-        await mkdir(exportsDirectory, { recursive: true });
-        await writeFile(stored, bytes);
-        await pruneExports(exportsDirectory, now());
+        const stored = await keep(base, input.format, bytes);
         return {
           format: input.format,
           fileName: `${base}.${input.format}`,
@@ -336,4 +412,5 @@ export function createExportService(options: {
       });
     },
   };
+  return service;
 }

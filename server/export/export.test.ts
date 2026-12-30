@@ -17,6 +17,7 @@ import type { ChecksCore, ExporterOptions, LaunchOptions } from "../checks/core"
 import { browserCandidates, findBrowser, type BrowserInfo } from "./browser";
 import { pruneExports, renderDesign, renderSlideImages } from "./render";
 import { createExportService } from "./service";
+import { EXPORT_FILE_FORMATS, exportDesignFile } from "../../shared/actions/export-file";
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
 const PDF = new TextEncoder().encode("%PDF-1.4\n%%EOF");
@@ -369,6 +370,46 @@ describe("export service", () => {
     expect(archive).toContain("source/index.html");
     expect(result).toMatchObject({ fileName: "landing-page.zip", files: 7 });
     expect(exportDesignDocument.output.safeParse(result).success).toBe(true);
+  });
+
+  test("keeps every format as a file for agents and returns its path, not its bytes", async () => {
+    const exportService = createExportService({
+      dataDirectory: directory,
+      service,
+      findBrowser: async () => browser,
+      core: () => fakeCore().core,
+      readFiles: files,
+      now: () => Date.UTC(2026, 10, 2, 12, 0, 0),
+    });
+    const extensions = { html: "html", zip: "zip", pdf: "pdf", png: "png", pptx: "pptx", markdown: "md" };
+    for (const format of EXPORT_FILE_FORMATS) {
+      const result = await exportService.file(scope, context, { artifactId: "landing", format });
+      const extension = extensions[format];
+      expect(result.fileName).toBe(`landing-page.${extension}`);
+      expect(path.dirname(result.path)).toBe(path.join(directory, "exports"));
+      expect(path.basename(result.path)).toMatch(
+        new RegExp(`^landing-page-20261102120000-[0-9a-f]{8}\\.${extension}$`, "u"),
+      );
+      expect((await readFile(result.path)).length).toBe(result.bytes);
+      expect(exportDesignFile.output.safeParse(result).success).toBe(true);
+    }
+  });
+
+  test("an agent export checks the design belongs to the workspace and needs a browser to render", async () => {
+    const exportService = createExportService({
+      dataDirectory: directory,
+      service,
+      findBrowser: async () => null,
+      core: () => fakeCore().core,
+    });
+    for (const format of ["html", "zip", "markdown"] as const) {
+      await expect(
+        exportService.file(scope, context, { artifactId: "missing", format }),
+      ).rejects.toThrow(/LYRE_DESIGN_ARTIFACT_NOT_FOUND/u);
+    }
+    await expect(
+      exportService.file(scope, context, { artifactId: "landing", format: "png" }),
+    ).rejects.toThrow(/LYRE_DESIGN_EXPORT_NO_BROWSER/u);
   });
 
   test("prunes old and surplus exports but keeps non-export files", async () => {
