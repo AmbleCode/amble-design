@@ -449,7 +449,7 @@ NOTICE.md is unchanged. The validator's rules follow their public conventions on
 - **Your own skills and snippets.** Files in `design-presets/<kind>/` of a project join the bundled
   catalogue there, and replace a bundled entry with the same id.
 - **Element editing** changes the page's source directly, with undo and redo.
-- **Editable PowerPoint** and the rendered checks need Chrome or Edge on the computer that runs Amble.
+- **Editable PowerPoint** and the rendered checks use Chrome or Edge on the computer that runs Amble, or the headless Chromium that Amble 0.2.10 or newer downloads with the add-on.
 
 ## The interface build
 

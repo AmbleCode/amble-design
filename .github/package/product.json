@@ -1,7 +1,7 @@
 {
   "id": "amble-design",
   "directory": "app/extensions/amble-design",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "delivery": "candidate",
   "requiredNotices": [
     "LICENSE",
@@ -633,6 +633,7 @@
     "server/design-systems/service.ts",
     "server/direct-edit-service.ts",
     "server/export/browser.ts",
+    "server/export/bundled-browser.ts",
     "server/export/documents.ts",
     "server/export/pptx-native.ts",
     "server/export/render.ts",
