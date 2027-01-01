@@ -361,20 +361,75 @@ try {
       .contexts()
       .flatMap((context) => context.pages())
       .flatMap((p) => p.frames());
-  // The design's own document: the isolated frame when there is one, else any frame but the app's.
-  const previewFrames = () => {
-    const frames = allFrames();
-    const isolated = frames.filter((frame) => frame.url().includes("/isolated-frame/"));
-    return isolated.length ? isolated : frames.filter((frame) => frame !== page.mainFrame());
+  // The frame or web view on top in the app window: the preview a person sees. Hidden previews and
+  // thumbnails stay loaded, so no check may read just any frame that holds the design.
+  const shownElement = async () => {
+    const handle = await page.evaluateHandle(() => {
+      let best = null;
+      let area = 0;
+      const walk = (root) => {
+        for (const element of root.querySelectorAll("*")) {
+          // A web view draws itself with an inner frame of its own; the web view is what is shown.
+          if (element.shadowRoot && element.tagName !== "WEBVIEW") walk(element.shadowRoot);
+          if (element.tagName !== "IFRAME" && element.tagName !== "WEBVIEW") continue;
+          const { x, y, width, height } = element.getBoundingClientRect();
+          if (width <= 200 || height <= 200 || width * height <= area) continue;
+          if (element.getRootNode().elementFromPoint(x + width / 2, y + height / 2) !== element) {
+            continue;
+          }
+          best = element;
+          area = width * height;
+        }
+      };
+      walk(document);
+      return best;
+    });
+    return handle.asElement();
   };
-  const viewOffset = async () =>
-    (await page.evaluate(() => {
-      const view = document.querySelector("webview");
-      const box = view?.getBoundingClientRect();
-      return box ? { x: box.x, y: box.y } : null;
-    })) ?? { x: 0, y: 0 };
+  // That element's own document and the frames inside it. A web view is a page of its own, found by
+  // the address it was given.
+  const shownFrames = async () => {
+    const element = await shownElement();
+    if (!element) return [];
+    const own = await element.contentFrame();
+    const address = own ? null : await element.getAttribute("src");
+    const roots = own ? [own] : allFrames().filter((frame) => frame.url() === address);
+    return allFrames().filter((frame) => {
+      for (let at = frame; at; at = at.parentFrame()) if (roots.includes(at)) return true;
+      return false;
+    });
+  };
+  // The heading of the check's design: its body has a 40px margin. A web view has its own
+  // coordinates, so the point comes from the element that shows it.
+  const headingOnScreen = async () => {
+    const box = await (await shownElement())?.boundingBox();
+    return box ? { x: box.x + 64, y: box.y + 58 } : null;
+  };
+  // For a failed step: every frame and web view in the app window, and every page's frames.
+  const previewState = async () => ({
+    elements: await page.evaluate(() => {
+      const found = [];
+      const walk = (root) => {
+        for (const element of root.querySelectorAll("*")) {
+          if (element.shadowRoot) walk(element.shadowRoot);
+          if (element.tagName !== "IFRAME" && element.tagName !== "WEBVIEW") continue;
+          const { x, y, width, height } = element.getBoundingClientRect();
+          const hit = element.getRootNode().elementFromPoint(x + width / 2, y + height / 2);
+          const src = (element.getAttribute("src") ?? "").slice(0, 80);
+          found.push({ tag: element.tagName, src, x, y, width, height, hit: hit?.tagName ?? null });
+        }
+      };
+      walk(document);
+      return found;
+    }),
+    frames: allFrames().map((frame) => ({
+      url: frame.url().slice(0, 80),
+      parent: frame.parentFrame()?.url().slice(0, 80) ?? null,
+    })),
+    shown: (await shownFrames().catch(() => [])).map((frame) => frame.url().slice(0, 80)),
+  });
   const inPreview = async (run) => {
-    for (const frame of previewFrames()) {
+    for (const frame of await shownFrames()) {
       const value = await bounded(run(frame)).catch(() => null);
       if (value) return value;
     }
@@ -385,22 +440,25 @@ try {
   try {
     await root.getByRole("button", { name: "index.html", exact: true }).first().click();
     await root.getByRole("button", { name: "Comment mode" }).first().click({ timeout: 15_000 });
-    // The preview reloads after the file tab opens: wait until the heading stays put.
+    // The preview reloads after the file tab opens: wait until it stays put.
     let spot = { x: 0, y: 0 };
-    await until("the heading to settle for the comment", async () => {
-      const found = await inPreview(async (frame) => {
-        const box = await frame.getByRole("heading").first().boundingBox({ timeout: 2000 });
-        return box ? { x: box.x + 24, y: box.y + box.height / 2 } : null;
-      });
+    await until("the preview to settle for the comment", async () => {
+      const shows = await inPreview((frame) =>
+        frame.getByRole("heading", { name: "Desktop check" }).isVisible(),
+      );
+      const found = shows ? await headingOnScreen() : null;
       const settled = found && found.x === spot.x && found.y === spot.y;
       if (found) spot = found;
       await delay(1000);
       return settled;
     });
-    {
-      const offset = await viewOffset();
-      await page.mouse.click(spot.x + offset.x, spot.y + offset.y);
-    }
+    results.commentClick = {
+      at: spot,
+      shown: (await shownFrames()).map((frame) => frame.url().slice(0, 80)),
+    };
+    save();
+    await page.screenshot({ path: path.join(out, "comment-before-click.png") });
+    await page.mouse.click(spot.x, spot.y);
     const note = root.getByPlaceholder("Describe the change, or leave a note for yourself…");
     await note.waitFor({ timeout: 20_000 });
     await note.fill("A note written in the desktop app");
@@ -418,6 +476,7 @@ try {
     results.comment = "ok";
   } catch (error) {
     results.comment = String(error).slice(0, 500);
+    results.previewState = await previewState().catch((failure) => String(failure).slice(0, 300));
     await page.screenshot({ path: path.join(out, "comment-failure.png") });
   }
   save();
@@ -428,26 +487,20 @@ try {
     await root.getByRole("button", { name: "index.html", exact: true }).first().click();
     await root.getByRole("button", { name: "Expand inspector", exact: true }).click();
     await root.getByRole("tab", { name: "Element" }).click();
-    const heading = async () => {
-      for (const frame of previewFrames()) {
-        const found = frame.getByRole("heading", { name: "Desktop check" });
-        if (!(await bounded(found.isVisible()).catch(() => false))) continue;
-        const box = await bounded(found.boundingBox({ timeout: 2000 })).catch(() => null);
-        if (box) return { x: box.x + 24, y: box.y + box.height / 2 };
-      }
-      return null;
-    };
     // The preview reloads after the file tab opens: wait until the heading stays put.
     let point = { x: 0, y: 0 };
     await until("the heading to settle in the preview", async () => {
-      const found = await heading();
+      const shows = await inPreview((frame) =>
+        frame.getByRole("heading", { name: "Desktop check" }).isVisible(),
+      );
+      const found = shows ? await headingOnScreen() : null;
       const settled = found && found.x === point.x && found.y === point.y;
       if (found) point = found;
       await delay(1000);
       return settled;
     });
     let ran = false;
-    for (const frame of previewFrames()) {
+    for (const frame of await shownFrames()) {
       ran ||= await bounded(frame.getByText("Script ran").isVisible()).catch(() => false);
     }
     results.designScripts = ran ? "run" : "blocked";
@@ -455,7 +508,7 @@ try {
       point,
       onTop: await page.evaluate(
         ({ x, y }) => document.elementFromPoint(x, y)?.outerHTML.slice(0, 300) ?? null,
-        { x: point.x + (await viewOffset()).x, y: point.y + (await viewOffset()).y },
+        point,
       ),
     };
     const fields = root.locator('textarea, input:not([type]), input[type="text"]');
@@ -463,10 +516,7 @@ try {
     // A person clicks again when nothing is selected. The number of clicks is reported.
     let index;
     for (let clicks = 1; clicks <= 5 && !index; clicks += 1) {
-      {
-        const offset = await viewOffset();
-        await page.mouse.click(point.x + offset.x, point.y + offset.y);
-      }
+      await page.mouse.click(point.x, point.y);
       results.click.clicks = clicks;
       index = await until(
         "the element's text in the inspector",

@@ -20,7 +20,7 @@ const core = built
 
 const scope = { projectId: "project-1", workspaceId: "workspace-1" };
 const context = {
-  paseo: {
+  amble: {
     workspaces: {
       ref: (id: string) => ({
         refresh: async () => ({ id, projectId: scope.projectId, archivingAt: null }),

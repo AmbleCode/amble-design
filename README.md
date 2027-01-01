@@ -26,7 +26,16 @@ amble plugin install github:AmbleCode/amble-design --ref <commit>
 - **Chat stays in Amble.** There is no chat inside Design. A request, a comment
   or a tools request goes into the workspace's current chat box with **Send to
   chat**, after anything already typed there, and is not sent for you. With no
-  agent in the workspace it is copied to the clipboard.
+  agent in the workspace it is copied to the clipboard. The chat that receives it
+  opens with the design beside it; a Design tab you have already moved stays where
+  you put it.
+- **Send all comments.** While a design has pending comments, the preview toolbar
+  shows **Send all comments** with their number. It writes every one out in the
+  chat box for you to read and send.
+- **Start from a chat.** In any agent chat, `/amble-design <what to design>` opens
+  Design beside the chat and drafts the request; press send when it reads right.
+  `/amble-design` alone only opens Design. It never starts an agent or sends a
+  message. (`/design` is left to Claude Code.)
 - **Design tools.** The title-bar button opens Amble's tools for the design:
   source editing, element editing, viewports and breakpoints, history, variants,
   design systems, accessibility checks, decks, exports, and the New design
@@ -440,7 +449,7 @@ NOTICE.md is unchanged. The validator's rules follow their public conventions on
 - **Your own skills and snippets.** Files in `design-presets/<kind>/` of a project join the bundled
   catalogue there, and replace a bundled entry with the same id.
 - **Element editing** changes the page's source directly, with undo and redo.
-- **Editable PowerPoint** and the rendered checks need Chrome or Edge on the computer that runs Amble.
+- **Editable PowerPoint** and the rendered checks use Chrome or Edge on the computer that runs Amble, or the headless Chromium that Amble 0.2.10 or newer downloads with the add-on.
 
 ## The interface build
 

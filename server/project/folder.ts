@@ -24,7 +24,7 @@ export async function workspaceRoot(
   scope: DesignScope,
   context: PluginHandlerContext,
 ): Promise<string> {
-  const workspace = await context.paseo.workspaces.ref(scope.workspaceId).refresh();
+  const workspace = await context.amble.workspaces.ref(scope.workspaceId).refresh();
   if (
     !workspace ||
     workspace.id !== scope.workspaceId ||

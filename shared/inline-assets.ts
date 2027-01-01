@@ -30,6 +30,7 @@ const MIME: Record<string, string> = {
   otf: "font/otf",
   mp4: "video/mp4",
   webm: "video/webm",
+  vtt: "text/vtt",
   mp3: "audio/mpeg",
   wav: "audio/wav",
   pdf: "application/pdf",
@@ -87,8 +88,7 @@ function attribute(tag: string, name: string): string | null {
   return match ? (match[1] ?? match[2] ?? match[3] ?? "") : null;
 }
 
-export function inlineAssets(html: string, assets: DesignAssets, from = "index.html"): string {
-  if (!assets.size) return html;
+function inlineDocumentAssets(html: string, assets: DesignAssets, from: string): string {
   const found = (reference: string) => {
     const path = resolveAssetPath(reference, from);
     const asset = path ? assets.get(path) : undefined;
@@ -111,7 +111,7 @@ export function inlineAssets(html: string, assets: DesignAssets, from = "index.h
     return `${stripped}${code.replace(/<\/script/giu, "<\\/script")}${close}`;
   });
   out = out.replace(
-    /<(?:img|source|video|audio|image|use|input|link|object|embed)\b[^>]*>/giu,
+    /<(?:img|source|video|audio|track|image|use|input|link|object|embed)\b[^>]*>/giu,
     (tag) =>
       tag.replace(
         /(\s(?:src|href|poster|data|xlink:href)\s*=\s*)(?:"([^"]*)"|'([^']*)')/giu,
@@ -132,6 +132,70 @@ export function inlineAssets(html: string, assets: DesignAssets, from = "index.h
     (_whole, open: string, css: string, close: string) =>
       `${open}${inlineCss(css.replace(/&quot;/gu, "'"), from, assets).replace(/"/gu, "'")}${close}`,
   );
+}
+
+// Keep child pages in an opaque frame. Only HTML files held by this design can be used as srcdoc.
+const FRAME_MARKUP = /<!--[\s\S]*?-->|<(script|style|textarea)\b[^>]*>[\s\S]*?<\/\1\s*>|<iframe\b(?:[^"'<>]|"[^"]*"|'[^']*')*>/giu;
+const FRAME_ATTRIBUTE = /\s+([^\s=/"'<>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+)))?/gu;
+const MAX_CHILD_DEPTH = 4;
+const MAX_CHILD_MARKUP = 4_200_000;
+
+function quoteHtmlAttribute(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
+function inlineChildPages(html: string, assets: DesignAssets, root: string): string {
+  let budget = MAX_CHILD_MARKUP;
+  const open = new Set([root]);
+
+  function visit(document: string, from: string): string {
+    return document.replace(FRAME_MARKUP, (tag) => {
+      if (!/^<iframe\b/iu.test(tag)) return tag;
+      const attributes = [...tag.matchAll(FRAME_ATTRIBUTE)];
+      const get = (key: string) => {
+        const match = attributes.find(([, name]) => name!.toLowerCase() === key);
+        return match ? (match[2] ?? match[3] ?? match[4] ?? "") : null;
+      };
+      const reference = get("src");
+      if (!reference || get("srcdoc") !== null) return tag;
+      const file = resolveAssetPath(reference, from);
+      if (!file || !/\.html?$/iu.test(file)) return tag;
+      const asset = assets.get(file);
+      if (asset?.encoding !== "utf8") return tag;
+
+      let child = "";
+      if (open.size <= MAX_CHILD_DEPTH && !open.has(file) && asset.content.length <= budget) {
+        open.add(file);
+        const expanded = quoteHtmlAttribute(
+          visit(inlineDocumentAssets(asset.content, assets, file), file),
+        );
+        open.delete(file);
+        if (expanded.length <= budget) {
+          budget -= expanded.length;
+          child = expanded;
+        }
+      }
+      const permissions = get("sandbox");
+      const scripts = permissions === null || permissions.split(/\s+/u).includes("allow-scripts");
+      const frame = tag.replace(FRAME_ATTRIBUTE, (attribute, name: string) =>
+        /^(src|sandbox)$/iu.test(name) ? "" : attribute,
+      );
+      return frame.replace(
+        /\/?>$/u,
+        () => ` sandbox="${scripts ? "allow-scripts" : ""}" srcdoc="${child}">`,
+      );
+    });
+  }
+  return visit(html, root);
+}
+
+export function inlineAssets(html: string, assets: DesignAssets, from = "index.html"): string {
+  if (!assets.size) return html;
+  return inlineChildPages(inlineDocumentAssets(html, assets, from), assets, from);
 }
 
 /** A data address that also survives an unquoted `url()` and a single-quoted string. */

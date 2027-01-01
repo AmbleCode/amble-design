@@ -313,7 +313,7 @@ export function createDesignService(options: {
   async function assertSelected(scope: DesignScope, context: PluginHandlerContext): Promise<void> {
     segment(scope.projectId);
     segment(scope.workspaceId);
-    const workspace = await context.paseo.workspaces.ref(scope.workspaceId).refresh();
+    const workspace = await context.amble.workspaces.ref(scope.workspaceId).refresh();
     if (
       !workspace ||
       workspace.id !== scope.workspaceId ||

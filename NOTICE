@@ -10,7 +10,8 @@ Open CoDesign
   https://github.com/OpenCoworkAI/open-codesign
   Copyright (c) 2026 OpenCoworkAI Contributors
   MIT License, full text in LICENSE-open-codesign
-  Reviewed at e3235d46ca1b8c4766dcf717de3ae4a39d7d27de
+  Interface, server logic and 25 design-system specimens built from v0.5.1
+  (c73d912e1bf3dd4ab9ec89833e6df1e72b626db9); see NOTICE.md.
   Presets imported at 8895609c92847365aae88983b121415430072366
   Used for: shared/artifact-markup.ts, shared/guide.ts, interface geometry
   (see NOTICE.md), scaffolds, device frames and component snippets in

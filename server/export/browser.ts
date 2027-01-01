@@ -1,5 +1,6 @@
 import { access, constants } from "node:fs/promises";
 import path from "node:path";
+import { findBundledBrowser } from "./bundled-browser";
 
 export interface BrowserInfo {
   /** Absolute path of the executable. Never sent to the client; only `name` is. */
@@ -100,10 +101,14 @@ const realProbe: BrowserProbe = {
   },
 };
 
-/** The first installed Chromium-family browser, or null. Never installs or downloads one. */
+/**
+ * The first installed Chromium-family browser, else the one that arrived with the add-on, else
+ * null. Never downloads one.
+ */
 export async function findBrowser(probe: BrowserProbe = realProbe): Promise<BrowserInfo | null> {
   for (const candidate of browserCandidates(probe.platform, probe.env)) {
     if (await probe.isExecutable(candidate.executable)) return candidate;
   }
-  return null;
+  const bundled = probe === realProbe ? await findBundledBrowser() : null;
+  return bundled ? { executable: bundled, name: "Chromium" } : null;
 }

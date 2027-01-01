@@ -1,8 +1,8 @@
 export interface WorkspaceChoice {
   id: string;
-  projectId: string;
+  projectId: string | null;
   name: string | null;
-  projectDisplayName?: string;
+  projectDisplayName?: string | null;
   archivingAt?: string | null;
 }
 
@@ -17,7 +17,7 @@ export function matchWorkspaces<T extends WorkspaceChoice>(
   const needle = query.trim().toLowerCase();
   if (!needle) return [...entries];
   return entries.filter((entry) =>
-    `${entry.name ?? ""} ${entry.id} ${entry.projectId}`.toLowerCase().includes(needle),
+    `${entry.name ?? ""} ${entry.id} ${entry.projectId ?? ""}`.toLowerCase().includes(needle),
   );
 }
 

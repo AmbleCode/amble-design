@@ -18,8 +18,11 @@ async function reload(designId: string | null): Promise<void> {
   const store = useCodesignStore.getState();
   await store.loadDesigns();
   const next = useCodesignStore.getState();
-  if (designId && designId !== next.currentDesignId) {
-    if (next.designs.some((design) => design.id === designId)) await next.switchDesign(designId);
+  // Also when it is the selected design already but the gallery is in front of it.
+  if (designId && next.designs.some((design) => design.id === designId)) {
+    if (designId !== next.currentDesignId || next.designsViewOpen) await next.switchDesign(designId);
+    // A panel that just opened is on the gallery; a named design is shown, not only selected.
+    useCodesignStore.getState().setView("workspace");
   }
 }
 
