@@ -1,6 +1,5 @@
-# Amble Design 0.2.4
+# Amble Design 0.2.5
 
-- **Send all comments** on the main Design screen puts every pending comment, written out, in the Amble chat box. It is not sent for you.
-- `/amble-design <what to design>` in any agent chat opens Design beside the chat and drafts the request, without starting an agent or sending anything.
-- Design now opens beside the agent's chat, and a tab you have moved stays where you put it.
+- PNG, PDF and slide export work without Chrome or Edge: on Amble 0.2.10 or newer a headless Chromium (about 100 to 125 MB) arrives when the add-on is installed. An installed browser is still used first.
+- The design system sample preview stays inside its card.
 - Needs Amble 0.2.4 or newer.

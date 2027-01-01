@@ -1,4 +1,5 @@
 import type { PluginServerContext } from "@amble/plugin/server";
+import { setBundledBrowser } from "./server/export/bundled-browser";
 import { createDesignService } from "./server/design-service";
 import { registerDesignActions } from "./server/actions";
 import { createDesignPresetStore } from "./server/presets";
@@ -13,6 +14,7 @@ export default function contribute(server: PluginServerContext) {
   // also type-checks against the published 0.11.2 declarations.
   const host = server.host as { pluginDirectory?: string } | undefined;
   const presets = createDesignPresetStore({ pluginDirectory: host?.pluginDirectory });
+  setBundledBrowser({ pluginDirectory: host?.pluginDirectory, dataDirectory });
   registerDesignActions(server, service, { dataDirectory, presets });
   return () => {};
 }
