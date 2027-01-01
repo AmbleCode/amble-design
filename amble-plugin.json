@@ -3,7 +3,7 @@
   "name": "Amble Design",
   "requirements": {
     "paseo": ">=0.11.2 <1.0.0",
-    "lyre": ">=0.1.9 <1.0.0"
+    "lyre": ">=0.2.4 <1.0.0"
   },
   "description": "Turn a brief into an editable HTML design in the workspace panel while Amble agents edit the same artifacts.",
   "icon": "assets/icon.png",
@@ -27,5 +27,46 @@
     "agentUses": [
       "Read the design guide, create or update an HTML artifact, and undo or redo changes in the shared history."
     ]
-  }
+  },
+  "installFiles": [
+    {
+      "name": "browser.tar.gz",
+      "platform": "linux",
+      "arch": "x64",
+      "url": "https://github.com/AmbleCode/amble-design/releases/download/browser-headless-shell-159.0.8154.112/design-headless-shell-159.0.8154.112-linux64.tar.gz",
+      "sha256": "4232bd02e2303f38fde7640af2beb8e55e29ae4a663fe22a72ab51bbe15bd9e0",
+      "bytes": 118972929
+    },
+    {
+      "name": "browser.tar.gz",
+      "platform": "linux",
+      "arch": "arm64",
+      "url": "https://github.com/AmbleCode/amble-design/releases/download/browser-headless-shell-159.0.8154.112/design-headless-shell-159.0.8154.112-linux-arm64.tar.gz",
+      "sha256": "9459cec447ba636a490b3c80a9d5342ba8976ca815cb61a4c6c16462bc2bcdbc",
+      "bytes": 118142917
+    },
+    {
+      "name": "browser.tar.gz",
+      "platform": "darwin",
+      "arch": "arm64",
+      "url": "https://github.com/AmbleCode/amble-design/releases/download/browser-headless-shell-159.0.8154.112/design-headless-shell-159.0.8154.112-mac-arm64.tar.gz",
+      "sha256": "598bc8bacd5ca92f3ce112efa9713470c432b1ebe3d1aadfe6a2f2fe927d5ce7",
+      "bytes": 98465306
+    },
+    {
+      "name": "browser.tar.gz",
+      "platform": "darwin",
+      "arch": "x64",
+      "url": "https://github.com/AmbleCode/amble-design/releases/download/browser-headless-shell-159.0.8154.112/design-headless-shell-159.0.8154.112-mac-x64.tar.gz",
+      "sha256": "1761a5ff21382684a055078b07c25b55c3dc451859164ca00097f0eaead7fc39",
+      "bytes": 103786793
+    },
+    {
+      "name": "browser.tar.gz",
+      "platform": "win32",
+      "url": "https://github.com/AmbleCode/amble-design/releases/download/browser-headless-shell-159.0.8154.112/design-headless-shell-159.0.8154.112-win64.tar.gz",
+      "sha256": "7c12ee19beb58e1ed5235681f6fdf0d6218b3beae0839231862b4652c2ce9d80",
+      "bytes": 129251362
+    }
+  ]
 }

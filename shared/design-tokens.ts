@@ -152,8 +152,9 @@ const hex2 = (value: number): string =>
 function channel(text: string, scale: number): number | null {
   const value = text.trim();
   if (value === "none") return 0;
+  // A plain number or a percentage; `parseFloat` alone would also accept "1deg" or "5abc".
+  if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)%?$/u.test(value)) return null;
   const number = Number.parseFloat(value);
-  if (!Number.isFinite(number)) return null;
   return value.endsWith("%") ? (number / 100) * scale : number;
 }
 
@@ -172,6 +173,23 @@ function hslToRgb(h: number, s: number, l: number): [number, number, number] {
     return p;
   };
   return [part(1 / 3) * 255, part(0) * 255, part(-1 / 3) * 255];
+}
+
+/** A CSS hue as degrees: a bare number or one with a `deg`, `grad`, `rad` or `turn` unit. */
+function hueDegrees(text: string): number | null {
+  const match = /^(-?(?:\d+(?:\.\d+)?|\.\d+))(deg|grad|rad|turn)?$/u.exec(text.trim());
+  if (!match) return text.trim() === "none" ? 0 : null;
+  const value = Number.parseFloat(match[1]);
+  switch (match[2]) {
+    case "grad":
+      return value * 0.9;
+    case "rad":
+      return (value * 180) / Math.PI;
+    case "turn":
+      return value * 360;
+    default:
+      return value;
+  }
 }
 
 /** `#rrggbb` (or `#rrggbbaa` when translucent) for hex, rgb() and hsl() colours; null otherwise. */
@@ -194,10 +212,11 @@ export function toHex(value: string): string | null {
     const [r, g, b] = [channel(parts[0], 255), channel(parts[1], 255), channel(parts[2], 255)];
     if (r !== null && g !== null && b !== null) rgb = [r, g, b];
   } else {
-    const h = Number.parseFloat(parts[0]);
-    const s = channel(parts[1], 1);
-    const l = channel(parts[2], 1);
-    if (Number.isFinite(h) && s !== null && l !== null) rgb = hslToRgb(h, s, l);
+    const h = hueDegrees(parts[0]);
+    // Saturation and lightness are percentages in hsl(); a bare number is not a valid colour.
+    const s = parts[1].endsWith("%") ? channel(parts[1], 1) : null;
+    const l = parts[2].endsWith("%") ? channel(parts[2], 1) : null;
+    if (h !== null && s !== null && l !== null) rgb = hslToRgb(h, s, l);
   }
   if (!rgb) return null;
   const body = `#${hex2(rgb[0])}${hex2(rgb[1])}${hex2(rgb[2])}`;
@@ -211,8 +230,14 @@ const LENGTH = /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em|%|vh|vw|ch|ex|pt|cm|mm|in
 
 /** Decide what a named token is, from its name first and its value second. */
 export function classifyToken(rawName: string, value: string): TokenCategory {
-  const name = rawName.replace(/^--/u, "").toLowerCase();
+  // camelCase path segments (`typography.fontSize.sm` from DTCG) read as kebab-case words.
+  const name = rawName
+    .replace(/^--/u, "")
+    .replace(/([a-z0-9])([A-Z])/gu, "$1-$2")
+    .toLowerCase();
   const text = value.trim();
+  // Tailwind v4 sub-properties (`--font-sans--font-feature-settings`) modify a token, they are not one.
+  if (name.includes("--")) return "other";
   if (/font-weight|(^|-)weight(-|$)/u.test(name)) return "fontWeight";
   if (
     /font-family|font-(sans|serif|mono|display|body|heading|text)\b|typeface|font-stack/u.test(name)
@@ -279,7 +304,7 @@ interface Declaration {
 
 const ROOT_SELECTOR = /^(?::root|html|:host|body|@theme(?:\s+\w+)*|\*)$/iu;
 const THEME_SELECTOR =
-  /^(?:\[data-[\w-]+[^\]]*\]|\.(?:dark|light|theme-[\w-]+)|:root\.(?:dark|light)|html\.(?:dark|light)|\[class[^\]]*\])/iu;
+  /^(?:(?::root|html|body)?\[data-[\w-]+[^\]]*\]|\.(?:dark|light|theme-[\w-]+)|:root\.(?:dark|light)|html\.(?:dark|light)|(?::root|html|body)?\[class[^\]]*\])/iu;
 
 function scanCss(css: string): { declarations: Declaration[]; ignored: number } {
   const declarations: Declaration[] = [];

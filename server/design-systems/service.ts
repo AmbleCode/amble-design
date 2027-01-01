@@ -18,6 +18,7 @@ import type { DesignPresetStore } from "../../shared/presets";
 import type { DesignScope, DesignService } from "../design-service";
 import type { DesignFileStore } from "../files/store";
 import type { DesignSystemCore, Library, LibraryDetail, LibrarySystem } from "./core";
+import { workspaceRoot } from "../project/folder";
 import { replaceFile } from "../replace-file";
 
 /** The rendering check, shaped like upstream's preview runtime. */
@@ -114,11 +115,10 @@ export function createDesignSystemService(options: {
     await mkdir(options.dataDirectory, { recursive: true });
     const base = await realpath(options.dataDirectory);
     const builtinRoot = path.join(base, "design-systems-builtin");
-    for (const [slug, designMd] of Object.entries(core.builtinDesignMd)) {
-      const file = path.join(builtinRoot, slug, "DESIGN.md");
-      if ((await readFile(file, "utf8").catch(() => null)) === designMd) continue;
-      await mkdir(path.dirname(file), { recursive: true });
-      await writeFile(file, designMd, "utf8");
+    for (const [name, content] of Object.entries(core.builtinFiles)) {
+      const file = path.join(builtinRoot, name);
+      if ((await readFile(file, "utf8").catch(() => null)) === content) continue;
+      await replaceFile(file, content);
     }
     return new core.DesignSystemLibrary({ root: path.join(base, "design-systems"), builtinRoot });
   }
@@ -256,7 +256,7 @@ export function createDesignSystemService(options: {
         workspaceRoot,
         path: "App.jsx",
         viewport: { width: 1280, height: 960 },
-        steps: STEPS,
+        steps: found.system.builtin && found.system.sampleMode === "custom" ? [] : STEPS,
       });
       try {
         const report = found.system.builtin
@@ -351,6 +351,21 @@ export function createDesignSystemService(options: {
         return detail(scope, context, next);
       });
     },
+    async resetSample(
+      scope: DesignScope,
+      context: PluginHandlerContext,
+      input: { id: string; expectedFingerprint: string },
+    ) {
+      return run(scope, context, async (library) => {
+        const current = await personal(library, input.id);
+        if (current.fingerprint !== input.expectedFingerprint) {
+          fail("LYRE_DESIGN_REVISION_CONFLICT", "The system changed. Read it again.");
+        }
+        const next = await library.resetSample(input.id, input.expectedFingerprint);
+        await mirror(scope, context, next);
+        return detail(scope, context, next);
+      });
+    },
     async validate(scope: DesignScope, context: PluginHandlerContext, id: string) {
       return run(scope, context, async (library) => {
         const found = await check(library, id);
@@ -416,6 +431,16 @@ export function createDesignSystemService(options: {
           assets,
         );
         return detail(scope, context, imported);
+      });
+    },
+    async importWorkspace(scope: DesignScope, context: PluginHandlerContext) {
+      return run(scope, context, async (library) => {
+        const result = await library.importDirectory(await workspaceRoot(scope, context));
+        if (result.status === "empty") {
+          const { status, directoryName, summary } = result;
+          return { status, directoryName, summary };
+        }
+        return { ...result, detail: await detail(scope, context, result.detail) };
       });
     },
     async apply(scope: DesignScope, context: PluginHandlerContext, id: string, artifactId: string) {

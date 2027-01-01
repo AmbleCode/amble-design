@@ -9,6 +9,8 @@ import { t } from "../i18n";
 import { SPACE } from "../ui/tokens";
 import { HandoffProvider, useChatHandoff } from "../chat/handoff";
 import { DesignStudio, type DesignStudioProps } from "../studio/studio";
+import { listenWantedDesign, wantedDesign } from "../open";
+import { designRequest } from "../../shared/review-request";
 import { loadBundle, type AmbleBridge, type CodesignBundle } from "./bundle";
 import {
   createDesignArtifact,
@@ -41,10 +43,12 @@ import {
   validateDesignSystem,
   updateDesignSystem,
   importDesignSystem,
+  importWorkspaceDesignSystem,
   applyDesignSystem,
   removeDesignSystem,
   exportDesignSystem,
   openDesignSystemEditor,
+  resetDesignSystemSample,
   readDesignMemory,
   writeDesignMemory,
   listDesignQuestions,
@@ -162,10 +166,12 @@ function useDesignRpc(): DesignRpc {
     validate_design_system: useRpc(validateDesignSystem),
     update_design_system: useRpc(updateDesignSystem),
     import_design_system: useRpc(importDesignSystem),
+    import_workspace_design_system: useRpc(importWorkspaceDesignSystem),
     apply_design_system: useRpc(applyDesignSystem),
     delete_design_system: useRpc(removeDesignSystem),
     export_design_system: useRpc(exportDesignSystem),
     open_design_system_editor: useRpc(openDesignSystemEditor),
+    reset_design_system_sample: useRpc(resetDesignSystemSample),
     read_design_memory: useRpc(readDesignMemory),
     write_design_memory: useRpc(writeDesignMemory),
     list_design_questions: useRpc(listDesignQuestions),
@@ -250,28 +256,6 @@ function useExport(projectId: string, workspaceId: string, rpc: DesignRpc) {
   );
 }
 
-/** The revision the agent must read before saving, and where the design lives. */
-function requestText(
-  scope: { projectId: string; workspaceId: string },
-  artifactId: string | null,
-  request: string,
-  systemId?: string,
-): string {
-  return [
-    request || "Help me revise this Amble Design artifact. Ask what I want changed.",
-    "",
-    `Amble Design scope: projectId ${scope.projectId}, workspaceId ${scope.workspaceId}.`,
-    ...(systemId
-      ? [
-          `This design shows the design system ${systemId}. Change it with read_design_system and write_design_system_file, not update_design_artifact, then run validate_design_system.`,
-        ]
-      : []),
-    artifactId
-      ? `Check list_design_files for input files kept with it (briefs, data, DESIGN.md). Read artifactId ${artifactId} with read_design_artifact. Get expectedRevision from list_design_artifacts before saving requested edits with update_design_artifact.`
-      : "Use the Amble Design tools in this workspace to create a design.",
-  ].join("\n");
-}
-
 interface Tools {
   designId: string | null;
   create: boolean;
@@ -293,6 +277,12 @@ export function DesignApp(props: DesignStudioProps) {
   const [error, setError] = useState<string | null>(null);
   const [tools, setTools] = useState<Tools | null>(null);
   const reload = useRef<(artifactId: string | null) => void>(() => {});
+  const wantedKey = `${host.id}:${workspaceId}`;
+  // A panel that is already open switches to the design a request was just made about.
+  useEffect(
+    () => listenWantedDesign(wantedKey, (designId) => reload.current(designId)),
+    [wantedKey],
+  );
 
   useEffect(() => {
     const seam = createSeam({
@@ -312,16 +302,19 @@ export function DesignApp(props: DesignStudioProps) {
       assetUrl: seam.assetUrl,
       sendRequest: (artifactId, request) =>
         handoffRef.current(
-          requestText(
+          designRequest(
             { projectId, workspaceId },
             artifactId,
             request,
             artifactId ? seam.systemFor(artifactId) : undefined,
           ),
+          artifactId,
         ),
       openTools: (designId, create) => setTools({ designId, create }),
       ready: (next) => {
         reload.current = next;
+        const wanted = wantedDesign(wantedKey);
+        if (wanted) next(wanted);
       },
     };
     try {
@@ -345,7 +338,7 @@ export function DesignApp(props: DesignStudioProps) {
     const timer = setInterval(poll, POLL_MS);
     poll();
     return () => clearInterval(timer);
-  }, [projectId, workspaceId, workspaceName, rpc, exportDesignFile]);
+  }, [projectId, workspaceId, workspaceName, rpc, exportDesignFile, wantedKey]);
 
   const closeTools = useCallback(
     (designId: string | null) => {

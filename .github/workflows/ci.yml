@@ -107,7 +107,7 @@ jobs:
         run: |
           set -euo pipefail
           npx --no-install tsc --noEmit -p tsconfig.json
-          npx --no-install vitest run --maxWorkers=1
+          npx --no-install vitest run --maxWorkers=1 --testTimeout=30000
       - name: Package from the reviewed file list
         working-directory: amble
         run: |

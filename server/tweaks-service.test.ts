@@ -8,7 +8,7 @@ import { patchTweaks, readTweaks } from "./tweaks-service";
 
 const scope: DesignScope = { projectId: "p", workspaceId: "w" };
 const context = {
-  paseo: {
+  amble: {
     workspaces: {
       ref: (id: string) => ({ refresh: async () => ({ id, projectId: "p", archivingAt: null }) }),
     },

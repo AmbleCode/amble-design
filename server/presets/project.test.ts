@@ -12,7 +12,7 @@ let context: PluginHandlerContext;
 beforeEach(async () => {
   project = await mkdtemp(path.join(tmpdir(), "amble-design-presets-"));
   context = {
-    paseo: {
+    amble: {
       workspaces: {
         ref: () => ({
           refresh: async () => ({

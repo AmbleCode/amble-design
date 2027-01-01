@@ -143,6 +143,7 @@ export interface ChecksCore {
       injectTailwind: false;
       renderTimeoutMs?: number;
       slideSelector?: string;
+      embedMotionAsGif?: boolean;
     },
   ): Promise<SlideModel[]>;
   addNativeSlides(presentation: Presentation, models: SlideModel[]): string[];
