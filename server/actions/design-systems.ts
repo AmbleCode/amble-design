@@ -4,10 +4,12 @@ import {
   exportDesignSystem,
   forkDesignSystem,
   importDesignSystem,
+  importWorkspaceDesignSystem,
   listDesignSystems,
   openDesignSystemEditor,
   readDesignSystem,
   removeDesignSystem,
+  resetDesignSystemSample,
   updateDesignSystem,
   validateDesignSystem,
   writeDesignSystemFile,
@@ -64,11 +66,17 @@ export function registerDesignSystemActions(
   );
   server.handle(updateDesignSystem, async (input, host) => systems().update(input, host, input));
   server.handle(importDesignSystem, async (input, host) => systems().import(input, host, input));
+  server.handle(importWorkspaceDesignSystem, async (input, host) =>
+    systems().importWorkspace(input, host),
+  );
   server.handle(applyDesignSystem, async (input, host) =>
     systems().apply(input, host, input.id, input.artifactId),
   );
   server.handle(removeDesignSystem, async (input, host) => systems().remove(input, host, input.id));
   server.handle(exportDesignSystem, async (input, host) => systems().export(input, host, input.id));
+  server.handle(resetDesignSystemSample, async (input, host) =>
+    systems().resetSample(input, host, input),
+  );
   server.handle(openDesignSystemEditor, async (input, host) =>
     systems().openEditor(input, host, input.id),
   );

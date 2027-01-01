@@ -55,6 +55,37 @@ are `shared/*.upstream.test.ts` (from `packages/artifacts`, `packages/shared`,
 published package (not in `package.json` `files`) and test only code that Amble wrote or
 re-derived; no upstream test runs against upstream code here.
 
+## Adapted from Design Canvas (MIT)
+
+`client/open.ts` follows how [Design Canvas](https://github.com/961853266hyt/paseo-plugins)
+0.6.0 (`plugins/design-canvas`, commit `f77cb9b`) places a design beside an agent's chat. The
+ideas for the **Send all comments** button and the chat slash command also come from that
+plugin; their code here is Amble's own. Its copyright and permission notice:
+
+```
+MIT License
+
+Copyright (c) 2026 961853266hyt
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## Bundled presets (OpenDesign, Open CoDesign and the material they carry)
 
 The `presets/` folder bundles reference material. Each preset is one JSON file
@@ -87,8 +118,26 @@ own origin and are labelled `MIT` in the index: `tom-modern` (from
 `Tom-Opencart/tom-modern-html-style-rule`) and `cloudflare-kumo` (an
 integration of `cloudflare/kumo`, the `@cloudflare/kumo` package).
 
-The upstream repositories ship no `NOTICE` file, so no upstream notice text is
-reproduced.
+Open CoDesign ships a `NOTICE` file. Its text, from the pinned release, is:
+
+```text
+open-codesign
+Copyright 2026 OpenCoworkAI Contributors
+
+This product includes software developed by:
+- The pi-ai project (https://github.com/badlogic/pi-mono) — MIT License
+- The Electron project (https://www.electronjs.org/) — MIT License
+- The pptxgenjs project (https://github.com/gitbrent/PptxGenJS) — MIT License
+- The dom-to-pptx project (https://github.com/atharva9167j/dom-to-pptx) — MIT License
+- The esbuild project (https://github.com/evanw/esbuild) — MIT License
+
+Full third-party license texts are bundled in the application under
+`resources/THIRD_PARTY_LICENSES.txt` at build time.
+```
+
+That list and path describe upstream's own application. What this add-on bundles
+is listed below. No `NOTICE` file was found at the root of the other source
+repositories.
 
 ### What is bundled
 
@@ -371,7 +420,8 @@ for each area.
 ## The interface, from Open CoDesign
 
 `ui-src/`, `client/codesign/` and `tools/codesign-ui/` are Amble code that mounts the interface of
-Open CoDesign (main after v0.4.0, commit 88aaf2aa, MIT, Copyright (c) 2026 OpenCoworkAI Contributors) in Amble's colours, type
+Open CoDesign (v0.5.1, commit c73d912e1bf3dd4ab9ec89833e6df1e72b626db9, MIT,
+Copyright (c) 2026 OpenCoworkAI Contributors) in Amble's colours, type
 and control shapes. Upstream's name and logo are not shown, and its chat, model and settings screens
 are left out.
 
@@ -382,14 +432,19 @@ everything bundled in it (MIT, ISC and Apache-2.0) in `THIRD-PARTY-NOTICES.txt` 
 
 The same build turns `core-src/` into `server/codesign/generated/`, the add-on's server side. Those
 files bundle Open CoDesign's own logic from that commit (MIT): the element source editor, the
-design-system library with its sample page and its IBM, Vercel and Stripe references, the demo packs'
+design-system library with its sample generator and 25 reference specimens from
+`apps/desktop/resources/templates/brand-refs/` (each `DESIGN.md` and `App.jsx`), the demo packs'
 input files, the document previews, the editable PowerPoint writer and the design checks. They ship
 with the libraries they bundle, listed in the same `THIRD-PARTY-NOTICES.txt`. PptxGenJS is patched
 during the build with the patch Open CoDesign carries for it (`patches/pptxgenjs@4.0.1.patch`). The
-IBM, Vercel and Stripe references are Open CoDesign's copies of `VoltAgent/awesome-design-md`
-material (MIT, text in `LICENSE-open-design-sources`); Amble claims no affiliation with those brands.
+reference documents credit the structure of `VoltAgent/awesome-design-md` (MIT, text in
+`LICENSE-open-design-sources`). Amble claims no affiliation with the brands. The separately
+imported agent presets still use the commit listed above.
 The one copy of `@babel/standalone` (MIT) that the interface and the server both use is written to
 `shared/codesign/generated/babel.cjs`; its licence is in the same `THIRD-PARTY-NOTICES.txt`.
+The existing project link retains the previous bounded scanner in `core-src/legacy/scan-project.ts`, adapted from
+Open CoDesign’s `apps/desktop/src/main/design-system.ts` at `88aaf2aac5741b3b2da0d27fce79a6baa46dde15` (MIT).
+The v0.5.1 library uses its own token importer. The preview keeps upstream’s weighted text estimator without bundling Pi’s agent runtime.
 The research records (sources, evidence, slide links and `sources.md`) use upstream's
 `web-research-store` and slide reader; its web search is not included.
 Two vendored frame files (`design-canvas.jsx`, `ios-frame.jsx`) are not bundled, because where they
@@ -400,7 +455,9 @@ The build changes upstream in these ways, all listed in `build.mjs`: the chat si
 stream are removed; requests and comments go to the Amble workspace chat box; settings, models,
 updates, permissions and reporting are Amble's; the preview toolbar collapses on narrow panes; the
 title bar opens Amble's design tools; upstream's product name is replaced by Amble Design; the files
-kept beside a design are written into its preview; workspace folder buttons are removed; and design
+kept beside a design are written into its preview; workspace folder buttons are removed; a click on a
+design that is still loading for the first time lets that load finish, so its page still opens in a
+tab; and design
 HTML runs in a sandbox without same-origin access. The one exception is the preview of a development
 server the person points a design at, which keeps that server's own origin and is never given
 Amble's.

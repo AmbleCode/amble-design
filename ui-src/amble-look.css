@@ -16,6 +16,14 @@ h3,
 .font-bold {
   font-weight: 500 !important;
 }
+/* In the desktop app the design system's sample is a web view in a box, not an iframe, so
+   upstream's iframe rule misses it and it scales from its middle, outside its card. */
+.system-preview-surface > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+}
 /* The selected hub tab is a filled pill, not an underline. */
 .codesign-topbar-tab-indicator {
   display: none;
@@ -55,6 +63,12 @@ nav button,
 .amble-design-more,
 .amble-design-inspector-action {
   display: none;
+}
+
+.amble-design-send-all {
+  flex: none;
+  align-self: center;
+  white-space: nowrap;
 }
 
 /* File previews use their available width. Zoom only controls the scaled artboard. */

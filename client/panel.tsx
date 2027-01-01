@@ -28,7 +28,7 @@ export function AmbleDesignPanel(props: AmbleDesignPanelProps) {
     <DesignApp
       key={key}
       {...props}
-      projectId={workspace.projectId}
+      projectId={workspace.projectId ?? ""}
       workspaceName={workspace.name ?? t("panel.workspaceFallback")}
     />
   );
