@@ -741,7 +741,47 @@ try {
     );
   }
   save();
+
+  phase("child page and local images");
+  // A preview has no file server behind it, so the page and the files it names must be written into
+  // it: a picture beside the design, and a child page that names the same picture from its folder.
+  try {
+    const file = (name, content) =>
+      call("write_design_file", { artifactId, path: name, content });
+    await file(
+      "assets/dot.svg",
+      '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="#c6613f"/></svg>',
+    );
+    await file(
+      "child/panel.html",
+      `<!doctype html><h2 id="child">Child page</h2><img src="../assets/dot.svg" onload="document.getElementById('child').textContent='Child page shows its picture'">`,
+    );
+    const { revision } = await call("list_design_artifacts");
+    await call("update_design_artifact", {
+      artifactId,
+      expectedRevision: revision,
+      html: `<!doctype html><html><head><meta charset="utf-8"></head><body><h1 id="parent">Parent page</h1><img src="assets/dot.svg" onload="document.getElementById('parent').textContent='Parent page shows its picture'"><iframe src="child/panel.html" width="600" height="200"></iframe></body></html>`,
+    });
+    await page
+      .locator(".codesign-root:visible")
+      .last()
+      .getByRole("button", { name: "index.html", exact: true })
+      .first()
+      .click({ timeout: 15_000 });
+    for (const words of ["Parent page shows its picture", "Child page shows its picture"]) {
+      await until(`"${words}" in the preview`, () =>
+        inPreview((frame) => frame.getByText(words).isVisible()),
+      );
+    }
+    results.childPage = "ok";
+  } catch (error) {
+    results.childPage = String(error).slice(0, 400);
+    results.childPageState = await previewState().catch((failure) => String(failure).slice(0, 300));
+  }
+  await page.screenshot({ path: path.join(out, "child-page.png") }).catch(() => {});
+  save();
   results.ok =
+    results.childPage === "ok" &&
     results.elementEdit === "ok" &&
     results.designScripts === "run" &&
     results.comment === "ok" &&
