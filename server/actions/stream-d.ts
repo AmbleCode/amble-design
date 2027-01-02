@@ -8,6 +8,7 @@ import {
   setWorkspaceDesignSystem,
   validateDesignMdRpc,
 } from "../../shared/actions/stream-d";
+import { exportDesignFile } from "../../shared/actions/export-file";
 import { validateDesignMd } from "../../shared/design-md";
 import { extractDesignTokens } from "../../shared/design-tokens";
 import { loadDesignFiles } from "../checks/design-files";
@@ -83,6 +84,14 @@ export function registerStreamDActions(
       artifactId: input.artifactId,
       format: input.format,
       ...(input.source === undefined ? {} : { source: input.source }),
+    }),
+  );
+  server.handle(exportDesignFile, (input, host) =>
+    exportService().file(input, host, {
+      artifactId: input.artifactId,
+      format: input.format,
+      ...(input.viewport ? { viewport: input.viewport } : {}),
+      ...(input.editable ? { editable: true } : {}),
     }),
   );
   server.handle(exportDesignPptx, (input, host) =>

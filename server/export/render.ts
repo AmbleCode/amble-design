@@ -224,7 +224,7 @@ export async function pruneExports(directory: string, now = Date.now()): Promise
   const names = await readdir(directory).catch(() => [] as string[]);
   const files = await Promise.all(
     names
-      .filter((name) => /\.(png|pdf|pptx)$/iu.test(name))
+      .filter((name) => /\.(png|pdf|pptx|html|zip|md)$/iu.test(name))
       .map(async (name) => ({
         name,
         modified: (await stat(path.join(directory, name)).catch(() => null))?.mtimeMs ?? 0,

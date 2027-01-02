@@ -14,6 +14,7 @@ import {
   streamDPanelOperationNames,
   validateDesignMdRpc,
 } from "../../shared/actions/stream-d";
+import { exportFileOperationNames } from "../../shared/actions/export-file";
 import type { DesignService } from "../design-service";
 import { createDesignPresetStore } from "../presets";
 import { registerStreamDActions } from "./stream-d";
@@ -129,7 +130,7 @@ describe("stream D handlers", () => {
   test("registers every operation even without a data directory, and refuses storage then", async () => {
     const { handlers, call } = register(undefined);
     expect([...handlers.keys()].sort()).toEqual(
-      [...streamDOperationNames, ...streamDPanelOperationNames].sort(),
+      [...streamDOperationNames, ...streamDPanelOperationNames, ...exportFileOperationNames].sort(),
     );
     await expect(call(getWorkspaceDesignSystem, scope)).rejects.toThrow(
       /LYRE_DESIGN_STORAGE_UNAVAILABLE/u,

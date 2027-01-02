@@ -11,6 +11,7 @@ export * from "./actions/stream-c";
 export * from "./actions/stream-d";
 export * from "./actions/direct-edit";
 export * from "./actions/token-export";
+export * from "./actions/export-file";
 export * from "./actions/variants";
 export * from "./actions/a11y";
 export * from "./actions/files";
@@ -24,6 +25,7 @@ export * from "./actions/studio-state";
 
 import { directEditOperationNames } from "./actions/direct-edit";
 import { tokenExportOperationNames } from "./actions/token-export";
+import { exportFileOperationNames } from "./actions/export-file";
 import { variantOperationNames } from "./actions/variants";
 import { a11yOperationNames } from "./actions/a11y";
 import { filesOperationNames } from "./actions/files";
@@ -50,6 +52,7 @@ export const designAgentOperationNames = [
   ...streamDOperationNames,
   ...directEditOperationNames,
   ...tokenExportOperationNames,
+  ...exportFileOperationNames,
   ...variantOperationNames,
   ...a11yOperationNames,
   ...filesOperationNames,
